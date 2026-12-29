@@ -1,6 +1,9 @@
 SERVICE DASHBOARD - VERSION HISTORY
 Built by Blue Ridge Communications
 
+VERSION 1.23.1 - December 29, 2026
+  - Monthly schedule: the church logo is on the printed page.
+
 VERSION 1.23.0 - December 29, 2026
   - Pamphlet: it now asks for one thing at a time, and only for what changes each week. The
     address, greeting, service times and weekly dates are already there.
