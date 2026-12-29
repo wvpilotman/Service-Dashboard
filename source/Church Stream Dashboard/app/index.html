@@ -622,7 +622,7 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
   <details class="sec" name="sec"><summary>Stream Deck</summary><div><p class="soft">For each button, add a Website action in the Stream Deck app, paste its link, and turn on the background request option. Button pictures are in the Stream Deck buttons folder. Keep this dashboard open and visible.</p>
     <ul class="flist" id="o-deck"></ul></div></details>
   <details class="sec" name="sec"><summary>Keyboard</summary><div><p class="soft">Space, right arrow or Page Down: next slide. Left arrow or Page Up: back. N: next part. B: blank the projector.</p></div></details>
-  <div class="foot"><span id="ver">Version 1.25.1</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
+  <div class="foot"><span id="ver">Version 1.26.0</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
 </form></dialog>
 <dialog id="ckdlg" aria-labelledby="ck-h"><h2 id="ck-h"></h2><ul class="ytests" id="ck-l"></ul><div id="ck-cams"></div><div class="foot"><button id="ck-again">Check again</button><button class="key" id="ck-done">Done</button></div></dialog>
 <dialog id="testdlg" aria-labelledby="test-h"><h2 id="test-h">Start test mode?</h2><p>Run a whole service with the real projector, hall TV, cameras, sound and PowerPoints. <b>Nothing is streamed or recorded.</b> The Go live button only pretends.</p><p class="soft">When you end the test, the service order starts over. It also ends if you close the dashboard, or after three hours.</p><p id="test-err" role="alert" class="missing"></p><div class="foot"><button id="test-no">Cancel</button><button class="key" id="test-yes">Start test mode</button></div></dialog>
@@ -2092,9 +2092,15 @@ async function sayTo(text) { if (await send('/api/stage/alert', { text, secs: /^
 $('b-say').onclick = () => { $('say-l').innerHTML = SAYS.map(t => `<button type="button">${t}</button>`).join(''); $('say-t').value = ''; $('say-off').hidden = !ppt?.stage?.say; $('saydlg').showModal(); };
 $('say-l').onclick = e => { const b = e.target.closest('button'); if (b) sayTo(b.textContent); }; $('say-no').onclick = () => $('saydlg').close(); $('say-off').onclick = () => sayTo('');
 $('say-form').onsubmit = e => { e.preventDefault(); const t = $('say-t').value.trim(); if (t) sayTo(t); };
+let tvFirst = false, tvClick = 0; // a stream that dropped and came back is not a new start
 function tvWords() {
   const tv = ppt.stage.tv || {}, c = onScreen(), o = {}, up = c && ppt.show && !ppt.black && ppt.camera !== 'on', card = up && ppt.song === WEL;
   if (tv.live && vm?.live && !vmErr && !testOn) o.live = true;
+  const on = !!vm?.live && !vmErr, astray = up && ppt.total > 1 && ppt.focus === false && !document.hasFocus() && !mixFocus(); tvClick = astray ? tvClick || Date.now() : 0;
+  if (waitLive() && !on) tvFirst = !(lastLive && Date.now() - lastLive < 2700000);
+  if (tv.golive && tvFirst && !testOn) { if (waitLive() && !on) o.cue = 'Starting the stream. One moment'; else if (on && Date.now() - liveSince < 12000) { o.cue = 'You\u2019re live'; o.go = true; } }
+  if (tv.clock && !pptErr && !(ppt.open && ppt.show && !ppt.black) && ppt.camera !== 'on' && !ppt.signs?.includes('projector')) o.clock = true;
+  if (tv.click && tvClick && Date.now() - tvClick > 4000) o.warn = 'The clicker is not working';
   if (tv.mic && plan.items[cue]?.show === 'message' && ministerOff()) o.warn = 'Your mic is off';
   if (tv.words && card && isReading(c) && c.text?.trim()) { const { pages } = readingPages(c), l = pages[Math.min(ppt.slide, pages.length) - 1] || []; o.title = c.note || c.title; o.text = l.flat().map(w => w.num ? `\n${w.w}` : w.w).join(' ').trim(); }
   if (tv.list && card && /announce/i.test(c.title) && c.text?.trim()) { o.title = c.title; o.text = c.text; }
@@ -2113,7 +2119,7 @@ async function tellTv() { // sends only what changed, and says it is still here 
 /* ---------- screens: the same page as in Settings on the home screen ---------- */
 const SCR = { projector: 'Projector and preacher\u2019s TV', hall: 'Fellowship hall TV', stage: 'Preacher\u2019s TV' }; // the last one is offered only when a fourth screen is connected
 const scrName = k => k === 'projector' && scr.stage ? 'Projector' : SCR[k] || '', roles = () => Object.keys(SCR).filter(k => k !== 'stage' || scr.stage || scr.ready && scr.list.length > 3);
-const TVP = { live: ['LIVE light', 'A red LIVE sign while the service is streaming.'], words: ['Scripture in large print', 'During the scripture reading.'], mic: ['Mic warning', 'Flashes if the minister\u2019s mic is off during the sermon.'], serving: ['Who is serving', 'Before the service starts.'], list: ['Announcements in large print', 'During the announcements.'], next: ['What comes next', 'The next part of the service, beside the clock.'], peek: ['The next slide', 'Beside the current one, during the sermon.'] };
+const TVP = { live: ['LIVE light', 'A red LIVE sign while the service is streaming.'], words: ['Scripture in large print', 'During the scripture reading.'], mic: ['Mic warning', 'Flashes if the minister\u2019s mic is off during the sermon.'], golive: ['When to begin', 'Says when the stream is starting, then \u201cYou\u2019re live\u201d.'], click: ['Clicker warning', 'Flashes if the clicker is not reaching the slides.'], clock: ['Clock only', 'The time fills the screen while the projector is blank.'], serving: ['Who is serving', 'Before the service starts.'], list: ['Announcements in large print', 'During the announcements.'], next: ['What comes next', 'The next part of the service, beside the clock.'], peek: ['The next slide', 'Beside the current one, during the sermon.'] };
 let scr = null; const scSay = t => { $('sc-msg').textContent = t || ''; };
 const demoScr = { list: [[1, 0, true], [2, 1920], [3, 3840]].map(([n, l, main]) => ({ n, id: 'd' + n, main: !!main, l, t: 0, w: 1920, h: 1080 })), projector: 'd2', hall: 'd3' };
 const roleOf = id => Object.keys(SCR).find(k => scr[k] === id) || '';

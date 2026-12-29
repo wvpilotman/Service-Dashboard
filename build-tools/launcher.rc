@@ -1,8 +1,8 @@
 1 ICON "george.ico"
 1 24 "launcher.manifest"
 1 VERSIONINFO
-FILEVERSION 1,25,1,0
-PRODUCTVERSION 1,25,1,0
+FILEVERSION 1,26,0,0
+PRODUCTVERSION 1,26,0,0
 BEGIN
  BLOCK "StringFileInfo"
  BEGIN
@@ -11,8 +11,8 @@ BEGIN
    VALUE "CompanyName","Blue Ridge Communications LLC"
    VALUE "FileDescription","Service Dashboard"
    VALUE "ProductName","Service Dashboard"
-   VALUE "FileVersion","1.25.1.0"
-   VALUE "ProductVersion","1.25.1.0"
+   VALUE "FileVersion","1.26.0.0"
+   VALUE "ProductVersion","1.26.0.0"
    VALUE "OriginalFilename","Service Dashboard.exe"
   END
  END

@@ -1,8 +1,10 @@
 SERVICE DASHBOARD - VERSION HISTORY
 Built by Blue Ridge Communications
 
-VERSION 1.25.1 - December 29, 2026
-  - Behind the scenes: work for later. Nothing looks or works differently.
+VERSION 1.26.0 - December 29, 2026
+  - Welcome screen: the one that shows when the program opens has a new look, with the church
+    name and the service times for Sunday morning, Sunday evening and Wednesday.
+  - Screens: changing which screen is which saves again. In 1.25.1 it could show an error.
 
 VERSION 1.24.0 - December 29, 2026
   - vMix stays behind: when vMix starts with the PC or from here, it loads behind the dashboard

@@ -1,6 +1,7 @@
 // The preacher's TV: a live copy of whatever is on the projector, with the time under it.
 //   /stage  "screen" "projector screen" helper-pid "words file" copy
 //           the words file has lines such as alert=, live=1, next=, title=, text= (| for a new line) and peek= (a picture);
+//           clock=1 fills the screen with the time, cue= is a steady bar (green with go=1);
 //           "copy" copies the screen instead of mirroring it
 //   /mirror "screen" "source screen" helper-pid      the same copy, full size with no clock: the baptism camera from the hall TV
 //   /number "screen" n      shows a big number for a few seconds, to tell the screens apart
@@ -14,7 +15,7 @@ static int screenBox(const wchar_t *name, RECT *r) {
   if (name[0] != L'\\') return swscanf(name, L"%ld,%ld,%ld,%ld", &r->left, &r->top, &r->right, &r->bottom) == 4;
   seekName = name; seekOk = 0; EnumDisplayMonitors(NULL, NULL, mon, 0); if (seekOk) *r = seekBox; return seekOk;
 }
-static struct { HWND w, src; HANDLE th, parent; RECT me, proj, last; int blit, strip; wchar_t *meName, *projName, time[16]; HFONT font; DWORD top, since; wchar_t *file, alert[80], title[120], text[4000], next[120], peek[300]; int copy, tick, plain, live, shown; void *pic; HMODULE gp; } G;
+static struct { HWND w, src; HANDLE th, parent; RECT me, proj, last; int blit, strip; wchar_t *meName, *projName, time[16]; HFONT font; DWORD top, since; wchar_t *file, alert[80], title[120], text[4000], next[120], peek[300]; int copy, tick, plain, live, shown, clock, go; wchar_t cue[80]; void *pic; HMODULE gp; } G;
 
 // The front-most window that covers the projector: a slide show, the baptism camera or signs.
 static BOOL CALLBACK front(HWND h, LPARAM out) {
@@ -26,6 +27,7 @@ static BOOL CALLBACK front(HWND h, LPARAM out) {
   if ((double)(x.right - x.left) * (x.bottom - x.top) < .85 * (G.proj.right - G.proj.left) * (G.proj.bottom - G.proj.top)) return TRUE;
   *(HWND *)out = h; return FALSE;
 }
+#define CLEAR (!G.text[0] && !G.clock) /* nothing is drawn over the slide */
 static int wide(void) { return (G.me.right - G.me.left) * (G.pic ? 72 : 100) / 100; } // the next slide sits at the right
 static RECT dest(int sw, int sh) { // as large as fits above the clock, never stretched
   int W = wide(), H = G.me.bottom - G.me.top - G.strip, in = G.alert[0] ? (G.me.bottom - G.me.top) / 45 + 2 : 0; W -= in * 2; H -= in; double k = min((double)W / sw, (double)H / sh);
@@ -54,19 +56,22 @@ static void readWords(void) {
   if (f != INVALID_HANDLE_VALUE) { if (ReadFile(f, b, sizeof b, &n, NULL) && n) { n = MultiByteToWideChar(CP_UTF8, 0, b, (int)n, all, 7999); all[n] = 0; } CloseHandle(f); }
 #define TAKE(k, to) part(all, k, x, sizeof to / 2); if (lstrcmpW(x, to)) { lstrcpyW(to, x); again = 1
   TAKE(L"alert", G.alert); fit = 1; G.since = GetTickCount(); } TAKE(L"title", G.title); } TAKE(L"text", G.text); } TAKE(L"next", G.next); } TAKE(L"peek", G.peek); fit = 1; loadPic(x); }
+  TAKE(L"cue", G.cue); fit = 1; }
+  part(all, L"go", x, 9); if ((x[0] == L'1') != G.go) { G.go = !G.go; again = 1; }
+  part(all, L"clock", x, 9); if ((x[0] == L'1') != G.clock) { G.clock = !G.clock; again = 1; }
   part(all, L"live", x, 9); if ((x[0] == L'1') != G.live) { G.live = !G.live; again = 1; }
   if (fit) place(); else if (again) InvalidateRect(G.w, NULL, FALSE);
 }
 // An alert flashes for six seconds, then again for a moment every six, so it is seen even if the first was missed.
 static int dimNow(void) { DWORD t = GetTickCount() - G.since; return (t < 6000 || (t - 6000) % 6000 > 4200) && t / 400 % 2; }
 static void place(void) {
-  G.strip = G.plain ? 0 : (G.me.bottom - G.me.top) * (G.alert[0] ? 24 : 14) / 100; if (G.font) DeleteObject(G.font);
+  G.strip = G.plain ? 0 : (G.me.bottom - G.me.top) * (G.alert[0] || G.cue[0] ? 24 : 14) / 100; if (G.font) DeleteObject(G.font);
   G.font = CreateFontW(-(G.me.bottom - G.me.top) * 10 / 100, 0, 0, 0, FW_SEMIBOLD, 0, 0, 0, DEFAULT_CHARSET, 0, 0, ANTIALIASED_QUALITY, 0, L"Bahnschrift");
   SetWindowPos(G.w, HWND_TOPMOST, G.me.left, G.me.top, G.me.right - G.me.left, G.me.bottom - G.me.top, SWP_NOACTIVATE | SWP_SHOWWINDOW); SetRectEmpty(&G.last); InvalidateRect(G.w, NULL, TRUE);
 }
 static void drop(void) { if (G.th) { dUn(G.th); G.th = NULL; } }
 static int aim(HANDLE th, const RECT *win) { // which part of the window to copy, and where to
-  RECT x; IntersectRect(&x, win, &G.proj); THUMB t = { 1 | 2 | 4 | 8, dest(x.right - x.left, x.bottom - x.top), x, 255, !G.text[0], FALSE };
+  RECT x; IntersectRect(&x, win, &G.proj); THUMB t = { 1 | 2 | 4 | 8, dest(x.right - x.left, x.bottom - x.top), x, 255, CLEAR, FALSE };
   OffsetRect(&t.rcSource, -win->left, -win->top); return SUCCEEDED(dSet(th, &t));
 }
 static void follow(void) {
@@ -77,7 +82,7 @@ static void follow(void) {
     HANDLE now = NULL; if (s && !(!copy && dReg && SUCCEEDED(dReg(G.w, s, &now)) && now && aim(now, &r))) { if (now) dUn(now); now = NULL; }
     drop(); G.th = now; G.src = s; G.blit = s && !now; if (s) G.last = r; if (!now) InvalidateRect(G.w, NULL, TRUE);
   } else if (G.th && !EqualRect(&r, &G.last)) { G.last = r; aim(G.th, &r); }
-  if (G.text[0]) return; // large print is drawn over the slide
+  if (!CLEAR) return; // large print or the clock is drawn over the slide
   if (G.blit) { // if Windows will not mirror the window, copy the screen instead
     HDC d = GetDC(G.w), scr = GetDC(NULL); int sw = G.proj.right - G.proj.left, sh = G.proj.bottom - G.proj.top; RECT q = dest(sw, sh);
     SetStretchBltMode(d, HALFTONE); SetBrushOrgEx(d, 0, 0, NULL); StretchBlt(d, q.left, q.top, q.right - q.left, q.bottom - q.top, scr, G.proj.left, G.proj.top, sw, sh, SRCCOPY); ReleaseDC(NULL, scr); ReleaseDC(G.w, d);
@@ -99,7 +104,7 @@ static void small_(HDC d, RECT r, const wchar_t *t, int px, COLORREF c, UINT how
 static LRESULT CALLBACK stageProc(HWND w, UINT m, WPARAM a, LPARAM b) {
   if (m == WM_TIMER) {
     SYSTEMTIME t; wchar_t s[16]; GetLocalTime(&t); swprintf(s, 16, L"%d:%02d %ls", t.wHour % 12 ? t.wHour % 12 : 12, t.wMinute, t.wHour < 12 ? L"AM" : L"PM");
-    if (lstrcmpW(s, G.time)) { lstrcpyW(G.time, s); RECT r; GetClientRect(w, &r); r.top = r.bottom - G.strip; InvalidateRect(w, &r, FALSE); }
+    if (lstrcmpW(s, G.time)) { lstrcpyW(G.time, s); RECT r; GetClientRect(w, &r); if (!G.clock) r.top = r.bottom - G.strip; InvalidateRect(w, &r, FALSE); }
     follow(); if (++G.tick % 5 == 0) readWords();
     if (G.alert[0]) { static int was; int now = dimNow(); if (now != was) { was = now; InvalidateRect(w, NULL, FALSE); } }
     // The dashboard has closed. Stay only while slides are still up, such as during a live stream.
@@ -111,27 +116,29 @@ static LRESULT CALLBACK stageProc(HWND w, UINT m, WPARAM a, LPARAM b) {
   if (m == WM_ERASEBKGND) return 1;
   if (m == WM_PAINT) {
     PAINTSTRUCT p; HDC d = BeginPaint(w, &p); RECT r; GetClientRect(w, &r); RECT c = { 0, r.bottom - G.strip, r.right, r.bottom }, up = { 0, 0, r.right, r.bottom - G.strip };
-    int dim = dimNow(); if (G.th && (!G.text[0]) != G.shown) { THUMB v = { 8 }; v.fVisible = !G.text[0]; dSet(G.th, &v); }
-    G.shown = !G.text[0]; if (G.text[0]) panel(d, up); else if (!G.blit) FillRect(d, &up, GetStockObject(BLACK_BRUSH));
+    int dim = dimNow(); if (G.th && CLEAR != G.shown) { THUMB v = { 8 }; v.fVisible = CLEAR; dSet(G.th, &v); }
+    G.shown = CLEAR; int big = G.clock && !G.text[0]; const wchar_t *say = G.alert[0] ? G.alert : G.cue; if (G.text[0]) panel(d, up);
+    else if (big) { HDC m2 = CreateCompatibleDC(d); HBITMAP b2 = CreateCompatibleBitmap(d, up.right, up.bottom); HGDIOBJ o2 = SelectObject(m2, b2); FillRect(m2, &up, GetStockObject(BLACK_BRUSH)); HFONT f = CreateFontW(-r.bottom * 34 / 100, 0, 0, 0, FW_SEMIBOLD, 0, 0, 0, DEFAULT_CHARSET, 0, 0, ANTIALIASED_QUALITY, 0, L"Bahnschrift"); words(m2, up, G.time, f, RGB(255, 255, 255)); DeleteObject(f); BitBlt(d, 0, 0, up.right, up.bottom, m2, 0, 0, SRCCOPY); SelectObject(m2, o2); DeleteObject(b2); DeleteDC(m2); }
+    else if (!G.blit) FillRect(d, &up, GetStockObject(BLACK_BRUSH));
     else { int sw = G.proj.right - G.proj.left, sh = G.proj.bottom - G.proj.top; RECT q = dest(sw, sh), e = { 0, 0, q.left, up.bottom }, f = { q.right, 0, up.right, up.bottom }, g = { 0, 0, up.right, q.top }, h = { 0, q.bottom, up.right, up.bottom }; HBRUSH k = GetStockObject(BLACK_BRUSH); FillRect(d, &e, k); FillRect(d, &f, k); FillRect(d, &g, k); FillRect(d, &h, k); }
-    if (G.pic && !G.text[0] && G.strip) { // the next slide
+    if (G.pic && CLEAR && G.strip) { // the next slide
       UINT pw = 1, ph = 1; void *g = NULL; int x0 = wide() + r.right / 100, bw = r.right - x0 - r.right / 60; pW(G.pic, &pw); pH(G.pic, &ph); int bh = bw * (int)ph / (int)(pw ? pw : 1), y0 = (up.bottom - bh) / 2; RECT lab = { x0, y0 - r.bottom / 16, x0 + bw, y0 };
       small_(d, lab, L"Next slide", r.bottom / 26, RGB(169, 181, 187), DT_LEFT); if (!pFrom(d, &g) && g) { pMode(g, 7); pDraw(g, G.pic, x0, y0, bw, bh); pDel(g); }
     }
     HDC md = CreateCompatibleDC(d); HBITMAP bm = CreateCompatibleBitmap(d, r.right, G.strip); HGDIOBJ o = SelectObject(md, bm); RECT z = { 0, 0, r.right, G.strip };
     FillRect(md, &z, GetStockObject(BLACK_BRUSH)); 
     int H = r.bottom, half = r.right / 2; SIZE ts; HGDIOBJ oz = SelectObject(md, G.font); GetTextExtentPoint32W(md, G.time, lstrlenW(G.time), &ts); SelectObject(md, oz);
-    if (!G.alert[0]) {
-      words(md, z, G.time, G.font, RGB(255, 255, 255));
+    if (!say[0]) {
+      if (!big) words(md, z, G.time, G.font, RGB(255, 255, 255));
       if (G.live) { RECT v = { G.strip / 4, G.strip / 4, G.strip / 4 + G.strip * 3 / 2, G.strip * 3 / 4 }; HBRUSH rd = CreateSolidBrush(RGB(216, 50, 40)); FillRect(md, &v, rd); DeleteObject(rd); small_(md, v, L"LIVE", H * 5 / 100, RGB(255, 255, 255), DT_CENTER); }
       if (G.next[0]) { RECT v = { half + ts.cx / 2 + G.strip / 3, 0, r.right - G.strip / 4, G.strip }; small_(md, v, G.next, H * 42 / 1000, RGB(169, 200, 214), DT_RIGHT); }
     }
-    else { // the words take most of the bar, flashing at first, and the time moves to the right
+    else { // the words take most of the bar, flashing if it is an alert, and the time moves to the right
       SIZE k = ts; HGDIOBJ of;
       RECT tr = { r.right - k.cx - G.strip / 2, 0, r.right, G.strip }, ar = { 0, 0, tr.left, G.strip }, in = { G.strip / 4, 0, tr.left - G.strip / 4, G.strip };
-      HBRUSH am = CreateSolidBrush(dim ? RGB(110, 78, 10) : RGB(255, 190, 40)); FillRect(md, &ar, am); DeleteObject(am);
-      int px = G.strip * 62 / 100; HFONT f = NULL; for (;; px -= 4) { if (f) DeleteObject(f); f = CreateFontW(-px, 0, 0, 0, FW_BOLD, 0, 0, 0, DEFAULT_CHARSET, 0, 0, ANTIALIASED_QUALITY, 0, L"Bahnschrift"); of = SelectObject(md, f); GetTextExtentPoint32W(md, G.alert, lstrlenW(G.alert), &k); SelectObject(md, of); if (k.cx <= in.right - in.left || px < 20) break; }
-      words(md, in, G.alert, f, dim ? RGB(255, 235, 190) : RGB(20, 16, 4)); DeleteObject(f); words(md, tr, G.time, G.font, RGB(255, 255, 255));
+      int cue = !G.alert[0]; HBRUSH am = CreateSolidBrush(cue ? G.go ? RGB(24, 122, 62) : RGB(12, 79, 143) : dim ? RGB(110, 78, 10) : RGB(255, 190, 40)); FillRect(md, &ar, am); DeleteObject(am);
+      int px = G.strip * 62 / 100; HFONT f = NULL; for (;; px -= 4) { if (f) DeleteObject(f); f = CreateFontW(-px, 0, 0, 0, FW_BOLD, 0, 0, 0, DEFAULT_CHARSET, 0, 0, ANTIALIASED_QUALITY, 0, L"Bahnschrift"); of = SelectObject(md, f); GetTextExtentPoint32W(md, say, lstrlenW(say), &k); SelectObject(md, of); if (k.cx <= in.right - in.left || px < 20) break; }
+      words(md, in, say, f, cue ? RGB(255, 255, 255) : dim ? RGB(255, 235, 190) : RGB(20, 16, 4)); DeleteObject(f); words(md, tr, G.time, G.font, RGB(255, 255, 255));
     }
     BitBlt(d, 0, c.top, r.right, G.strip, md, 0, 0, SRCCOPY); SelectObject(md, o); DeleteObject(bm); DeleteDC(md);
     if (G.alert[0]) { HBRUSH e = CreateSolidBrush(dim ? RGB(60, 42, 6) : RGB(255, 190, 40)); int b = H / 45; RECT s1 = { 0, 0, r.right, b }, s2 = { 0, b, b, c.top }, s3 = { r.right - b, b, r.right, c.top }; FillRect(d, &s1, e); FillRect(d, &s2, e); FillRect(d, &s3, e); DeleteObject(e); }

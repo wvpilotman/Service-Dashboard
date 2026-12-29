@@ -4,7 +4,7 @@
 param([int]$Port = 8770, [switch]$NoBrowser, [switch]$Resume)
 
 $ErrorActionPreference = 'Stop'
-$Version   = '1.25.1'
+$Version   = '1.26.0'
 $AppDir    = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root      = Split-Path -Parent $AppDir
 $SlidesDir = Join-Path $Root 'Slides'
@@ -924,7 +924,7 @@ $ScreenFile = Join-Path $AppDir 'screens.json'
 $StageExe = Join-Path $Root 'Service Dashboard.exe'
 $script:ScreenSet = @{ projector = ''; hall = ''; stage = ''; auto = $false; tv = @{} }
 $TvReady = $false # the preacher's own TV is written but not in use: this one switch turns all of it on
-$TvParts = [ordered]@{ live = $true; words = $true; mic = $true; serving = $false; list = $false; next = $false; peek = $false }
+$TvParts = [ordered]@{ live = $true; words = $true; mic = $true; golive = $true; click = $true; clock = $true; serving = $false; list = $false; next = $false; peek = $false }
 $StageFile = Join-Path $AppDir 'stage.txt'
 $script:Tv = @{ proc = $null; key = ''; looked = [DateTime]::MinValue; opened = [DateTime]::MinValue; fails = 0; say = ''; until = [DateTime]::MaxValue; words = @{}; heard = [DateTime]::MinValue; wrote = ''; why = '' }
 
@@ -954,7 +954,7 @@ function Get-ScreenList {
 function Get-Roles {
   $s = $script:ScreenSet; if (-not $s.auto -and ($s.projector -or $s.hall -or $s.stage)) { return $s }
   $x = @(Get-ScreenList | Where-Object { -not $_.main })
-  if (-not $TvReady) { if ($x.Count -eq 2) { return @{ projector = $x[0].id; hall = $x[1].id } }; return $s }
+  if (-not $TvReady) { if ($x.Count -eq 2) { return @{ projector = $x[0].id; hall = $x[1].id; stage = ''; tv = $s.tv } }; return $s }
   if ($x.Count -eq 2 -and ($s.projector -ne $x[0].id -or $s.hall -ne $x[1].id)) {
     $s.projector = $x[0].id; $s.hall = $x[1].id; $s.auto = $true
     try { Save-ScreenSet $s; $s = $script:ScreenSet } catch { }
@@ -983,12 +983,12 @@ function Write-Stage {
   $t = $script:Tv; if ($t.say -and [DateTime]::UtcNow -gt $t.until) { $t.say = '' }
   $w = $(if (([DateTime]::UtcNow - $t.heard).TotalSeconds -lt 30) { $t.words } else { @{} }) # the page went away: only the slide and the clock
   $out = ''; $say = $(if ($t.say) { $t.say } else { [string]$w.warn }); if ($say) { $out += "alert=$say`n" }
-  if ($w.live) { $out += "live=1`n" }
-  foreach ($k in 'next', 'title', 'text', 'peek') { if ($w[$k]) { $out += "$k=$($w[$k])`n" } }
+  foreach ($k in 'live', 'go', 'clock') { if ($w[$k]) { $out += "$k=1`n" } }
+  foreach ($k in 'cue', 'next', 'title', 'text', 'peek') { if ($w[$k]) { $out += "$k=$($w[$k])`n" } }
   if ($out -cne $t.wrote) { Write-Whole $StageFile $out; $t.wrote = $out }
 }
 function Set-StageWords($b) {
-  $w = @{ live = ($b.live -eq $true); warn = (Get-StageLine $b.warn 60); next = (Get-StageLine $b.next 110); title = (Get-StageLine $b.title 110); peek = '' }
+  $w = @{ live = ($b.live -eq $true); go = ($b.go -eq $true); clock = ($b.clock -eq $true); cue = (Get-StageLine $b.cue 60); warn = (Get-StageLine $b.warn 60); next = (Get-StageLine $b.next 110); title = (Get-StageLine $b.title 110); peek = '' }
   $w.text = Get-StageLine (([string]$b.text).Trim() -replace '\|', '/' -replace '\r?\n', '|') 3500
   if ([int]$b.peek -gt 0) { try { $w.peek = [string](Get-SlidePicture ([int]$b.peek)) } catch { } }
   $script:Tv.words = $w; $script:Tv.heard = [DateTime]::UtcNow; if (Test-StageUp) { Write-Stage }

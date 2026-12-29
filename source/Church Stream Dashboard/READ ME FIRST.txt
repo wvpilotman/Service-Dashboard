@@ -1,6 +1,6 @@
 GEORGE STREET CHURCH OF CHRIST
 SERVICE DASHBOARD
-Version 1.25.1
+Version 1.26.0
 Built by Blue Ridge Communications
 
 SET UP ONCE (on the streaming PC, not during a service)
@@ -201,7 +201,7 @@ EACH SERVICE: SET IT UP FIRST
   title. The screen shows just those, for singing from the book.
 
 THE WELCOME SCREEN
-  The first time the software opens, a plain welcome screen goes on the projector and the
+  The first time the software opens, a welcome screen goes on the projector and the
   hall TV. When you finish setting up on the day of the service, the full welcome slide
   replaces it. It does not start if a slide show is already up or you are live.
 
