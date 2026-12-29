@@ -4,7 +4,7 @@
 param([int]$Port = 8770, [switch]$NoBrowser, [switch]$Resume)
 
 $ErrorActionPreference = 'Stop'
-$Version   = '1.26.0'
+$Version   = '1.26.1'
 $AppDir    = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root      = Split-Path -Parent $AppDir
 $SlidesDir = Join-Path $Root 'Slides'
@@ -941,7 +941,6 @@ function Read-ScreenSet {
   $script:ScreenSet = $s
 }
 function Save-ScreenSet($new) {
-  if (-not $TvReady) { Write-Whole $ScreenFile (ConvertTo-Json @{ projector = $new.projector; hall = $new.hall } -Compress); Read-ScreenSet; $script:HallAt = [DateTime]::MinValue; return }
   Write-Whole $ScreenFile (ConvertTo-Json @{ projector = $new.projector; hall = $new.hall; stage = [string]$new.stage; auto = ($new.auto -eq $true); tv = $(if ($new.tv) { $new.tv } else { $script:ScreenSet.tv }) } -Compress); Read-ScreenSet; $script:HallAt = [DateTime]::MinValue
 }
 # This desk is 1. The others follow Windows' own numbers.
@@ -952,9 +951,20 @@ function Get-ScreenList {
 # What was chosen, or else the church's usual order when all three screens are there. The usual order
 # is written down, so connecting a fourth screen later does not lose it.
 function Get-Roles {
-  $s = $script:ScreenSet; if (-not $s.auto -and ($s.projector -or $s.hall -or $s.stage)) { return $s }
+  $s = $script:ScreenSet
+  if (-not $s.auto -and ($s.projector -or $s.hall -or $s.stage)) {
+    # A changed cable or splitter can give a screen a new name. When only one can be missing and only one is spare, that is it.
+    if ($s.projector -and $s.hall -and -not $s.stage) {
+      $x = @(Get-ScreenList | Where-Object { -not $_.main } | ForEach-Object { $_.id })
+      if ($x.Count -eq 2) {
+        $p = $x -contains $s.projector; $h = $x -contains $s.hall
+        if ($h -and -not $p) { return @{ projector = @($x | Where-Object { $_ -ne $s.hall })[0]; hall = $s.hall; stage = ''; tv = $s.tv } }
+        if ($p -and -not $h) { return @{ projector = $s.projector; hall = @($x | Where-Object { $_ -ne $s.projector })[0]; stage = ''; tv = $s.tv } }
+      }
+    }
+    return $s
+  }
   $x = @(Get-ScreenList | Where-Object { -not $_.main })
-  if (-not $TvReady) { if ($x.Count -eq 2) { return @{ projector = $x[0].id; hall = $x[1].id; stage = ''; tv = $s.tv } }; return $s }
   if ($x.Count -eq 2 -and ($s.projector -ne $x[0].id -or $s.hall -ne $x[1].id)) {
     $s.projector = $x[0].id; $s.hall = $x[1].id; $s.auto = $true
     try { Save-ScreenSet $s; $s = $script:ScreenSet } catch { }
@@ -2303,7 +2313,7 @@ try {
       if ($msg -match $PptBusy) { $msg = 'PowerPoint is busy. Close any window it is asking about and try again.' }
       elseif ($msg -match '0x80040154|0x80080005|class factory') { $msg = 'PowerPoint did not start. Open PowerPoint once by hand, close anything it asks about, then try again.' }
       elseif ($msg -match '0x800706B[AE]|RPC server') { $msg = 'PowerPoint closed. Try again and it will open.' }
-      if ($msg -notmatch "^Can't reach|^No picture|different network") { Write-Log "$($ctx.Request.HttpMethod) $($ctx.Request.Url.AbsolutePath): $($_.Exception.Message)" }
+      if ($msg -notmatch "^Can't reach|^No picture|^That passage was not found|different network") { Write-Log "$($ctx.Request.HttpMethod) $($ctx.Request.Url.AbsolutePath): $($_.Exception.Message)" }
       try { Send-Json $ctx @{ error = $msg } 502 } catch { try { $ctx.Response.Abort() } catch { } }
     }
     if ($watch.ElapsedMilliseconds -gt 3000 -and $what -notmatch 'upload|precheck|about|find|safe') { Write-Log "Slow: $what took $([Math]::Round($watch.ElapsedMilliseconds / 1000, 1)) seconds" }
