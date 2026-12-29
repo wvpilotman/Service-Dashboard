@@ -4,7 +4,7 @@
 param([int]$Port = 8770, [switch]$NoBrowser, [switch]$Resume)
 
 $ErrorActionPreference = 'Stop'
-$Version   = '1.24.0'
+$Version   = '1.25.0'
 $AppDir    = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root      = Split-Path -Parent $AppDir
 $SlidesDir = Join-Path $Root 'Slides'
@@ -438,7 +438,7 @@ function Get-PptState {
   try { Update-Camera } catch { Write-Log "Camera window: $($_.Exception.Message)" }
   try { Update-Signs } catch { Write-Log "Signs: $($_.Exception.Message)" }
   Update-Hall
-  $s = @{ hall = $script:Hall.mode; signs = @($script:Sign.win.Keys); camera = $script:Cam.status; cameraWhy = $script:Cam.why; cameraNote = $script:Cam.note; test = (Test-Testing); open = $false; show = $false; slide = 0; total = 0; name = ''; title = ''; notes = '';
+  $s = @{ hall = $script:Hall.mode; signs = @($script:Sign.win.Keys); stage = (Get-StageState); camera = $script:Cam.status; cameraWhy = $script:Cam.why; cameraNote = $script:Cam.note; test = (Test-Testing); open = $false; show = $false; slide = 0; total = 0; name = ''; title = ''; notes = '';
           nextTitle = ''; black = $false; ended = $false; last = $false; focus = $true; song = ''; card = $script:WelcomeCard; message = ''; gen = $script:ThumbGen }
   $app = Get-PptApp
   $deck = Get-PptDeck $app
@@ -919,33 +919,42 @@ function Get-Verses([string]$version, [string]$ref) {
 # ---------- Which screen is which ----------
 # Kept apart from the plans because it belongs to this PC. The church has three: 1 is this desk,
 # 2 is the projector (the preacher's TV is wired to it and always shows the same), 3 is the hall TV.
+# If the preacher's TV gets its own cable it becomes 'stage'. Until one is chosen, nothing here runs.
 $ScreenFile = Join-Path $AppDir 'screens.json'
 $StageExe = Join-Path $Root 'Service Dashboard.exe'
-$script:ScreenSet = @{ projector = ''; hall = '' }
+$script:ScreenSet = @{ projector = ''; hall = ''; stage = ''; auto = $false; tv = @{} }
+$TvParts = [ordered]@{ live = $true; words = $true; mic = $true; serving = $false; list = $false; next = $false; peek = $false }
+$StageFile = Join-Path $AppDir 'stage.txt'
+$script:Tv = @{ proc = $null; key = ''; looked = [DateTime]::MinValue; opened = [DateTime]::MinValue; fails = 0; say = ''; until = [DateTime]::MaxValue; words = @{}; heard = [DateTime]::MinValue; wrote = ''; why = '' }
 
 function Read-ScreenSet {
-  $s = @{ projector = ''; hall = '' }
+  $s = @{ projector = ''; hall = ''; stage = ''; auto = $false; tv = @{} }; foreach ($k in $TvParts.Keys) { $s.tv[$k] = $TvParts[$k] }
   try {
     if (Test-Path -LiteralPath $ScreenFile) {
       $p = [IO.File]::ReadAllText($ScreenFile, $Utf8) | ConvertFrom-Json
-      foreach ($k in 'projector', 'hall') { $s[$k] = [string]$p.$k }
+      foreach ($k in 'projector', 'hall', 'stage') { $s[$k] = [string]$p.$k }
+      $s.auto = ($p.auto -eq $true); foreach ($k in $TvParts.Keys) { if ($p.tv.$k -is [bool]) { $s.tv[$k] = $p.tv.$k } }
     }
   } catch { }
   $script:ScreenSet = $s
 }
 function Save-ScreenSet($new) {
-  Write-Whole $ScreenFile (ConvertTo-Json @{ projector = $new.projector; hall = $new.hall } -Compress); Read-ScreenSet; $script:HallAt = [DateTime]::MinValue
+  Write-Whole $ScreenFile (ConvertTo-Json @{ projector = $new.projector; hall = $new.hall; stage = [string]$new.stage; auto = ($new.auto -eq $true); tv = $(if ($new.tv) { $new.tv } else { $script:ScreenSet.tv }) } -Compress); Read-ScreenSet; $script:HallAt = [DateTime]::MinValue
 }
 # This desk is 1. The others follow Windows' own numbers.
 function Get-ScreenList {
   $n = 0; $list = @(Get-Screens | Sort-Object { -not $_.main }, { if ($_.name -match '(\d+)\D*$') { [int]$Matches[1] } else { 99 } } | ForEach-Object { $n++; @{ n = $n; id = $_.id; main = $_.main; l = $_.l; t = $_.t; w = $_.r - $_.l; h = $_.b - $_.t; linked = $_.linked; name = $_.name } })
   return $list
 }
-# What was chosen, or else the church's usual order when all three screens are there.
+# What was chosen, or else the church's usual order when all three screens are there. The usual order
+# is written down, so connecting a fourth screen later does not lose it.
 function Get-Roles {
-  $s = $script:ScreenSet; if ($s.projector -or $s.hall) { return $s }
+  $s = $script:ScreenSet; if (-not $s.auto -and ($s.projector -or $s.hall -or $s.stage)) { return $s }
   $x = @(Get-ScreenList | Where-Object { -not $_.main })
-  if ($x.Count -eq 2) { return @{ projector = $x[0].id; hall = $x[1].id } }
+  if ($x.Count -eq 2 -and ($s.projector -ne $x[0].id -or $s.hall -ne $x[1].id)) {
+    $s.projector = $x[0].id; $s.hall = $x[1].id; $s.auto = $true
+    try { Save-ScreenSet $s; $s = $script:ScreenSet } catch { }
+  }
   return $s
 }
 function Get-RoleScreen([string]$role) {
@@ -953,12 +962,65 @@ function Get-RoleScreen([string]$role) {
   foreach ($s in Get-Screens) { if ($s.id -eq $id) { return $s } }
   return $null
 }
-function Get-ScreenState { $r = Get-Roles; return @{ list = @(Get-ScreenList); projector = $r.projector; hall = $r.hall } }
+function Get-ScreenState { $r = Get-Roles; return @{ list = @(Get-ScreenList); projector = $r.projector; hall = $r.hall; stage = $r.stage; tv = $r.tv } }
 function Set-Screens($b) {
-  $ids = @(Get-Screens | Where-Object { -not $_.main } | ForEach-Object { $_.id }); $new = @{ projector = [string]$b.projector; hall = [string]$b.hall }; $old = Get-Roles
-  foreach ($k in 'projector', 'hall') { if ($new[$k] -and $ids -notcontains $new[$k] -and $new[$k] -ne $old[$k]) { throw 'That screen is not connected now. Open this page again.' } }
-  if ($new.projector -and $new.projector -eq $new.hall) { throw 'Both of these are set to the same screen. Each one needs its own.' }
-  Save-ScreenSet $new
+  $ids = @(Get-Screens | Where-Object { -not $_.main } | ForEach-Object { $_.id }); $new = @{ projector = [string]$b.projector; hall = [string]$b.hall; stage = [string]$b.stage; tv = @{} }; $old = Get-Roles
+  foreach ($k in $TvParts.Keys) { $new.tv[$k] = $(if ($b.tv.$k -is [bool]) { $b.tv.$k } else { $old.tv[$k] }) }
+  foreach ($k in 'projector', 'hall', 'stage') { if ($new[$k] -and $ids -notcontains $new[$k] -and $new[$k] -ne $old[$k]) { throw 'That screen is not connected now. Open this page again.' } }
+  $used = @($new.projector, $new.hall, $new.stage | Where-Object { $_ }); if (@($used | Select-Object -Unique).Count -ne $used.Count) { throw 'Two of these are set to the same screen. Each one needs its own.' }
+  Save-ScreenSet $new; $script:Tv.looked = [DateTime]::MinValue; $script:Tv.fails = 0; Update-Stage
+}
+# ---------- The preacher's own TV ----------
+# Shows what the projector shows, with a clock under it. The dashboard sends the extra words, and
+# they are passed on in a small file. Everything stays off until a screen is chosen for it.
+function Get-StageLine([string]$s, [int]$max) { $s = ($s -replace '[\x00-\x1F]+', ' ').Trim(); if ($s.Length -gt $max) { $s = $s.Substring(0, $max) }; return $s }
+function Write-Stage {
+  $t = $script:Tv; if ($t.say -and [DateTime]::UtcNow -gt $t.until) { $t.say = '' }
+  $w = $(if (([DateTime]::UtcNow - $t.heard).TotalSeconds -lt 30) { $t.words } else { @{} }) # the page went away: only the slide and the clock
+  $out = ''; $say = $(if ($t.say) { $t.say } else { [string]$w.warn }); if ($say) { $out += "alert=$say`n" }
+  if ($w.live) { $out += "live=1`n" }
+  foreach ($k in 'next', 'title', 'text', 'peek') { if ($w[$k]) { $out += "$k=$($w[$k])`n" } }
+  if ($out -cne $t.wrote) { Write-Whole $StageFile $out; $t.wrote = $out }
+}
+function Set-StageWords($b) {
+  $w = @{ live = ($b.live -eq $true); warn = (Get-StageLine $b.warn 60); next = (Get-StageLine $b.next 110); title = (Get-StageLine $b.title 110); peek = '' }
+  $w.text = Get-StageLine (([string]$b.text).Trim() -replace '\|', '/' -replace '\r?\n', '|') 3500
+  if ([int]$b.peek -gt 0) { try { $w.peek = [string](Get-SlidePicture ([int]$b.peek)) } catch { } }
+  $script:Tv.words = $w; $script:Tv.heard = [DateTime]::UtcNow; if (Test-StageUp) { Write-Stage }
+}
+function Send-StageAlert($b) {
+  if ((Get-StageLine $b.text 60) -and -not (Test-StageUp)) { throw 'The preacher''s TV is not on.' }
+  $script:Tv.say = Get-StageLine $b.text 60; $n = [int]$b.secs
+  $script:Tv.until = $(if ($n -gt 0) { [DateTime]::UtcNow.AddSeconds([Math]::Min($n, 600)) } else { [DateTime]::MaxValue })
+  Write-Stage
+}
+function Test-StageUp { $p = $script:Tv.proc; return ($null -ne $p -and -not $p.HasExited) }
+function Stop-Stage {
+  $p = $script:Tv.proc; $script:Tv.proc = $null; $script:Tv.key = ''; $script:Tv.say = ''; $script:Tv.wrote = ''
+  if ($p) { try { if (-not $p.HasExited) { $p.Kill() } } catch { } }
+  foreach ($f in $StageFile, "$StageFile.bak") { if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue } }
+}
+function Update-Stage {
+  $t = $script:Tv; if (-not $script:ScreenSet.stage -and -not $t.proc) { return }
+  if (([DateTime]::UtcNow - $t.looked).TotalSeconds -lt 2) { return }
+  $t.looked = [DateTime]::UtcNow
+  try {
+    $to = Get-RoleScreen 'stage'; $from = Get-RoleScreen 'projector'
+    if (-not $to -or -not $from) { $t.why = $(if (-not $to) { 'The preacher''s TV is not connected.' } else { 'The projector is not connected.' }); if ($t.proc) { Stop-Stage }; return }
+    $key = "$($to.name) $($to.l),$($to.t),$($to.r),$($to.b) $($from.name) $($from.l),$($from.t),$($from.r),$($from.b)" # screens can move while it is up
+    if ($t.key -ne $key -or -not (Test-StageUp)) {
+      if ($t.key -eq $key) { if (([DateTime]::UtcNow - $t.opened).TotalSeconds -lt 60) { $t.fails++ } else { $t.fails = 0 } } else { $t.fails = 0 }
+      if ($t.fails -gt 2 -and ([DateTime]::UtcNow - $t.opened).TotalSeconds -lt 60) { $t.why = 'The preacher''s TV keeps closing. Trying again in a minute.'; return }
+      $say = $t.say; Stop-Stage; $t.say = $say; $t.key = $key; $t.opened = [DateTime]::UtcNow
+      Write-Stage; if (-not (Test-Path -LiteralPath $StageFile)) { Write-Whole $StageFile '' }
+      $t.proc = Start-StageExe "/stage `"$($to.name)`" `"$($from.name)`" $PID `"$StageFile`""
+    }
+    $t.why = ''; Write-Stage
+  } catch { if ($t.why -ne $_.Exception.Message) { $t.why = $_.Exception.Message; Write-Log "Preacher's TV: $($t.why)" } }
+}
+function Get-StageState {
+  if (-not $script:ScreenSet.stage) { return $null }
+  return @{ on = (Test-StageUp); say = $script:Tv.say; why = $script:Tv.why; tv = $script:ScreenSet.tv }
 }
 function Show-ScreenNumbers { foreach ($s in Get-ScreenList) { Start-StageExe "/number `"$($s.name)`" $($s.n)" | Out-Null } }
 function Start-StageExe([string]$line) {
@@ -1058,7 +1120,7 @@ function Show-Signs($b) {
     if ($x -match '<streaming[^>]*>\s*True') { throw 'You are live, and the projector is part of the stream. Use the fellowship hall TV, or end the stream first.' }
     if ($script:Cam.on) { throw 'The baptism camera is on the projector. Turn it off first.' }
   }
-  if ($b.swap -eq $true) { $r = Get-Roles; if ($r.projector -and $r.hall) { Save-ScreenSet @{ projector = $r.hall; hall = $r.projector } } else { $script:Sign.swap = -not $script:Sign.swap }; Stop-Signs '' '' }
+  if ($b.swap -eq $true) { $r = Get-Roles; if ($r.projector -and $r.hall) { Save-ScreenSet @{ projector = $r.hall; hall = $r.projector; stage = $r.stage; tv = $r.tv } } else { $script:Sign.swap = -not $script:Sign.swap }; Stop-Signs '' '' }
   $screens = @(Get-Screens); $one = $screens.Count -lt 2; $boxes = @{}
   foreach ($k in $want) {
     if ($one) { continue }
@@ -2065,6 +2127,8 @@ function Invoke-Route($ctx) {
     'GET /stream'   { Send-Page $ctx 'index.html' }
     'GET /api/screens'  { Send-Json $ctx (Get-ScreenState) }
     'POST /api/screens' { Set-Screens (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx (Get-ScreenState) }
+    'POST /api/stage' { Set-StageWords (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx @{ ok = $true } }
+    'POST /api/stage/alert' { Send-StageAlert (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx @{ ok = $true } }
     'POST /api/screens/number' { Show-ScreenNumbers; Send-Json $ctx @{ ok = $true } }
     'GET /signs/tutorial' { Send-Page $ctx 'signs.html' $false 'signtour' }
     'GET /api/news'   { Send-Json $ctx (Get-News) }
@@ -2222,11 +2286,11 @@ try {
     $ctx = $null
     try { # a connection that drops part way must not stop everything
       $task = $listener.GetContextAsync()
-      while (-not $task.AsyncWaitHandle.WaitOne(250)) { Keep-Front; if (Test-Closed) { $script:Quit = $true; break } }
+      while (-not $task.AsyncWaitHandle.WaitOne(250)) { Keep-Front; Update-Stage; if (Test-Closed) { $script:Quit = $true; break } }
       if (-not $script:Quit) { $ctx = $task.Result }
     } catch { Write-Log "Connection: $($_.Exception.Message)"; Start-Sleep -Milliseconds 100; continue }
     if ($script:Quit) { break }
-    $script:Quiet = 0; Keep-Front
+    $script:Quiet = 0; Keep-Front; Update-Stage
     $watch = [Diagnostics.Stopwatch]::StartNew(); $what = "$($ctx.Request.HttpMethod) $($ctx.Request.Url.AbsolutePath)"
     try { Invoke-Route $ctx }
     catch {
@@ -2242,7 +2306,7 @@ try {
     $count++
     if ($count % 40 -eq 0) { [GC]::Collect(); [GC]::WaitForPendingFinalizers() }
   }
-} finally { $script:Hall.quit = $true; $script:Yt.watch++; $script:Yt.job++; Stop-Camera ''; Stop-Signs '' ''; Close-Mixer
+} finally { $script:Hall.quit = $true; $script:Yt.watch++; $script:Yt.job++; Stop-Camera ''; Stop-Signs '' ''; Stop-Stage; Close-Mixer
   if ($script:Tidy) { Close-Slides }
   $listener.Close()
   Remove-Item -LiteralPath $KeyFile -Force -ErrorAction SilentlyContinue

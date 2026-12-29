@@ -476,6 +476,8 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
 .srow{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-top:1px solid var(--rule);flex-wrap:wrap}.srow p{margin:2px 0 0;color:var(--soft);font-size:15px}#p-screens{max-width:860px}#p-screens h3{font:600 20px var(--num);margin:0 0 6px}#p-screens .check{min-height:46px}.scbig{font-size:18px;font-weight:600}#p-screens .row{display:flex;gap:10px;flex-wrap:wrap}
 @media(max-width:620px){.srow select{width:100%}#sc-map span{display:none}}
 #wz-find{display:grid;gap:8px}.words{grid-column:1/-1}#serving .words{grid-template-columns:minmax(120px,190px) 1fr;align-items:start}.wsrc{grid-column:1/-1;display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap;font-size:15px;color:var(--soft)}.wsrc:empty{display:none}.wsrc select{min-height:44px;width:auto;max-width:100%}#testbar{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:8px 18px;color:#1c1500;background:repeating-linear-gradient(135deg,#f2c14e 0 26px,#e8b23a 26px 52px);flex:none}#testbar[hidden]{display:none}#testbar b{font:600 18px var(--num);letter-spacing:.03em}#testbar span{flex:1;min-width:200px}#testbar button{background:#1c1500;color:#fff;border:0;font-weight:600}#testdlg{width:min(560px,calc(100vw - 24px));padding:24px 26px}#testdlg h2{font-size:26px;margin:0 0 8px}#testdlg p{margin:0 0 12px}.testing #stats .live{background:#8a6412!important}
+.scnew{background:#3a2c08;border:1px solid #8a6a17;border-radius:10px;padding:10px 14px;margin:14px 0;color:#ffe2a0}#sc-tv{margin-top:26px}#sc-tvl{display:grid;gap:10px}#sc-tvl label{display:grid;grid-template-columns:24px 1fr;gap:2px 12px;align-items:center;font-size:17px;cursor:pointer}#sc-tvl input{width:22px;height:22px}#sc-tvl small{grid-column:2;color:var(--soft);font-size:14px}
+#saydlg{width:min(560px,calc(100vw - 24px));padding:24px 26px}#saydlg h2{font-size:26px;margin:0 0 6px}#saydlg p{margin:0 0 14px}#say-l{display:grid;grid-template-columns:1fr 1fr;gap:10px}#say-l button{min-height:60px;font-size:17px}#say-form{display:flex;gap:10px;padding:0;margin:14px 0}#say-form input{flex:1;min-width:0;min-height:50px;font-size:17px}
 #whodlg{width:min(620px,calc(100vw - 24px));padding:24px 26px}#whodlg h2{font-size:26px;margin:0 0 6px}#whodlg p{margin:0 0 14px}#who-form{padding:0;display:block}#who-l{display:grid;gap:8px}#who-l label{display:grid;grid-template-columns:minmax(130px,200px) 1fr;gap:12px;align-items:center;font-size:16px}#who-l input,#who-l select{min-height:46px;width:100%}#who-l b{color:var(--blue);margin-left:6px}#whodlg .foot{position:sticky;bottom:-24px;background:var(--panel);padding:12px 0 24px;margin:8px 0 -24px}@media(max-width:480px){#who-l label{grid-template-columns:1fr;gap:4px}}dialog[open]:not(:modal){position:fixed;inset:0;margin:auto;height:fit-content;z-index:40;box-shadow:0 14px 50px #000c}
 </style>
 </head>
@@ -512,7 +514,7 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
   </div>
   <div class="col">
     <section id="hero">
-      <div class="head"><h2 class="cut" id="deck">Projector</h2><span class="soft" id="count" style="white-space:nowrap"></span></div>
+      <div class="head"><h2 class="cut" id="deck">Projector</h2><button class="quiet" id="b-say" hidden>Alert preacher</button><span class="soft" id="count" style="white-space:nowrap"></span></div>
         <div class="curwrap"><img class="pic" id="cur" alt=""><div id="emptyflag">Nothing on the projector yet</div><div id="blackflag" hidden>Projector is blank</div><div id="camflag" hidden></div></div>
         <div id="after"><img class="pic" id="nxt" alt=""><div class="small" id="nxt-t"></div></div>
       <div class="slide-nav"><button id="s-prev">Back</button><button class="pale" id="s-next">Next slide</button><button id="s-black">Blank</button></div>
@@ -561,7 +563,7 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
 
 <div class="page" id="p-screens">
   <p id="sc-msg" role="status"></p>
-  <section class="block"><h3>Which screen is which</h3><p class="lead2">1 is this PC, 2 is the projector and the preacher's TV, and 3 is the hall TV. To check, press the button and look around. A number shows on every screen for a few seconds.</p><div id="sc-map"></div><div class="row"><button class="key" id="sc-num">Show the numbers</button><button id="sc-look">Look again</button></div><div id="sc-rows"></div></section>
+  <section class="block"><h3>Which screen is which</h3><p class="lead2">1 is this PC, <span id="sc-say">2 is the projector and the preacher's TV, and 3 is the hall TV</span>. To check, press the button and look around. A number shows on every screen for a few seconds.</p><div id="sc-map"></div><div class="row"><button class="key" id="sc-num">Show the numbers</button><button id="sc-look">Look again</button></div><p id="sc-new" class="scnew" hidden></p><div id="sc-rows"></div><div id="sc-tv" hidden><h3>On the preacher’s TV</h3><p class="lead2">It always shows what the projector shows, the time, and any alert you send.</p><div id="sc-tvl"></div></div></section>
 </div>
 
 <div class="page" id="p-sound">
@@ -620,11 +622,12 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
   <details class="sec" name="sec"><summary>Stream Deck</summary><div><p class="soft">For each button, add a Website action in the Stream Deck app, paste its link, and turn on the background request option. Button pictures are in the Stream Deck buttons folder. Keep this dashboard open and visible.</p>
     <ul class="flist" id="o-deck"></ul></div></details>
   <details class="sec" name="sec"><summary>Keyboard</summary><div><p class="soft">Space, right arrow or Page Down: next slide. Left arrow or Page Up: back. N: next part. B: blank the projector.</p></div></details>
-  <div class="foot"><span id="ver">Version 1.24.0</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
+  <div class="foot"><span id="ver">Version 1.25.0</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
 </form></dialog>
 <dialog id="ckdlg" aria-labelledby="ck-h"><h2 id="ck-h"></h2><ul class="ytests" id="ck-l"></ul><div id="ck-cams"></div><div class="foot"><button id="ck-again">Check again</button><button class="key" id="ck-done">Done</button></div></dialog>
 <dialog id="testdlg" aria-labelledby="test-h"><h2 id="test-h">Start test mode?</h2><p>Run a whole service with the real projector, hall TV, cameras, sound and PowerPoints. <b>Nothing is streamed or recorded.</b> The Go live button only pretends.</p><p class="soft">When you end the test, the service order starts over. It also ends if you close the dashboard, or after three hours.</p><p id="test-err" role="alert" class="missing"></p><div class="foot"><button id="test-no">Cancel</button><button class="key" id="test-yes">Start test mode</button></div></dialog>
 <dialog id="whodlg" aria-labelledby="who-h"><h2 id="who-h">Change who is serving</h2><p class="soft">For today only. If the slide with that name is up, it changes too.</p><form id="who-form"><div id="who-l"></div><div class="foot"><button type="button" id="who-no">Cancel</button><button class="key">Save</button></div></form></dialog>
+<dialog id="saydlg" aria-labelledby="say-h"><h2 id="say-h">Alert the preacher</h2><p class="soft">Flashes on his TV only. It keeps flashing until you take it down.</p><div id="say-l"></div><form id="say-form"><input id="say-t" maxlength="60" placeholder="Or type your own" aria-label="Your own alert" autocomplete="off"><button class="key">Send</button></form><div class="foot"><button id="say-off" hidden>Take it down</button><button id="say-no">Close</button></div></dialog>
 <dialog id="overdlg" aria-labelledby="over-h"><h2 id="over-h"></h2><ul class="ytests" id="over-l"></ul><p class="soft">Then put the mics in their chargers and turn off the projector.</p><div class="foot"><button data-over="back">Back to the service</button><button data-over="again">Stay open</button><button class="key" data-over="close">Close the dashboard</button></div></dialog>
 <dialog id="onlydlg" aria-labelledby="only-h"><h2 id="only-h">Stream is open in another window</h2><p>Two at once would get in each other’s way, so only one works at a time.</p><div class="foot"><button class="key" id="only-here">Use this window</button></div></dialog>
 <dialog id="leave"><h2>Leave during the service?</h2><p id="leave-t"></p><div class="pair"><button class="key" id="leave-no" autofocus>Stay here</button><button id="leave-yes">Leave</button></div></dialog>
@@ -790,7 +793,7 @@ async function reopenSermon() { // on the day, before the service
   reopened = s.path; try { await call('POST', '/api/ppt', { action: 'sermon', ...sermonArgs() }); pollP(); } catch (e) { toast(e.message); }
 }
 async function openSermon(name) { if (await slide('open', name)) { choosing = true; await new Promise(ok => setTimeout(ok, 50)); await pollP(); } }
-const pollP = once('p', async () => { try { ppt = await call('GET', '/api/ppt'); pptErr = ''; if (DASHBOARD_LIVE) sawTest(!!ppt.test); if (ppt.show && !ppt.song) msgSlide = ppt.slide; keepSermon(); } catch (e) { pptErr = e.message; } drawSlides(); drawLooks(); drawOrder(); drawTop(); if ($('overdlg').open) drawOver(); });
+const pollP = once('p', async () => { try { ppt = await call('GET', '/api/ppt'); pptErr = ''; if (DASHBOARD_LIVE) sawTest(!!ppt.test); if (ppt.show && !ppt.song) msgSlide = ppt.slide; keepSermon(); } catch (e) { pptErr = e.message; } drawSlides(); drawLooks(); drawOrder(); drawTop(); tellTv(); if ($('overdlg').open) drawOver(); });
 const pollM = once('m', async () => { try { mix = await call('GET', '/api/mixer'); mixErr = ''; } catch (e) { mixErr = e.message; } drawMics(); drawMics2(); drawRooms(); if (sy?.step === 'sound') drawRoomForms(); });
 async function loadSongs() { try { files = { ...files, ...await call('GET', '/api/songs') }; } catch {} }
 async function loadFiles() { try { files = { ...files, ...await call('GET', '/api/files') }; drawFiles(); } catch {} }
@@ -872,6 +875,7 @@ function drawTop() {
   if (!live && !vmErr && vm && liveOf(plan.items[cue]) === 'start' && !moving && !starting && !lostLive) a.push(['', `${plan.items[cue].title} is on, but you are not live.`, 'golive', 'Go live']);
   const snds = soundAlerts(live); a.unshift(...snds);
   if (cue >= 0 && !live && plan.items.indexOf(msgPart()) > cue && !ppt?.message && !plan.sermon && !plan.noDeck && !pptErr) a.push(['', `The ${msgWord()} PowerPoint has not been chosen yet.`, 'msgstep', 'Choose it']);
+  if (ppt?.stage?.say) a.push(['', `Flashing on the preacher\u2019s TV: \u201c${ppt.stage.say}\u201d`, 'sayoff', 'Take it down']); else if (ppt?.stage?.why) a.push(['', ppt.stage.why]);
   if (ppt?.signs?.length) a.push(['', `Signs are showing on ${ppt.signs.map(k => k === 'hall' ? 'the hall TV' : 'the projector').sort().join(' and ')}.${isEvent() ? '' : ' They stop when the service starts.'}`, 'signs-stop', 'Stop signs']);
   const loud = a.find(x => x[0] === 'bad' && /sound|mic /i.test(x[1])); document.title = loud ? '\u26a0 ' + loud[1] : TITLE;
   const up = onScreen();
@@ -1256,6 +1260,7 @@ let vmOpening = 0;
 function fix(f) {
   const rm = f.match(/^(aud|hall)-(on|normal)$/); if (rm) return room_(rm[1], rm[2]);
   if (f === 'vmix') return openVmix(); if (f === 'tvon') return v('FullscreenOn');
+  if (f === 'sayoff') return sayTo('');
   if (f === 'signs-stop') return send('/api/signs/stop', {}).then(pollP);
   if (f === 'line') return lineIn() && v('AudioOn', { Input: lineIn().key });
   if (f === 'relive') return goLive();
@@ -2081,19 +2086,47 @@ if (PAGE === 'tutorial') { // only the highlighted part answers, so nobody gets 
   setInterval(tourPlace, 200); addEventListener('resize', tourPlace);
 }
 
+/* ---------- the preacher's own TV: asleep until a screen is chosen for it ---------- */
+const SAYS = ['Your mic is off', 'Speak closer to the mic', 'Please repeat that', 'Please wait a moment', 'The slides are stuck', 'All fixed, thank you'];
+async function sayTo(text) { if (await send('/api/stage/alert', { text, secs: /^all fixed/i.test(text) ? 12 : 0 })) { $('saydlg').close(); toast(text ? 'Flashing on the preacher\u2019s TV.' : 'Taken down.'); } pollP(); }
+$('b-say').onclick = () => { $('say-l').innerHTML = SAYS.map(t => `<button type="button">${t}</button>`).join(''); $('say-t').value = ''; $('say-off').hidden = !ppt?.stage?.say; $('saydlg').showModal(); };
+$('say-l').onclick = e => { const b = e.target.closest('button'); if (b) sayTo(b.textContent); }; $('say-no').onclick = () => $('saydlg').close(); $('say-off').onclick = () => sayTo('');
+$('say-form').onsubmit = e => { e.preventDefault(); const t = $('say-t').value.trim(); if (t) sayTo(t); };
+function tvWords() {
+  const tv = ppt.stage.tv || {}, c = onScreen(), o = {}, up = c && ppt.show && !ppt.black && ppt.camera !== 'on', card = up && ppt.song === WEL;
+  if (tv.live && vm?.live && !vmErr && !testOn) o.live = true;
+  if (tv.mic && plan.items[cue]?.show === 'message' && ministerOff()) o.warn = 'Your mic is off';
+  if (tv.words && card && isReading(c) && c.text?.trim()) { const { pages } = readingPages(c), l = pages[Math.min(ppt.slide, pages.length) - 1] || []; o.title = c.note || c.title; o.text = l.flat().map(w => w.num ? `\n${w.w}` : w.w).join(' ').trim(); }
+  if (tv.list && card && /announce/i.test(c.title) && c.text?.trim()) { o.title = c.title; o.text = c.text; }
+  if (tv.serving && helloUp()) { const l = plan.items.filter(x => partWho(x) && !isSong(x)).map(x => `${partName(x).t}: ${partWho(x)}`); if (plan.leader) l.unshift(`Song leader: ${plan.leader}`); if (l.length) { o.title = 'Serving today'; o.text = [...new Set(l)].join('\n'); } }
+  if (tv.next && plan.items[nextIdx()]) { const x = plan.items[nextIdx()], n = partName(x); o.next = `Next: ${[n.n, n.t].filter(Boolean).join(' ')}${partWho(x) && !isSong(x) ? ', ' + partWho(x) : ''}`; }
+  if (tv.peek && up && !ppt.song && ppt.slide < ppt.total) o.peek = ppt.slide + 1;
+  return o;
+}
+let tvSent = '', tvAt = 0;
+async function tellTv() { // sends only what changed, and says it is still here every ten seconds
+  $('b-say').hidden = !ppt?.stage?.on; if (!DASHBOARD_LIVE || !ppt?.stage?.on) { tvSent = ''; return; }
+  let o; try { o = tvWords(); } catch { o = {}; } const s = JSON.stringify(o); if (s === tvSent && Date.now() - tvAt < 10000) return;
+  try { await call('POST', '/api/stage', o); tvSent = s; tvAt = Date.now(); } catch { tvSent = ''; }
+}
+
 /* ---------- screens: the same page as in Settings on the home screen ---------- */
-const SCR = { projector: 'Projector and preacher\u2019s TV', hall: 'Fellowship hall TV' };
+const SCR = { projector: 'Projector and preacher\u2019s TV', hall: 'Fellowship hall TV', stage: 'Preacher\u2019s TV' }; // the last one is offered only when a fourth screen is connected
+const scrName = k => k === 'projector' && scr.stage ? 'Projector' : SCR[k] || '', roles = () => Object.keys(SCR).filter(k => k !== 'stage' || scr.stage || scr.list.length > 3);
+const TVP = { live: ['LIVE light', 'A red LIVE sign while the service is streaming.'], words: ['Scripture in large print', 'During the scripture reading.'], mic: ['Mic warning', 'Flashes if the minister\u2019s mic is off during the sermon.'], serving: ['Who is serving', 'Before the service starts.'], list: ['Announcements in large print', 'During the announcements.'], next: ['What comes next', 'The next part of the service, beside the clock.'], peek: ['The next slide', 'Beside the current one, during the sermon.'] };
 let scr = null; const scSay = t => { $('sc-msg').textContent = t || ''; };
 const demoScr = { list: [[1, 0, true], [2, 1920], [3, 3840]].map(([n, l, main]) => ({ n, id: 'd' + n, main: !!main, l, t: 0, w: 1920, h: 1080 })), projector: 'd2', hall: 'd3' };
 const roleOf = id => Object.keys(SCR).find(k => scr[k] === id) || '';
 function drawScreens() {
   const l = scr.list, x0 = Math.min(...l.map(s => s.l)), y0 = Math.min(...l.map(s => s.t)), W = Math.max(...l.map(s => s.l + s.w)) - x0, H = Math.max(...l.map(s => s.t + s.h)) - y0, pc = n => (n * 100).toFixed(2) + '%';
-  $('sc-map').style.aspectRatio = `${W}/${H}`; $('sc-map').innerHTML = l.map(s => `<div style="left:${pc((s.l - x0) / W)};top:${pc((s.t - y0) / H)};width:${pc(s.w / W)};height:${pc(s.h / H)}"><i><b>${s.n}</b><span>${s.main ? 'This desk' : SCR[roleOf(s.id)] || ''}</span></i></div>`).join('');
-  $('sc-rows').innerHTML = l.filter(s => !s.main).map(s => `<div class="srow"><div><b>Screen ${s.n}</b><p>${s.w} by ${s.h}</p></div><select data-sc="${esc(s.id)}" aria-label="Screen ${s.n}"><option value="">Not set</option>${Object.entries(SCR).map(([k, t]) => `<option value="${k}" ${roleOf(s.id) === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`).join('') || '<p class="lead2">Only this desk\u2019s screen is connected.</p>';
+  $('sc-map').style.aspectRatio = `${W}/${H}`; $('sc-map').innerHTML = l.map(s => `<div style="left:${pc((s.l - x0) / W)};top:${pc((s.t - y0) / H)};width:${pc(s.w / W)};height:${pc(s.h / H)}"><i><b>${s.n}</b><span>${s.main ? 'This desk' : scrName(roleOf(s.id))}</span></i></div>`).join('');
+  $('sc-rows').innerHTML = l.filter(s => !s.main).map(s => `<div class="srow"><div><b>Screen ${s.n}</b><p>${s.w} by ${s.h}</p></div><select data-sc="${esc(s.id)}" aria-label="Screen ${s.n}"><option value="">Not set</option>${roles().map(k => `<option value="${k}" ${roleOf(s.id) === k ? 'selected' : ''}>${scrName(k)}</option>`).join('')}</select></div>`).join('') || '<p class="lead2">Only this desk\u2019s screen is connected.</p>';
+  const free = l.filter(s => !s.main && !roleOf(s.id)); $('sc-new').hidden = !(l.length > 3 && free.length); $('sc-new').textContent = `Screen ${free.map(s => s.n).join(' and ')} is not set yet. If the preacher\u2019s TV has its own cable now, choose it below.`;
+  $('sc-say').textContent = scr.stage ? '2 is the projector, 3 is the hall TV, and 4 is the preacher\u2019s TV' : '2 is the projector and the preacher\u2019s TV, and 3 is the hall TV'; $('sc-tv').hidden = !scr.stage; $('sc-tvl').innerHTML = Object.entries(TVP).map(([k, [t, x]]) => `<label><input type="checkbox" data-tv="${k}" ${scr.tv?.[k] ? 'checked' : ''}><b>${t}</b><small>${x}</small></label>`).join('');
 }
 async function openScreens() { scSay(''); try { scr = DASHBOARD_LIVE ? await call('GET', '/api/screens') : demoScr; drawScreens(); } catch (e) { scSay(e.message); } }
-async function saveScr(x) { const want = { ...scr, ...x }; if (!DASHBOARD_LIVE) { Object.assign(scr, x); return drawScreens(); } try { const { projector, hall } = want; scr = await call('POST', '/api/screens', { projector, hall }); scSay('Saved'); } catch (e) { scSay(e.message); } drawScreens(); }
-$('sc-look').onclick = openScreens;
+async function saveScr(x) { const want = { ...scr, ...x }; if (!DASHBOARD_LIVE) { Object.assign(scr, x); return drawScreens(); } try { const { projector, hall, stage, tv } = want; scr = await call('POST', '/api/screens', { projector, hall, stage, tv }); scSay('Saved'); } catch (e) { scSay(e.message); } drawScreens(); }
+$('sc-look').onclick = openScreens; $('sc-tvl').onchange = e => { const k = e.target.dataset.tv; if (k) saveScr({ tv: { ...scr.tv, [k]: e.target.checked } }); };
 $('sc-num').onclick = async () => { if (!DASHBOARD_LIVE) return scSay('Shows a number on every screen at church.'); try { await call('POST', '/api/screens/number', {}); scSay('Look at each screen now.'); } catch (e) { scSay(e.message); } };
 $('sc-rows').onchange = e => { const id = e.target.dataset.sc, k = e.target.value; if (!id) return; if ((vm?.live || cue >= 0)) { drawScreens(); return scSay('A service is under way. Finish it first.'); } const x = {}; for (const r of Object.keys(SCR)) if (scr[r] === id) x[r] = ''; if (k) { const other = scr[k], mine = roleOf(id); if (other && other !== id && mine) x[mine] = other; x[k] = id; } saveScr(x); };
 

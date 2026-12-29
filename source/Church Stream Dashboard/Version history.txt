@@ -1,6 +1,11 @@
 SERVICE DASHBOARD - VERSION HISTORY
 Built by Blue Ridge Communications
 
+VERSION 1.25.0 - December 29, 2026
+  - Ready for the preacher's own TV: if it ever gets its own cable, it can show the slides, a
+    clock, a LIVE light and flashing alerts from the desk. Nothing changes until then.
+  - Alert preacher: a button beside the projector picture, once that TV is chosen in Screens.
+
 VERSION 1.24.0 - December 29, 2026
   - vMix stays behind: when vMix starts with the PC or from here, it loads behind the dashboard
     instead of covering it. Click into vMix and it stays in front as usual.

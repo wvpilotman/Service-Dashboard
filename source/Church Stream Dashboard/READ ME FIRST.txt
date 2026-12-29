@@ -1,6 +1,6 @@
 GEORGE STREET CHURCH OF CHRIST
 SERVICE DASHBOARD
-Version 1.24.0
+Version 1.25.0
 Built by Blue Ridge Communications
 
 SET UP ONCE (on the streaming PC, not during a service)
@@ -156,6 +156,9 @@ THE THREE SCREENS
   - This is already set. To check, open Stream, click Screens beside Set up, and press "Show
     the numbers". If a number is on the wrong screen, change it there.
   - The dashboard sets PowerPoint's Monitor to the projector by itself.
+  - Later: if the preacher's TV gets its own cable from the PC, choose "Preacher's TV" for the
+    new screen there. It then shows the slides, a clock, a LIVE light and flashing alerts
+    from the "Alert preacher" button. Until then nothing changes.
 
 SETTINGS
   - The Settings button is beside the clock on the home screen. It has system setup, Stream
