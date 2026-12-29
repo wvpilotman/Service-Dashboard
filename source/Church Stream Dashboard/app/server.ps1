@@ -4,7 +4,7 @@
 param([int]$Port = 8770, [switch]$NoBrowser)
 
 $ErrorActionPreference = 'Stop'
-$Version   = '1.19.0'
+$Version   = '1.19.1'
 $AppDir    = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root      = Split-Path -Parent $AppDir
 $SlidesDir = Join-Path $Root 'Slides'
@@ -1217,16 +1217,6 @@ function Restore-Safe($b) {
   throw 'Choose what to put back.'
 }
 
-# Yamaha's own free program has EQ, gain and dynamics.
-function Open-TfEditor {
-  foreach ($d in [Environment]::GetFolderPath('CommonPrograms'), [Environment]::GetFolderPath('Programs')) {
-    if (-not $d -or -not (Test-Path -LiteralPath $d)) { continue }
-    $f = Get-ChildItem -LiteralPath $d -Filter 'TF Editor*.lnk' -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -notmatch 'uninstall' } | Select-Object -First 1
-    if ($f) { Start-Process -FilePath $f.FullName; return $true }
-  }
-  return $false
-}
-
 # Several mics at once, sent together.
 function Set-MixerMics($b) {
   $on = @(@($b.on) | Where-Object { $null -ne $_ } | ForEach-Object { Test-MixerNumber $_ }); $off = @(@($b.off) | Where-Object { $null -ne $_ } | ForEach-Object { Test-MixerNumber $_ } | Where-Object { $on -notcontains $_ })
@@ -1869,7 +1859,6 @@ function Invoke-Route($ctx) {
     'GET /api/safe'          { Send-Json $ctx (Get-SafeList) }
     'POST /api/safe'         { Send-Json $ctx (Save-Safe (Read-Body $ctx | ConvertFrom-Json)) }
     'POST /api/safe/restore' { Send-Json $ctx @{ say = (Restore-Safe (Read-Body $ctx | ConvertFrom-Json)) } }
-    'POST /api/mixer/editor' { Send-Json $ctx @{ open = (Open-TfEditor) } }
     'GET /mixer'      { Send-Page $ctx 'mixer.html' }
     'GET /api/mixer/setup'  { Send-Json $ctx (Get-MixSet) }
     'POST /api/mixer/setup' { Save-MixSet (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx (Get-MixSet) }

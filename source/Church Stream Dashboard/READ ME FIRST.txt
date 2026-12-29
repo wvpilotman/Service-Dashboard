@@ -1,6 +1,6 @@
 GEORGE STREET CHURCH OF CHRIST
 SERVICE DASHBOARD
-Version 1.19.0
+Version 1.19.1
 Built by Blue Ridge Communications
 
 SET UP ONCE (on the streaming PC, not during a service)
@@ -305,8 +305,7 @@ THE MIXER APP
     color. "These faders set what goes to" picks the main speakers or one AUX. It has no safety
     limit, so move slowly.
   - Scenes recalls and saves the mixer's own scenes. It always asks first.
-  - EQ, gain, phantom power, compressor and gate are not open to other programs. Yamaha's free TF
-    Editor changes them. "Open TF Editor" starts it.
+  - EQ, gain, phantom power, compressor and gate are changed on the mixer itself.
 
 SAFE COPY
   When everything works, open Settings on the home screen and press "Save a safe copy". It keeps
