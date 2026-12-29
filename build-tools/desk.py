@@ -8,8 +8,9 @@ h2{font-size:17pt;margin:.2in 0 .07in;color:#0b6c98}p{margin:0}
 ol{list-style:none;margin:0;padding:0;counter-reset:n}li{counter-increment:n;position:relative;padding-left:.48in;margin:.095in 0}li::before{content:counter(n);position:absolute;left:0;top:.005in;width:.32in;height:.32in;border-radius:50%;background:#25a9e0;color:#08222f;font-weight:700;font-size:12.5pt;display:grid;place-items:center}
 .live{background:#fdeceb;border-radius:8px;padding:.07in .12in .07in .48in}.live::before{background:#c62f26;color:#fff;left:.08in;top:.075in}
 .min{border:2.5px solid #25a9e0;border-radius:12px;padding:.13in .2in .12in;margin-top:.17in}.min h2{margin:0 0 .04in}.min li{margin:.06in 0}
-table{border-collapse:collapse;width:100%}td{padding:.06in .1in .06in 0;border-bottom:1px solid #b9c2c8;vertical-align:top}tr:last-child td{border:0}td:first-child{font-weight:600;width:2.5in}
+table{border-collapse:collapse;width:100%}td{padding:.052in .1in .052in 0;border-bottom:1px solid #b9c2c8;vertical-align:top}tr:last-child td{border:0}td:first-child{font-weight:600;width:2.5in}
 .s1{font-size:16pt}.s1 h2{font-size:19pt;margin-top:.24in}.s1 li{margin:.1in 0}.s1 li::before{top:.025in}.s1 .live::before{top:.095in}.s1 .min h2{margin-top:0}
+.s2{font-size:13.5pt}.s2 h2{font-size:16pt;margin:.15in 0 .05in}
 footer{position:absolute;left:.6in;right:.6in;bottom:.42in;font-size:10.5pt;color:#4d5357;display:flex;justify-content:space-between}'''
 def side(t,sub,body,n): return f'<section class="s{n[5]}"><header><img src="{logo}"><div><h1>{t}</h1><p>{sub}</p></div></header>{body}<footer><span>Built by Blue Ridge Communications</span><span>{n}</span></footer></section>'
 def rows(r): return '<table>'+''.join(f'<tr><td>{a}</td><td>{b}</td></tr>' for a,b in r)+'</table>'
@@ -28,6 +29,7 @@ b=side('Changes and problems','George Street Church of Christ','<h2>Changes</h2>
 ('The stream stops','Press <b>Go live again</b> in the red bar.'),
 ('A mic is dead','Press <b>Mixer</b> and turn it on. Then check its battery.'),
 ('Dashboard freezes','Close it, open it again and click <b>Stream</b>. The live stream keeps going.'),
+('Settings were changed','<b>Settings</b>, <b>Safe copy</b>, <b>Put it back</b>.'),
 ('It will not open','Run vMix and PowerPoint by hand.')])+'<h2>Learning and testing</h2><p>On the home screen, <b>Tutorial</b> teaches you the buttons. <b>Test</b> uses the real screens without streaming. Press <b>End test</b> before a service.</p>','Side 2 of 2')
 open('/tmp/g/desk2.html','w',encoding='utf8').write(f'<!doctype html><html lang="en"><meta charset="utf-8"><title>Service Dashboard desk sheet</title><style>{css}</style>{a}{b}</html>')
 with sync_playwright() as p:

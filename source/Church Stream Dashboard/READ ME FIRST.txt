@@ -1,6 +1,6 @@
 GEORGE STREET CHURCH OF CHRIST
 SERVICE DASHBOARD
-Version 1.18.0
+Version 1.19.0
 Built by Blue Ridge Communications
 
 SET UP ONCE (on the streaming PC, not during a service)
@@ -301,7 +301,22 @@ THE MIXER APP
   - When the sound is right, press "Save these levels as normal". Reset then brings a level
     back, and nothing goes more than 6 dB over normal from here.
   - "Names and rooms" gives a mic a plain name and chooses which mixer output feeds each room.
-  - EQ, gain and scenes stay on the mixer.
+  - Full mixer has every fader, pan, AUX, effect and matrix send, group, mute group, name and
+    color. "These faders set what goes to" picks the main speakers or one AUX. It has no safety
+    limit, so move slowly.
+  - Scenes recalls and saves the mixer's own scenes. It always asks first.
+  - EQ, gain, phantom power, compressor and gate are not open to other programs. Yamaha's free TF
+    Editor changes them. "Open TF Editor" starts it.
+
+SAFE COPY
+  When everything works, open Settings on the home screen and press "Save a safe copy". It keeps
+  the vMix preset and settings, the mixer and this dashboard. The last ten are kept.
+  - Save your preset in vMix first, so the copy has your latest changes.
+  - To put something back, pick the copy, then press "Put it back" beside the part you need.
+  - Close vMix before putting back the vMix settings. Turn the amps down before the mixer.
+  - EQ and gain are not in it. Save a scene on the mixer too, in Mixer, under Scenes.
+  - Copy the Backups folder to a USB drive in case this PC is lost. Keep the drive private,
+    since the copy can hold the stream key.
 
 YAMAHA TF1 (OPTIONAL)
   1. Run a network cable from the TF1's NETWORK port to the same router or switch as

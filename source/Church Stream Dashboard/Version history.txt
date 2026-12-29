@@ -1,6 +1,14 @@
 SERVICE DASHBOARD - VERSION HISTORY
 Built by Blue Ridge Communications
 
+VERSION 1.19.0 - December 28, 2026
+  - Full mixer: every fader, pan, send, group, mute, output, name and color on the TF1, with
+    live level meters. It is a tab in the Mixer app, beside Easy.
+  - Scenes: recall or save the mixer's scenes from the PC. It always asks first.
+  - TF Editor: a button opens Yamaha's program for EQ, gain and the rest.
+  - Safe copy: in Settings, save how vMix, the mixer and the dashboard are set, and put any of
+    them back if someone changes the computer.
+
 VERSION 1.18.0 - December 28, 2026
   - Mixer: a new app for the TF1. Big on and off buttons for each mic, louder and quieter, room
     volume, and one press to set the mics for singing, prayers, the sermon or announcements.

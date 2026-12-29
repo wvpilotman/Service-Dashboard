@@ -99,7 +99,11 @@ main .tick{display:flex;gap:12px;align-items:center;min-height:46px;cursor:point
     <div class="srow"><div><b>What’s new</b><p>The new features in this version.</p></div><div class="row"><button id="b-news">Open</button></div></div>
     <div class="srow"><div><b>About</b><p>This PC, the version, security and who to call.</p></div><div class="row"><button id="b-about">Open</button></div></div>
     <div class="srow"><div><b>Backup</b><p>Saves your plans and settings to one file. PowerPoints, pamphlets, signs and the YouTube sign-in are not in it.</p></div><div class="row"><button id="st-save">Save a backup</button><button id="st-load">Restore</button><input type="file" id="st-file" accept=".json,application/json" hidden></div></div>
-    <div class="srow"><div><b>Folders</b><p>Open where the files are kept.</p></div><div class="row"><button data-dir="songs">Songs</button><button data-dir="slides">Slides</button><button data-dir="media">Pictures</button><button data-dir="pamphlets">Pamphlets</button><button data-dir="signs">Signs</button></div></div></section>
+    <div class="srow"><div><b>Folders</b><p>Open where the files are kept.</p></div><div class="row"><button data-dir="songs">Songs</button><button data-dir="slides">Slides</button><button data-dir="media">Pictures</button><button data-dir="pamphlets">Pamphlets</button><button data-dir="signs">Signs</button><button data-dir="backups">Backups</button></div></div></section>
+  <section class="card"><h3>Safe copy</h3>
+    <div class="srow"><div><b>Save how everything is set</b><p>Do this when it all works. It keeps the vMix preset and settings, the mixer and this dashboard, so you can put them back if someone changes the computer.</p></div><div class="row"><button class="key" id="sf-save">Save a safe copy</button></div></div>
+    <div id="sf-has" hidden><div class="srow"><div><b>Put something back</b><p id="sf-t"></p></div><div class="row"><select id="sf-pick" aria-label="Which copy"></select></div></div><div id="sf-rows"></div></div>
+    <p id="sf-msg" role="status" style="color:#8fd3f5;margin:4px 0 12px"></p></section>
   <section class="card"><h3>Start over</h3>
     <div class="srow"><div><b>Total reset</b><p>Erases every plan and setting and starts from the beginning.</p></div><div class="row"><button class="danger" id="st-reset">Total reset</button></div></div>
     <div id="st-undo-w" hidden><div class="srow"><div><b>Undo the last reset</b><p><span id="st-undo-t"></span></p></div><div class="row"><button id="st-undo">Undo</button></div></div></div></section>
@@ -116,7 +120,7 @@ main .tick{display:flex;gap:12px;align-items:center;min-height:46px;cursor:point
   <div class="row"><button class="key" id="ab-copy">Copy for support</button><button id="ab-folder">Open the program folder</button><span id="ab-msg" role="status"></span></div>
   <details id="ab-hist"><summary>What changed in each version</summary><pre></pre></details>
 </main>
-<footer><span id="ver">Version 1.18.0</span></footer>
+<footer><span id="ver">Version 1.19.0</span></footer>
 <dialog id="rdlg" aria-labelledby="r-h"><h2 id="r-h">Total reset</h2>
   <p><b>This erases:</b></p><ul><li>All three service plans, ministers and their photos</li><li>System setup and every Stream setting</li><li>The YouTube connection and the Stream Deck links</li><li>Mixer names, normal levels and buttons</li><li>Which screen is which</li></ul>
   <p><b>This stays:</b> your songs folder, pictures, pamphlets, signs, vMix and the Service Dashboard program. You can bring your plans and settings back with Undo in Settings.</p>
@@ -293,7 +297,7 @@ const views = ['home', 'settings', 'about', 'screens'];
 function view(v) { for (const k of views) $(k).hidden = k !== v; scrollTo(0, 0); }
 const say = t => { $('st-msg').textContent = t || ''; };
 async function openSettings(msg) {
-  view('settings'); say(msg); $('st-back').focus({ preventScroll: true });
+  view('settings'); say(msg); sfSay(''); loadSafe(); $('st-back').focus({ preventScroll: true });
   let undo = ''; if (DASHBOARD_LIVE) try { undo = (await call('GET', '/api/reset')).undo; } catch {}
   $('st-undo-w').hidden = !undo; $('st-undo-t').textContent = undo ? 'Brings back the plans and settings from before. YouTube and Stream Deck must be connected again.' : '';
 }
@@ -301,6 +305,34 @@ async function openSettings(msg) {
 const busy = () => { try { const [c, t] = JSON.parse(localStorage.getItem('cue') || '[-1,0]'); return DASHBOARD_LIVE && c >= 0 && Date.now() - t < 3 * 3600e3; } catch { return false; } };
 const BUSY = 'A service is under way. Finish it in Stream first.';
 function sure(title, text, yes) { $('c-h').textContent = title; $('c-t').textContent = text; $('c-yes').textContent = yes; $('cdlg').showModal(); return new Promise(r => { let a = false; $('c-yes').onclick = () => { a = true; $('cdlg').close(); }; $('c-no').onclick = () => $('cdlg').close(); $('cdlg').onclose = () => r(a); }); }
+/* ---------- safe copy ---------- */
+let safe = { list: [] }, sfBusy = false; const sfSay = t => { $('sf-msg').textContent = t || ''; };
+const sfWhen = t => new Date(t).toLocaleString('en-US', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+const PARTS = [['preset', 'vMix preset', 'Cameras, inputs, layouts and stream setup', a => a.preset, 'Every input in vMix is replaced with the saved ones. vMix goes blank for a moment.'], ['config', 'vMix settings', 'Outputs, recording and program options. Close vMix first', a => a.config, 'The settings in vMix are replaced with the saved ones.'], ['mixer', 'Mixer', 'Every fader, send, name and mute. Not EQ or gain', a => a.mixer, 'Every fader and mic on the mixer moves to where it was saved. It can be loud, so turn the amps down first.'], ['dash', 'This dashboard', 'Plans, settings, screens and mixer names', a => a.dash, 'The plans and settings here now are replaced.']];
+function drawSafe() {
+  const l = safe.list; $('sf-has').hidden = !l.length; if (!l.length) return; const id = l.some(a => a.id === $('sf-pick').value) ? $('sf-pick').value : l[0].id;
+  $('sf-pick').innerHTML = l.map(a => `<option value="${esc(a.id)}" ${a.id === id ? 'selected' : ''}>${esc(sfWhen(a.at))}</option>`).join(''); const a = l.find(x => x.id === id);
+  $('sf-t').textContent = (a.notes || []).join(' ') || 'Everything is in this copy.';
+  $('sf-rows').innerHTML = PARTS.map(([k, t, d, has]) => `<div class="srow"><div><b>${t}</b><p>${has(a) ? d : 'Not in this copy'}</p></div><div class="row"><button data-sf="${k}" ${has(a) ? '' : 'disabled'}>Put it back</button></div></div>`).join('');
+}
+async function loadSafe() { if (DASHBOARD_LIVE) try { safe = await call('GET', '/api/safe'); } catch {} drawSafe(); }
+// The mixer has about four thousand settings, so it is read a little at a time.
+async function readMixer(say) {
+  let g = '', top = 0; for (let i = 0; i < 400; i++) { let r; try { r = await call('GET', `/api/mixer/board?view=all&since=${top}&gen=${encodeURIComponent(g)}`); } catch { return false; } if (!r.set) return false; g = r.gen; top = r.ver; if (!r.wait && i > 3) { await new Promise(ok => setTimeout(ok, 900)); await call('GET', `/api/mixer/board?view=all&since=${top}&gen=${encodeURIComponent(g)}`).catch(() => {}); return true; } say(r.wait); await new Promise(ok => setTimeout(ok, 200)); } return false;
+}
+$('sf-save').onclick = async () => {
+  if (!DASHBOARD_LIVE) return sfSay('Saves a safe copy on the streaming PC.'); if (sfBusy) return; if (busy()) return sfSay(BUSY); sfBusy = true; $('sf-save').disabled = true;
+  try { let mixer = false; if (safe.mixer) { sfSay('Reading the mixer\u2026'); mixer = await readMixer(n => sfSay(`Reading the mixer\u2026 ${n} left`)); } sfSay('Saving\u2026'); const a = await call('POST', '/api/safe', { mixer }); await loadSafe(); $('sf-pick').value = a.id; drawSafe(); sfSay('Saved. It is in the Backups folder. Copy that folder to a USB drive too, and keep the drive private.' + (a.mixer ? ' For EQ and gain, also save a scene in Mixer, under Scenes.' : '')); }
+  catch (e) { sfSay(e.message); } finally { sfBusy = false; $('sf-save').disabled = false; }
+};
+$('sf-pick').onchange = drawSafe;
+$('sf-rows').onclick = async e => {
+  const k = e.target.dataset.sf, id = $('sf-pick').value; if (!k || sfBusy) return; if (busy()) return sfSay(BUSY); const p = PARTS.find(x => x[0] === k); if (!await sure(`Put back: ${p[1]}?`, `${p[4]} This uses the copy from ${sfWhen(safe.list.find(a => a.id === id).at)}.`, 'Put it back')) return; sfBusy = true;
+  try { if (k === 'mixer') { sfSay('Checking the mixer\u2026'); if (!await readMixer(n => sfSay(`Checking the mixer\u2026 ${n} left`))) throw Error('The mixer is not answering. Check that it is on and connected.'); }
+    const r = await call('POST', '/api/safe/restore', { id, part: k });
+    if (k === 'mixer') { const n = +r.say; if (n) { sfSay('Setting the mixer\u2026'); await readMixer(x => sfSay(`Setting the mixer\u2026 ${x} left`)); } sfSay(n ? `The mixer is back. ${n} settings were different.` : 'The mixer already matches this copy.'); } else sfSay(r.say); if (k === 'dash') { forget(); await reload(); await loadSafe(); }
+  } catch (x) { sfSay(x.message); } finally { sfBusy = false; }
+};
 const forget = () => { try { localStorage.clear(); } catch {} };
 async function reload() { const a = await call('GET', '/api/apps'); links = a.links || []; built = a.built || []; removing = false; draw(); check(); }
 $('b-set').onclick = () => openSettings(); $('st-back').onclick = () => { view('home'); $('b-set').focus(); };

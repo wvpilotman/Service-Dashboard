@@ -4,7 +4,7 @@
 param([int]$Port = 8770, [switch]$NoBrowser)
 
 $ErrorActionPreference = 'Stop'
-$Version   = '1.18.0'
+$Version   = '1.19.0'
 $AppDir    = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root      = Split-Path -Parent $AppDir
 $SlidesDir = Join-Path $Root 'Slides'
@@ -1018,6 +1018,215 @@ function Set-MixerLevel($b) {
   try { Send-Mixer "set MIXER:Current/InCh/Fader/Level $n 0 $val`n" } catch { Close-Mixer; throw 'The mixer connection dropped. Check the mixer, then try again.' }
   $c.level = $val # so quick presses add up
 }
+# ---------- Every control ----------
+# What a TF lets a computer change, from Yamaha's own parameter list: how many across, how many
+# down, and what kind of value. EQ, gain, phantom power and dynamics are not in that list.
+$MixSpec = @{}
+foreach ($k in 'InCh:32', 'StInCh:4', 'FxRtnCh:4', 'DCA:8', 'Mix:20', 'Mtrx:4', 'St:2', 'Mono:1') {
+  $a, $c = $k.Split(':'); $c = [int]$c
+  $MixSpec["$a/Fader/Level"] = @($c, 1, 'level'); $MixSpec["$a/Fader/On"] = @($c, 1, 'on'); $MixSpec["$a/Label/Name"] = @($c, 1, 'name'); $MixSpec["$a/Label/Color"] = @($c, 1, 'color')
+  if ('InCh', 'StInCh', 'FxRtnCh' -contains $a) {
+    $MixSpec["$a/ToMix/Level"] = @($c, 20, 'level'); $MixSpec["$a/ToMix/On"] = @($c, 20, 'on'); $MixSpec["$a/ToMix/PrePost"] = @($c, 20, 'on'); $MixSpec["$a/ToMix/Pan"] = @($c, 20, 'pan')
+    $MixSpec["$a/ToMono/Level"] = @($c, 1, 'level'); $MixSpec["$a/ToMono/On"] = @($c, 1, 'on'); $MixSpec["$a/ToSt/Pan"] = @($c, 1, 'pan')
+    if ($a -ne 'FxRtnCh') { $MixSpec["$a/ToFx/Level"] = @($c, 2, 'level'); $MixSpec["$a/ToFx/On"] = @($c, 2, 'on'); $MixSpec["$a/ToFx/PrePost"] = @($c, 2, 'on') }
+  }
+  if ('Mix', 'St', 'Mono' -contains $a) { $MixSpec["$a/ToMtrx/Level"] = @($c, 4, 'level'); $MixSpec["$a/ToMtrx/On"] = @($c, 4, 'on') }
+  if ('Mix', 'St' -contains $a) { $MixSpec["$a/Out/Balance"] = @($c, 1, 'pan') }
+}
+$MixSpec['MuteMaster/On'] = @(6, 1, 'on'); $MixSpec['MuteMaster/Label/Name'] = @(6, 1, 'name')
+$MixColors = 'Blue', 'Orange', 'Yellow', 'Purple', 'SkyBlue', 'Pink', 'Red', 'Green', 'Off'
+
+function Set-MixerCache([string]$key, $val) { # remembers when each value last changed, so a page gets only what is new
+  $m = $script:Mix; if ($m.v.ContainsKey($key) -and $m.v[$key] -ceq $val) { return }
+  $m.v[$key] = $val; $m.ver++; $m.at[$key] = $m.ver
+}
+function Add-MixerAsk([string]$path, [int]$y) { $s = $MixSpec[$path]; for ($x = 0; $x -lt $s[0]; $x++) { $script:Mix.q.Enqueue("get MIXER:Current/$path $x $y") } }
+function Request-View([string]$view) {
+  $m = $script:Mix; $f = $view.Split(':'); $in = 'InCh', 'StInCh', 'FxRtnCh'
+  if ($m.views.ContainsKey($view) -and ([DateTime]::UtcNow - $m.views[$view]).TotalSeconds -lt 45) { return }
+  $n = 0; if ($f.Count -gt 1 -and -not [int]::TryParse($f[$f.Count - 1], [ref]$n)) { return }
+  switch ($f[0]) {
+    'main' { foreach ($k in $MixSpec.Keys) { if ($k -match '^\w+/(Fader|Label)/|^MuteMaster|ToSt/Pan$') { Add-MixerAsk $k 0 } } }
+    'all'  { foreach ($k in $MixSpec.Keys) { for ($y = 0; $y -lt $MixSpec[$k][1]; $y++) { Add-MixerAsk $k $y } } }
+    'mix'  { if ($n -gt 19) { return }; foreach ($k in $in) { foreach ($w in 'Level', 'On', 'PrePost', 'Pan') { Add-MixerAsk "$k/ToMix/$w" $n } } }
+    'fx'   { if ($n -gt 1) { return }; foreach ($k in 'InCh', 'StInCh') { foreach ($w in 'Level', 'On', 'PrePost') { Add-MixerAsk "$k/ToFx/$w" $n } } }
+    'mono' { foreach ($k in $in) { foreach ($w in 'Level', 'On') { Add-MixerAsk "$k/ToMono/$w" 0 } } }
+    'one'  { # everything one channel or output is sent to
+      if ($f.Count -ne 3) { return }
+      foreach ($k in $MixSpec.Keys) { $s = $MixSpec[$k]; if ($k.StartsWith($f[1] + '/', [StringComparison]::Ordinal) -and $k -match '/(To\w+|Out)/' -and $n -lt $s[0]) { for ($y = 0; $y -lt $s[1]; $y++) { $m.q.Enqueue("get MIXER:Current/$k $n $y") } } } }
+    'scenes' { foreach ($b in 'a', 'b') { $m.q.Enqueue("sscurrent_ex scene_$b") }; $m.q.Enqueue('devinfo version'); if (-not $m.scenes.Count) { foreach ($b in 'a', 'b') { for ($i = 0; $i -lt 100; $i++) { $m.q.Enqueue("ssinfo_ex scene_$b $i") } } } }
+    default { return }
+  }
+  $m.views[$view] = [DateTime]::UtcNow
+}
+# Sends what is waiting a little at a time, so the mixer is never flooded.
+function Send-MixerQueue([bool]$meters) {
+  $m = $script:Mix; $sb = New-Object Text.StringBuilder
+  if ($meters -and ([DateTime]::UtcNow - $m.mtrAt).TotalSeconds -gt 7) {
+    foreach ($k in 'InCh/PreHPF', 'StInCh/PreEQ', 'FxRtnCh/PostOn', 'Mix/PostOn', 'Mtrx/PostOn', 'St/PostOn', 'Mono/PostOn') { [void]$sb.Append("mtrstart MIXER:Current/$k 200`n") }
+    $m.mtrAt = [DateTime]::UtcNow
+  }
+  for ($i = 0; $i -lt 70 -and $m.q.Count; $i++) { [void]$sb.Append($m.q.Dequeue() + "`n") }
+  if ($sb.Length) { Send-Mixer $sb.ToString() }
+}
+function Get-MixerBoard($q) {
+  if (-not $script:MixerHost) { return '{"set":false}' }
+  try {
+    Connect-Mixer; Read-Mixer
+    $m = $script:Mix; if ($m.q.Count -eq 0 -and ([DateTime]::UtcNow - $m.heard).TotalSeconds -gt 4) { $m.q.Enqueue('get MIXER:Current/St/Fader/On 0 0') }
+    if (([DateTime]::UtcNow - $m.heard).TotalSeconds -gt 12) { throw 'silent' }
+    foreach ($v in ([string]$q['view']).Split(',') | Select-Object -First 4) { if ($v) { Request-View $v } }
+    Send-MixerQueue ($q['m'] -eq '1')
+  } catch {
+    Close-Mixer; if ([DateTime]::UtcNow -ge $script:MixDownUntil) { $script:MixDownUntil = [DateTime]::UtcNow.AddSeconds(3) }
+    throw (Get-MixerFail)
+  }
+  $since = 0; if ([string]$q['gen'] -ceq $m.gen) { [void][int]::TryParse([string]$q['since'], [ref]$since) }
+  $sb = New-Object Text.StringBuilder; [void]$sb.Append("{`"set`":true,`"gen`":`"$($m.gen)`",`"ver`":$($m.ver),`"wait`":$($m.q.Count),`"v`":{"); $c = ''
+  foreach ($k in @($m.at.Keys)) { if ($m.at[$k] -gt $since) { $v = $m.v[$k]; if ($v -isnot [int]) { $v = ConvertTo-Json ([string]$v) -Compress }; [void]$sb.Append("$c`"$k`":$v"); $c = ',' } }
+  [void]$sb.Append('},"mtr":{'); $c = ''
+  foreach ($k in $m.mtr.Keys) { if ($m.mtr[$k] -match '^[0-9A-Fa-f ]+$' -and $k -match '^MIXER:Current/(\w+)/') { [void]$sb.Append("$c`"$($Matches[1])`":`"$($m.mtr[$k])`""); $c = ',' } }
+  [void]$sb.Append("},`"scene`":`"$($m.scene)`",`"version`":$(ConvertTo-Json ([string]$m.model) -Compress)")
+  if ([string]$q['view'] -match 'scenes') { [void]$sb.Append(',"scenes":' + (ConvertTo-Json $m.scenes -Compress)) }
+  return $sb.Append('}').ToString()
+}
+function Set-MixerValue($b) {
+  $p = [string]$b.p; $s = $null; foreach ($k in $MixSpec.Keys) { if ($k -ceq $p) { $s = $MixSpec[$k] } }
+  if (-not $s) { throw 'The mixer has no such control.' }
+  if ("$($b.x)" -notmatch '^\d{1,2}$' -or "$($b.y)" -notmatch '^\d{1,2}$' -or [int]$b.x -ge $s[0] -or [int]$b.y -ge $s[1]) { throw 'There is no such mixer channel.' }
+  $x = [int]$b.x; $y = [int]$b.y; $v = $null
+  switch ($s[2]) {
+    'level' { if ("$($b.v)" -notmatch '^-?\d{1,5}$') { throw 'That is not a level.' }; $v = [Math]::Min(1000, [int]$b.v); if ($v -lt -13800) { $v = -32768 } }
+    'on'    { $v = $(if ("$($b.v)" -eq '1') { 1 } else { 0 }) }
+    'pan'   { if ("$($b.v)" -notmatch '^-?\d{1,2}$') { throw 'That is not a pan setting.' }; $v = [Math]::Max(-63, [Math]::Min(63, [int]$b.v)) }
+    'color' { if ($MixColors -cnotcontains [string]$b.v) { throw 'The mixer has no such color.' }; $v = [string]$b.v }
+    'name'  { $v = ([string]$b.v -replace '[\x00-\x1f"\\]', ' ').Trim(); if ($v.Length -gt 16) { $v = $v.Substring(0, 16) } }
+  }
+  # Stereo inputs, effects, the main speakers and AUX 9 to 20 are left and right pairs.
+  $kind = $p.Split('/')[0]; $xs = @($x); $ys = @($y)
+  if ('StInCh', 'FxRtnCh', 'St' -ccontains $kind -or ($kind -ceq 'Mix' -and $x -ge 8)) { if ($s[2] -eq 'pan' -and $p -notmatch 'Out/Balance') { throw 'Stereo channels have no pan here.' }; $x -= $x % 2; $xs = @($x, ($x + 1)) }
+  if ($p -match '/ToMix/' -and $y -ge 8) { $y -= $y % 2; $ys = @($y, ($y + 1)) }
+  if (-not $script:MixerHost) { throw 'Connect the mixer first.' }
+  Connect-Mixer
+  $sb = New-Object Text.StringBuilder; $t = $v; if ($v -is [string]) { $t = "`"$v`"" }
+  foreach ($a in $xs) { foreach ($c in $ys) { [void]$sb.Append("set MIXER:Current/$p $a $c $t`n") } }
+  try { Send-Mixer $sb.ToString() } catch { Close-Mixer; throw 'The mixer connection dropped. Check the mixer, then try again.' }
+  foreach ($a in $xs) { foreach ($c in $ys) { Set-MixerCache "$p|$a|$c" $v } }
+  $o = $null; if ($kind -ceq 'InCh') { $o = $script:Mix.ch[$x] } elseif ($script:Mix.out.ContainsKey("$kind/$x")) { $o = $script:Mix.out["$kind/$x"] }
+  if ($o) { if ($p -match '/Fader/On$') { $o.on = ($v -eq 1) } elseif ($p -match '/Fader/Level$') { $o.level = $v } elseif ($p -match '/Label/Name$') { $o.name = $v } }
+}
+function Invoke-Scene($b) {
+  $do = [string]$b.do; if (-not $script:MixerHost) { throw 'Connect the mixer first.' }
+  $cmd = ''
+  if ('next', 'prev' -contains $do) { $cmd = 'event MIXER:Lib/Scene/Recall' + $(if ($do -eq 'next') { 'Inc' } else { 'Dec' }) }
+  elseif ([string]$b.bank -cmatch '^[ab]$' -and "$($b.n)" -match '^\d{1,2}$') {
+    if ($do -eq 'recall') { $cmd = "ssrecall_ex scene_$($b.bank) $([int]$b.n)" } elseif ($do -eq 'store') { $cmd = "ssupdate_ex scene_$($b.bank) $([int]$b.n)" }
+  }
+  if (-not $cmd) { throw 'There is no such scene.' }
+  Connect-Mixer
+  try { Send-Mixer ($cmd + "`n") } catch { Close-Mixer; throw 'The mixer connection dropped. Check the mixer, then try again.' }
+  if ($do -ne 'store') { $script:Mix.views = @{}; $script:Mix.q.Enqueue('sscurrent_ex scene_a'); $script:Mix.q.Enqueue('sscurrent_ex scene_b') }
+}
+# ---------- Safe copy ----------
+# How everything is set when it works: the vMix preset and settings, the mixer and this dashboard.
+# Kept in the Backups folder, so it can be put back if someone changes the computer.
+$SafeDir = Join-Path $Root 'Backups'
+function Test-Quiet {
+  $x = ''; try { $x = Invoke-Vmix '' $false } catch { }
+  if ($x -match '<streaming[^>]*>\s*True') { throw 'You are live. End the stream first.' }
+  if ($x -match '<recording[^>]*>\s*True') { throw 'vMix is recording. Stop the recording first.' }
+  return $x
+}
+function Get-SafePath([string]$id) {
+  if ($id -notmatch '^\d{4}-\d\d-\d\d \d{6}$') { throw 'That copy was not found.' }
+  $d = Join-Path $SafeDir $id; if (-not (Test-Path -LiteralPath (Join-Path $d 'about.json'))) { throw 'That copy was not found.' }
+  return $d
+}
+function Get-VmixConfigs {
+  $b = $env:LOCALAPPDATA; if (-not $b -or -not (Test-Path -LiteralPath $b)) { return @() }
+  return @(Get-ChildItem -LiteralPath $b -Directory -Filter 'StudioCoast*' -ErrorAction SilentlyContinue | ForEach-Object { Get-ChildItem -LiteralPath $_.FullName -Recurse -File -Filter 'user.config' -ErrorAction SilentlyContinue })
+}
+function Get-SafeList {
+  $l = @(); if (Test-Path -LiteralPath $SafeDir) { foreach ($d in @(Get-ChildItem -LiteralPath $SafeDir -Directory | Sort-Object Name -Descending)) { $f = Join-Path $d.FullName 'about.json'; if (Test-Path -LiteralPath $f) { try { $l += [IO.File]::ReadAllText($f, $Utf8) | ConvertFrom-Json } catch { } } } }
+  return @{ list = @($l); mixer = [bool]$script:MixerHost }
+}
+function Save-Safe($b) {
+  $id = (Get-Date).ToString('yyyy-MM-dd HHmmss'); $d = Join-Path $SafeDir $id; [void](New-Item -ItemType Directory -Path $d -Force)
+  $a = @{ id = $id; at = (Get-Date).ToString('o'); preset = ''; config = 0; mixer = 0; dash = $false; notes = @() }
+  foreach ($f in $PlanFile, $MixFile, $ScreenFile, $AppsFile) { if (Test-Path -LiteralPath $f) { Copy-Item -LiteralPath $f -Destination $d; $a.dash = $true } }
+  $x = ''; try { $x = Invoke-Vmix '' $false } catch { }
+  if ($x) {
+    $p = ''; try { $p = [string]([xml]$x).vmix.preset } catch { }
+    if ($p -match '\.vmix(zip)?$' -and (Test-Path -LiteralPath $p -PathType Leaf)) {
+      if ((Get-Item -LiteralPath $p).Length -gt 300MB) { $a.notes += 'The vMix preset is very large, so it was not copied.' } else { Copy-Item -LiteralPath $p -Destination (Join-Path $d ('preset' + [IO.Path]::GetExtension($p))); $a.preset = $p }
+    } else { $a.notes += 'The vMix preset has not been saved to a file. In vMix, press Save, then make the copy again.' }
+  } else { $a.notes += 'vMix was not open, so its preset was not copied.' }
+  $n = 0; $map = @(); foreach ($c in Get-VmixConfigs) { Copy-Item -LiteralPath $c.FullName -Destination (Join-Path $d "vmix-$n.config"); $map += $c.FullName.Substring($env:LOCALAPPDATA.Length).TrimStart('\', '/'); $n++ }
+  $a.config = $n; $a.paths = @($map); if (-not $n) { $a.notes += 'vMix settings were not found on this PC.' }
+  if ($b.mixer -eq $true -and $script:Mix) {
+    $v = @{}; foreach ($k in @($script:Mix.v.Keys)) { if ($MixSpec.ContainsKey($k.Split('|')[0])) { $v[$k] = $script:Mix.v[$k] } }
+    if ($v.Count -gt 200) { [IO.File]::WriteAllText((Join-Path $d 'mixer-values.json'), (ConvertTo-Json $v -Compress), $Utf8); $a.mixer = $v.Count } else { $a.notes += 'The mixer did not answer, so it was not copied.' }
+  } else { $a.notes += 'The mixer was not connected, so it was not copied.' }
+  [IO.File]::WriteAllText((Join-Path $d 'about.json'), (ConvertTo-Json $a -Depth 4), $Utf8)
+  foreach ($o in @(Get-ChildItem -LiteralPath $SafeDir -Directory | Where-Object { $_.Name -match '^\d{4}-\d\d-\d\d \d{6}$' } | Sort-Object Name -Descending | Select-Object -Skip 10)) { Remove-Item -LiteralPath $o.FullName -Recurse -Force }
+  return $a
+}
+function Restore-Safe($b) {
+  $d = Get-SafePath ([string]$b.id); $a = [IO.File]::ReadAllText((Join-Path $d 'about.json'), $Utf8) | ConvertFrom-Json; $x = Test-Quiet
+  switch ([string]$b.part) {
+    'preset' {
+      $p = [string]$a.preset; $f = @(Get-ChildItem -LiteralPath $d -File -Filter 'preset.*')[0]
+      if (-not $f -or $p -notmatch '\.vmix(zip)?$') { throw 'There is no vMix preset in that copy.' }
+      if (-not $x) { throw 'Open vMix first, then try again.' }
+      $dir = Split-Path -Parent $p; if (-not (Test-Path -LiteralPath $dir)) { [void](New-Item -ItemType Directory -Path $dir -Force) }
+      if (Test-Path -LiteralPath $p) { Copy-Item -LiteralPath $p -Destination (Join-Path $d ('replaced' + [IO.Path]::GetExtension($p))) -Force } # what was there, just in case
+      Copy-Item -LiteralPath $f.FullName -Destination $p -Force
+      [void](Invoke-Vmix ('?Function=OpenPreset&Value=' + [Uri]::EscapeDataString($p)) $false)
+      return 'vMix is opening the saved preset. Give it a minute, then look at every camera.'
+    }
+    'config' {
+      if (-not [int]$a.config) { throw 'There are no vMix settings in that copy.' }
+      if ($x -or @(Get-Process -Name 'vMix*' -ErrorAction SilentlyContinue).Count) { throw 'Close vMix first, then try again.' }
+      $n = 0; foreach ($r in @($a.paths)) {
+        if ([string]$r -notmatch '^StudioCoast[^:]*[\\/]user\.config$' -or [string]$r -match '\.\.') { continue }
+        $to = Join-Path $env:LOCALAPPDATA ([string]$r); $td = Split-Path -Parent $to; if (-not (Test-Path -LiteralPath $td)) { [void](New-Item -ItemType Directory -Path $td -Force) }
+        if (Test-Path -LiteralPath $to) { Copy-Item -LiteralPath $to -Destination (Join-Path $d "replaced-$n.config") -Force }
+        Copy-Item -LiteralPath (Join-Path $d "vmix-$n.config") -Destination $to -Force; $n++
+      }
+      return 'The vMix settings are back. Open vMix now.'
+    }
+    'mixer' {
+      $f = Join-Path $d 'mixer-values.json'; if (-not (Test-Path -LiteralPath $f)) { throw 'The mixer is not in that copy.' }
+      if (-not $script:MixerHost) { throw 'Connect the mixer first.' }; Connect-Mixer
+      $m = $script:Mix; $n = 0
+      foreach ($q in ([IO.File]::ReadAllText($f, $Utf8) | ConvertFrom-Json).PSObject.Properties) {
+        $k = $q.Name.Split('|'); $s = $MixSpec[$k[0]]; if (-not $s -or $k.Count -ne 3 -or "$($k[1])$($k[2])" -notmatch '^\d+$') { continue }
+        $v = $q.Value; if ($m.v.ContainsKey($q.Name) -and [string]$m.v[$q.Name] -ceq [string]$v) { continue }
+        if ('name', 'color' -contains $s[2]) { $v = '"' + ([string]$v -replace '[\x00-\x1f"\\]', ' ') + '"' } else { $v = [int]$v }
+        $m.q.Enqueue("set MIXER:Current/$($k[0]) $([int]$k[1]) $([int]$k[2]) $v"); $n++
+      }
+      $m.views = @{}; return "$n"
+    }
+    'dash' {
+      if (-not $a.dash) { throw 'The dashboard is not in that copy.' }
+      foreach ($f in $PlanFile, $MixFile, $ScreenFile, $AppsFile) { $s = Join-Path $d (Split-Path -Leaf $f); if (Test-Path -LiteralPath $s) { Copy-Item -LiteralPath $s -Destination $f -Force } }
+      $script:MixSet = $null; Read-ScreenSet; Use-NewPlan
+      return 'The dashboard is back to the way it was.'
+    }
+  }
+  throw 'Choose what to put back.'
+}
+
+# Yamaha's own free program has EQ, gain and dynamics.
+function Open-TfEditor {
+  foreach ($d in [Environment]::GetFolderPath('CommonPrograms'), [Environment]::GetFolderPath('Programs')) {
+    if (-not $d -or -not (Test-Path -LiteralPath $d)) { continue }
+    $f = Get-ChildItem -LiteralPath $d -Filter 'TF Editor*.lnk' -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -notmatch 'uninstall' } | Select-Object -First 1
+    if ($f) { Start-Process -FilePath $f.FullName; return $true }
+  }
+  return $false
+}
+
 # Several mics at once, sent together.
 function Set-MixerMics($b) {
   $on = @(@($b.on) | Where-Object { $null -ne $_ } | ForEach-Object { Test-MixerNumber $_ }); $off = @(@($b.off) | Where-Object { $null -ne $_ } | ForEach-Object { Test-MixerNumber $_ } | Where-Object { $on -notcontains $_ })
@@ -1066,7 +1275,7 @@ function Connect-Mixer {
   if (-not $ok) { try { $tcp.Close() } catch { }; $script:MixDownUntil = [DateTime]::UtcNow.AddSeconds(10); throw $msg }
   $tcp.NoDelay = $true; $tcp.SendTimeout = 800
   $ch = @{}
-  $script:Mix = @{ tcp = $tcp; stream = $tcp.GetStream(); buf = ''; heard = [DateTime]::UtcNow; asked = [DateTime]::MinValue; count = 0; ch = $ch; out = @{} }
+  $script:Mix = @{ tcp = $tcp; stream = $tcp.GetStream(); buf = ''; heard = [DateTime]::UtcNow; asked = [DateTime]::MinValue; count = 0; ch = $ch; out = @{}; v = @{}; at = @{}; ver = 1; gen = (New-Code).Substring(0, 8); q = (New-Object Collections.Generic.Queue[string]); views = @{}; mtr = @{}; mtrAt = [DateTime]::MinValue; scene = ''; scenes = @{}; model = '' }
   Request-Mixer $true
 }
 
@@ -1086,8 +1295,12 @@ function Read-Mixer {
   $lines = $m.buf.Split("`n")
   $m.buf = $lines[$lines.Length - 1]
   for ($i = 0; $i -lt $lines.Length - 1; $i++) {
-    if ($lines[$i] -match '^(?:OK|OKm|NOTIFY) (?:get|set) MIXER:Current/(InCh|St|Mono|Mix|Mtrx)/(Fader/On|Fader/Level|Label/Name) (\d+) \d+ (?:"([^"]*)"|(-?\d+))') {
-      $kind = $Matches[1]; $what = $Matches[2]; $n = [int]$Matches[3]; $text = [string]$Matches[4]; $num = $Matches[5]
+    $l = $lines[$i]
+    if ($l.StartsWith('NOTIFY mtr ')) { $f = $l.Trim().Split([char[]]' ', 5); if ($f.Count -eq 5) { $m.mtr[$f[2]] = $f[4] }; continue }
+    if ($l -match '^(?:OK|OKm|NOTIFY) (?:get|set) MIXER:Current/(\w+)/(\S+) (\d+) (\d+) (?:"([^"]*)"|(-?\d+))') {
+      $kind = $Matches[1]; $what = $Matches[2]; $n = [int]$Matches[3]; $text = [string]$Matches[5]; $num = $Matches[6]
+      if ($null -ne $num) { Set-MixerCache "$kind/$what|$n|$($Matches[4])" ([int]$num) } else { Set-MixerCache "$kind/$what|$n|$($Matches[4])" $text }
+      if ('Fader/On', 'Fader/Level', 'Label/Name' -notcontains $what -or 'InCh', 'St', 'Mono', 'Mix', 'Mtrx' -notcontains $kind) { continue }
       if ($kind -ne 'InCh') {
         $id = "$kind/$n"
         if (-not $m.out.ContainsKey($id)) { $m.out[$id] = @{ id = $id; name = ''; on = $null; level = $null } }
@@ -1099,6 +1312,13 @@ function Read-Mixer {
       elseif ($what -eq 'Fader/On') { $m.ch[$n].on = ($num -eq '1') }
       else { $m.ch[$n].level = [int]$num }
     }
+    elseif ($l -match '^(OK|NOTIFY) ss(current|recall|update)_ex scene_([ab]) (\d+)') {
+      $m.scene = $Matches[3] + $Matches[4]
+      if ($Matches[2] -eq 'recall') { $m.views = @{}; $m.asked = [DateTime]::MinValue; $m.count = 4 } # a scene changes everything, so it is all read again
+      if ($Matches[2] -eq 'update') { $m.q.Enqueue("ssinfo_ex scene_$($Matches[3]) $($Matches[4])") }
+    }
+    elseif ($l -match '^OK ssinfo_ex scene_([ab]) (\d+)\s[^"]*"([^"]*)"') { $m.scenes[$Matches[1] + $Matches[2]] = $Matches[3] }
+    elseif ($l -match '^OK devinfo version "([^"]*)"') { $m.model = $Matches[1] }
   }
 }
 
@@ -1643,6 +1863,13 @@ function Invoke-Route($ctx) {
     'GET /api/news'   { Send-Json $ctx (Get-News) }
     'POST /api/news'  { Set-Seen; Send-Json $ctx @{ ok = $true } }
     'POST /api/mixer/find' { Send-Json $ctx (Find-Mixer) }
+    'GET /api/mixer/board'  { Send-Text $ctx 200 'application/json' (Get-MixerBoard $req.QueryString) }
+    'POST /api/mixer/set'   { Set-MixerValue (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx @{ ok = $true } }
+    'POST /api/mixer/scene' { Invoke-Scene (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx @{ ok = $true } }
+    'GET /api/safe'          { Send-Json $ctx (Get-SafeList) }
+    'POST /api/safe'         { Send-Json $ctx (Save-Safe (Read-Body $ctx | ConvertFrom-Json)) }
+    'POST /api/safe/restore' { Send-Json $ctx @{ say = (Restore-Safe (Read-Body $ctx | ConvertFrom-Json)) } }
+    'POST /api/mixer/editor' { Send-Json $ctx @{ open = (Open-TfEditor) } }
     'GET /mixer'      { Send-Page $ctx 'mixer.html' }
     'GET /api/mixer/setup'  { Send-Json $ctx (Get-MixSet) }
     'POST /api/mixer/setup' { Save-MixSet (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx (Get-MixSet) }
@@ -1713,7 +1940,7 @@ function Invoke-Route($ctx) {
     'POST /api/songs' { Read-Songs; Send-Json $ctx @{ ok = $true } }
     'POST /api/folder' {
       $which = (Read-Body $ctx | ConvertFrom-Json).which
-      $dir = $SlidesDir; if ($which -eq 'media') { $dir = $MediaDir }; if ($which -eq 'songs') { $dir = $script:SongsDir }; if ($which -eq 'program') { $dir = $Root }; if ($which -eq 'signs') { $dir = $SignDir; if (-not (Test-Path -LiteralPath $dir)) { [void](New-Item -ItemType Directory -Path $dir) } }; if ($which -eq 'pamphlets') { $dir = $PamDir; if (-not (Test-Path -LiteralPath $dir)) { [void](New-Item -ItemType Directory -Path $dir) } }
+      $dir = $SlidesDir; if ($which -eq 'backups') { $dir = $SafeDir; if (-not (Test-Path -LiteralPath $dir)) { [void](New-Item -ItemType Directory -Path $dir) } }; if ($which -eq 'media') { $dir = $MediaDir }; if ($which -eq 'songs') { $dir = $script:SongsDir }; if ($which -eq 'program') { $dir = $Root }; if ($which -eq 'signs') { $dir = $SignDir; if (-not (Test-Path -LiteralPath $dir)) { [void](New-Item -ItemType Directory -Path $dir) } }; if ($which -eq 'pamphlets') { $dir = $PamDir; if (-not (Test-Path -LiteralPath $dir)) { [void](New-Item -ItemType Directory -Path $dir) } }
       Start-Process -FilePath (Join-Path $env:SystemRoot 'explorer.exe') -ArgumentList ('"{0}"' -f $dir); Send-Json $ctx @{ ok = $true }
     }
     'GET /api/reset'  { Send-Json $ctx @{ undo = (Get-Undo) } }

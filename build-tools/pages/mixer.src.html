@@ -47,14 +47,29 @@ dialog{border:0;border-radius:18px;background:var(--panel);color:var(--ink);widt
 .edit{display:grid;gap:8px}.edit div{display:grid;grid-template-columns:24px 54px minmax(0,1fr);gap:12px;align-items:center}.edit span{color:var(--soft)}
 .out label{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:12px;margin-top:8px}
 .foot{position:sticky;bottom:-24px;background:var(--panel);display:flex;justify-content:flex-end;gap:8px;padding:16px 0 20px;margin:8px 0 -24px}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#13181b;padding:12px 20px;border-radius:12px;font-weight:600;max-width:calc(100vw - 32px)}#toast:empty{display:none}
+nav{display:flex;gap:4px;background:#0c1316;border-radius:12px;padding:4px}nav button{background:none;min-height:42px;padding:6px 18px;font-weight:600;color:#c3d3db}nav [aria-pressed=true],nav [aria-pressed=true]:hover:not(:disabled){background:var(--blue);color:var(--on-blue)}
+.sig{height:6px;border-radius:3px;background:#0d1214;overflow:hidden}.sig i,.mt i{display:block;background:var(--air)}.sig i{height:100%;width:0;border-radius:3px}
+.tools{display:flex;gap:10px 14px;align-items:end;flex-wrap:wrap;margin-bottom:14px}.tools label{font-size:14px;color:var(--soft);display:grid;gap:4px}.tools select{min-width:230px;font-weight:600;font-size:17px;color:var(--ink)}.banks{display:flex;gap:6px;flex-wrap:wrap}.banks [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--blue);background:#12394d}
+#full.send .strip{background:#1d2a24}#full.send .tools select{border-color:var(--air);box-shadow:0 0 0 2px var(--air)}
+#desk{display:flex;gap:10px;align-items:stretch}#strips{display:flex;gap:6px;overflow-x:auto;flex:1;padding-bottom:8px;min-width:0}
+.strip{flex:1 0 66px;max-width:104px;background:var(--panel);border-radius:12px;padding:0 0 8px;display:flex;flex-direction:column;align-items:center;gap:7px;overflow:hidden}.strip.master{flex:0 0 96px;background:#22303a}.strip .nm{width:100%;border-radius:0;height:54px;min-height:54px;flex:none;padding:4px 5px;font-size:14px;font-weight:600;line-height:1.15;border-top:5px solid var(--c,#52677d);background:var(--raise);overflow:hidden;overflow-wrap:anywhere}.strip .nm small{display:block;font-weight:400;color:var(--soft);font-size:12px}
+.strip .on{width:calc(100% - 12px);min-height:46px;padding:2px;font-weight:600;color:var(--soft)}.strip .on.y{background:var(--air);color:var(--on-air)}.strip .on.mute.y{background:#c62f26;color:#fff}
+.strip .pp{width:calc(100% - 12px);min-height:32px;padding:0;font-size:13px}.db{font-size:14px;font-variant-numeric:tabular-nums;min-height:20px}
+.fd{display:flex;gap:6px;height:clamp(200px,calc(100vh - 520px),420px);touch-action:none;width:100%;justify-content:center;cursor:ns-resize}.trk{position:relative;width:38px;outline-offset:0}.trk::before{content:"";position:absolute;left:17px;top:0;bottom:0;width:4px;border-radius:2px;background:#0b1013}.trk::after{content:"";position:absolute;left:8px;right:8px;top:calc((100% - 26px)*.25 + 13px);height:1px;background:var(--soft)}.trk b{position:absolute;left:2px;width:34px;height:26px;border-radius:5px;background:linear-gradient(#f2f5f6,#c8d1d6 46%,#13181b 46% 54%,#c8d1d6 54%,#e6ecef);box-shadow:0 2px 5px #0008;z-index:1}
+.mt{width:7px;border-radius:3px;background:#0b1013;display:flex;align-items:flex-end;overflow:hidden}.mt i{width:100%;height:0}
+.note2{color:var(--soft);font-size:15px;margin-top:12px}
+.rows{display:grid;gap:6px;margin-top:8px}.rw{display:grid;grid-template-columns:minmax(0,1fr) 74px 46px 84px 46px 74px;gap:6px;align-items:center;background:var(--raise);border-radius:10px;padding:4px 6px 4px 12px}.rw button{min-height:42px;padding:2px 6px;background:var(--panel)}.rw .y{background:var(--air);color:var(--on-air);font-weight:600}.rw span{text-align:center;font-variant-numeric:tabular-nums}.rw b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pan{display:flex;align-items:center;gap:8px}.pan span{min-width:86px;text-align:center}.cols{display:flex;gap:8px;flex-wrap:wrap}.cols button{width:44px;height:44px;padding:0;background:var(--c)}.cols [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}#chdlg{width:min(720px,calc(100vw - 24px))}
+#scl{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}.sc{display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:12px;padding:6px 8px 6px 14px;min-height:56px}.sc b{font:600 17px var(--num);min-width:42px}.sc.now{box-shadow:inset 0 0 0 2px var(--air)}.sc.none{opacity:.6}
+#ed-box{margin-top:18px;background:var(--panel);border-radius:14px;padding:16px 18px;display:flex;gap:12px 18px;align-items:center;flex-wrap:wrap}#ed-box p{color:var(--soft)}#ed-box a{color:var(--blue)}
+#toast{z-index:9;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#13181b;padding:12px 20px;border-radius:12px;font-weight:600;max-width:calc(100vw - 32px)}#toast:empty{display:none}
 @media(max-width:1000px){#board{grid-template-columns:1fr}#rooms{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}#side{order:-1}}
-@media(max-width:760px){#sets{grid-template-columns:1fr 1fr}#sets button{min-height:64px}main,header{padding-left:14px;padding-right:14px}#mics{grid-template-columns:1fr 1fr}.lv{grid-template-columns:44px minmax(0,1fr) 44px;gap:4px}header p{display:none}.seg{grid-template-columns:1fr 1fr}#state span{display:none}}
+@media(max-width:1000px){header{flex-wrap:wrap}}@media(max-width:760px){nav{order:9;width:100%}nav button{flex:1;padding:6px 4px}.rw{grid-template-columns:minmax(0,1fr) 60px 42px 64px 42px}.rw .p5{grid-column:2/-1}#desk{gap:6px}.strip.master{flex-basis:76px}#sets{grid-template-columns:1fr 1fr}#sets button{min-height:64px}main,header{padding-left:14px;padding-right:14px}#mics{grid-template-columns:1fr 1fr}.lv{grid-template-columns:44px minmax(0,1fr) 44px;gap:4px}header p{display:none}.seg{grid-template-columns:1fr 1fr}#state span{display:none}}
 </style>
 </head>
 <body>
 <div id="demo" hidden><b>Preview.</b> Try anything. No mixer is connected.</div>
-<header><button id="b-home">Home</button><img src="HEAD_LOGO" alt=""><div class="grow"><h1>Mixer</h1><p>Mics and room volume, on the Yamaha TF1</p></div><div id="state" role="status"><i></i><span></span></div></header>
+<header><button id="b-home">Home</button><img src="HEAD_LOGO" alt=""><div class="grow"><h1>Mixer</h1><p>Mics and room volume, on the Yamaha TF1</p></div><nav id="tabs"><button data-tab="easy" aria-pressed="true">Easy</button><button data-tab="full" aria-pressed="false">Full mixer</button><button data-tab="scenes" aria-pressed="false">Scenes</button></nav><div id="state" role="status"><i></i><span></span></div></header>
 <p id="msg" role="alert"></p>
 <main>
   <div id="join" hidden><h2>Connect the mixer</h2><p>This is done once.</p>
@@ -67,9 +82,16 @@ dialog{border:0;border-radius:18px;background:var(--panel);color:var(--ink);widt
       <div class="tail"><button id="b-normal">Save these levels as normal</button><button id="b-back">Put everything back to normal</button><button class="quiet" id="b-edit">Names and rooms</button></div></section>
     <section id="side"><div class="hd"><h2>Room volume</h2></div><div id="rooms"></div></section>
   </div>
+  <section id="full" hidden><div class="tools"><label>These faders set what goes to<select id="f-mix"></select></label><div class="banks" id="f-banks" role="group" aria-label="Which channels"></div></div>
+    <div id="desk"><div id="strips"></div><div id="master" style="display:flex"></div></div><p class="note2" id="f-note"></p></section>
+  <section id="scenes" hidden><div class="hd"><h2 id="sc-h">Scenes</h2><span class="grow"></span><button id="sc-prev">Previous scene</button><button id="sc-next">Next scene</button></div><p class="note2" style="margin:0 0 12px">A scene is a saved picture of the whole mixer. Recalling one changes every level at once, so do it before people arrive.</p>
+    <div class="banks" id="sc-b" style="margin-bottom:12px"></div><div id="scl"></div></section>
+  <div id="ed-box" hidden><div class="grow"><b>EQ, gain, phantom power, compressor and gate</b><p id="ed-t">Yamaha does not let other programs change these. Its own free program, TF Editor, does.</p></div><button id="b-tfe">Open TF Editor</button></div>
 </main>
 <dialog id="setdlg" aria-labelledby="sd-h"><h2 id="sd-h">Which mics should be on?</h2><p>One press turns these on and the other mics off. Levels do not change.</p><div class="seg" id="sd-k"></div><div class="pick" id="sd-l"></div><div class="foot"><button id="sd-no">Cancel</button><button class="key" id="sd-yes">Save</button></div></dialog>
 <dialog id="edlg" aria-labelledby="ed-h"><h2 id="ed-h">Names and rooms</h2><p>Tick the ones to show here. Type a name people will know, such as Danny’s lapel mic. The name on the mixer does not change.</p><h3>Mics</h3><div class="edit" id="ed-l"></div><h3>Which mixer output feeds each room?</h3><div class="out" id="ed-o"></div><div class="foot"><button id="ed-no">Cancel</button><button class="key" id="ed-yes">Save</button></div></dialog>
+<dialog id="chdlg" aria-labelledby="ch-h"><div class="hd"><h2 id="ch-h"></h2></div><div id="ch-b"></div><div class="foot"><button class="key" id="ch-ok">Done</button></div></dialog>
+<dialog id="ydlg" aria-labelledby="y-h"><h2 id="y-h"></h2><p id="y-t"></p><div class="foot"><button id="y-no">Cancel</button><button class="key" id="y-yes"></button></div></dialog>
 <div id="toast" role="status"></div>
 <script>
 const DASHBOARD_LIVE = false; // the local helper switches this on when it serves the page
@@ -98,11 +120,11 @@ let pressed = null; addEventListener('pointerdown', e => { pressed = e.target; }
 const cache = {}; function put(id, h) { const el = $(id); if (cache[id] === h || (pressed && el !== pressed && el.contains(pressed))) return; cache[id] = h; const f = el.contains(document.activeElement) && document.activeElement.dataset.k; el.innerHTML = h; if (f) el.querySelector(`[data-k="${f}"]`)?.focus({ preventScroll: true }); }
 function draw() {
   const ok = !!mix?.set && !failed; $('state').className = ok ? 'ok' : ''; $('state').querySelector('span').textContent = ok ? 'Connected' : 'Not connected';
-  $('join').hidden = ok; $('board').hidden = !ok; if (!ok) return;
+  $('join').hidden = ok; for (const [id, t] of [['board', 'easy'], ['full', 'full'], ['scenes', 'scenes']]) $(id).hidden = !ok || tab !== t; $('tabs').hidden = !ok; $('ed-box').hidden = !ok || tab === 'easy'; if (!ok || tab !== 'easy') return;
   const l = mics(), on = l.filter(c => c.on).map(c => c.n);
   put('sets', Object.entries(SETS).map(([k, t]) => { const w = want(k)?.filter(n => l.some(c => c.n === n)), now = w?.length && w.length === on.length && w.every(n => on.includes(n)); return `<button data-set="${k}" data-k="s${k}" class="${now ? 'on' : ''}" aria-pressed="${!!now}"><b>${t}</b><span>${w?.length ? esc(w.map(n => nameOf(l.find(c => c.n === n))).join(', ')) : 'Press to choose the mics'}</span></button>`; }).join('') +
     `<button data-set="off" data-k="soff" class="${armed === 'off' ? 'arm' : !on.length ? 'on' : ''}"><b>${armed === 'off' ? 'Turn all off?' : 'All mics off'}</b><span>${armed === 'off' ? 'Press again' : on.length ? on.length + (on.length === 1 ? ' is on' : ' are on') : 'Every mic is off'}</span></button>`);
-  put('mics', chans().map(c => `<div class="mic ${c.on ? '' : 'off'}"><h3><span title="${esc(nameOf(c))}">${esc(nameOf(c))}</span><small>${c.n + 1}</small></h3><button class="sw ${c.on ? 'on' : ''}" data-on="${c.n}" data-k="o${c.n}" aria-pressed="${c.on}" aria-label="${esc(nameOf(c))}">${c.on ? 'On' : 'Off'}</button>${c.level == null ? '' : `<div class="bar"><i style="width:${pct(c.level).toFixed(0)}%"></i></div><div class="lv"><button data-n="${c.n}" data-do="down" data-k="d${c.n}" aria-label="${esc(nameOf(c))} quieter" ${c.level <= -6000 ? 'disabled' : ''}>\u2212</button>${offNormal(c) ? `<button class="back" data-n="${c.n}" data-do="normal" data-k="n${c.n}"><small>${words(c)}</small>Reset</button>` : `<span>${words(c)}</span>`}<button data-n="${c.n}" data-do="up" data-k="u${c.n}" aria-label="${esc(nameOf(c))} louder" ${c.level >= c.max ? 'disabled' : ''}>+</button></div>`}</div>`).join('') || '<p>Reading the mixer\u2026</p>');
+  put('mics', chans().map(c => `<div class="mic ${c.on ? '' : 'off'}"><h3><span title="${esc(nameOf(c))}">${esc(nameOf(c))}</span><small>${c.n + 1}</small></h3><button class="sw ${c.on ? 'on' : ''}" data-on="${c.n}" data-k="o${c.n}" aria-pressed="${c.on}" aria-label="${esc(nameOf(c))}">${c.on ? 'On' : 'Off'}</button><div class="sig" title="Sound reaching the mixer"><i data-sig="InCh" data-x="${c.n}"></i></div>${c.level == null ? '' : `<div class="bar"><i style="width:${pct(c.level).toFixed(0)}%"></i></div><div class="lv"><button data-n="${c.n}" data-do="down" data-k="d${c.n}" aria-label="${esc(nameOf(c))} quieter" ${c.level <= -6000 ? 'disabled' : ''}>\u2212</button>${offNormal(c) ? `<button class="back" data-n="${c.n}" data-do="normal" data-k="n${c.n}"><small>${words(c)}</small>Reset</button>` : `<span>${words(c)}</span>`}<button data-n="${c.n}" data-do="up" data-k="u${c.n}" aria-label="${esc(nameOf(c))} louder" ${c.level >= c.max ? 'disabled' : ''}>+</button></div>`}</div>`).join('') || '<p>Reading the mixer\u2026</p>');
   put('rooms', Object.entries(ROOMS).map(([k, t]) => { const r = mix.rooms?.find(x => x.id === k); if (!r) return `<div class="room"><h3>${t}</h3><p>${mix.outs?.length ? 'Choose which mixer output feeds this room.' : 'Reading the mixer\u2026'}</p>${mix.outs?.length ? '<button data-edit="1">Choose it</button>' : ''}</div>`;
     return `<div class="room ${r.on ? '' : 'off'}"><h3>${t}</h3><div class="bar"><i style="width:${pct(r.level).toFixed(0)}%"></i></div><div class="rt"><span>${r.on ? words(r) : 'Muted'}</span>${offNormal(r) ? `<button class="quiet" data-room="${k}" data-do="normal" data-k="rn${k}">Reset</button>` : ''}</div><div class="rb"><button data-room="${k}" data-do="down" data-k="rd${k}" aria-label="${t} quieter" ${r.level <= -6000 ? 'disabled' : ''}>\u2212</button><button data-room="${k}" data-do="up" data-k="ru${k}" aria-label="${t} louder" ${r.level >= r.max ? 'disabled' : ''}>+</button><button class="m ${r.on ? '' : 'on'}" data-room="${k}" data-do="${r.on ? 'off' : 'on'}" data-k="rm${k}">${r.on ? 'Mute' : 'Turn on'}</button></div></div>`; }).join(''));
   $('b-back').disabled = ![...chans(), ...(mix.rooms || [])].some(offNormal); $('b-back').textContent = armed === 'back' ? 'Press again to reset' : 'Put everything back to normal';
@@ -114,6 +136,98 @@ async function poll() {
   catch (e) { failed = e.message; if (set.mixerHost) $('j-err').textContent = $('j-err').dataset.keep || e.message; }
   polling = false; draw();
 }
+/* ---------- every control: values the mixer has sent, by name ---------- */
+let tab = 'easy', B = { gen: '', ver: 0, v: {}, mtr: {}, scene: '', scenes: {} }, target = 'main', bank = 'in1', one = null, held = '', scb = 'a', bBusy = false;
+const HEX = { Blue: '#3d7ff0', Orange: '#f08a2c', Yellow: '#efd13a', Purple: '#9b5de0', SkyBlue: '#45c4ee', Pink: '#ef6fb4', Red: '#e04538', Green: '#4bb543', Off: '#52677d' };
+const val = (p, x, y = 0) => B.v[`${p}|${x}|${y}`], minus = v => v == null ? '' : v <= -13800 ? '-\u221e' : (v > 0 ? '+' : '') + (v / 100).toFixed(1);
+// Fader positions follow the marks on the mixer: 0 dB is three quarters of the way up.
+const MARKS = [[-13800, 0], [-6000, .06], [-4000, .16], [-3000, .25], [-2000, .37], [-1000, .54], [-500, .645], [0, .75], [500, .875], [1000, 1]];
+const toPos = v => { if (v == null || v <= -13800) return 0; const i = MARKS.findIndex(m => v <= m[0]); if (i < 0) return 1; const [a, p] = MARKS[i - 1] || MARKS[0], [b, q] = MARKS[i]; return b === a ? q : p + (v - a) / (b - a) * (q - p); };
+const toVal = p => { if (p <= .004) return -32768; if (p >= 1) return 1000; const i = MARKS.findIndex(m => p <= m[1]), [a, x] = MARKS[i - 1], [b, y] = MARKS[i]; return Math.round((a + (p - x) / (y - x) * (b - a)) / 10) * 10; };
+const range = (n, f) => Array.from({ length: n }, (_, i) => f(i)), pair = (k, x) => /^(StInCh|FxRtnCh|St)$/.test(k) || (k === 'Mix' && x >= 8);
+const PLAIN = { InCh: x => `Channel ${x + 1}`, StInCh: x => `Stereo in ${x / 2 + 1}`, FxRtnCh: x => `Effect ${x / 2 + 1}`, DCA: x => `Group ${x + 1}`, Mix: x => x >= 8 ? `AUX ${x + 1}/${x + 2}` : `AUX ${x + 1}`, Mtrx: x => `Matrix ${x + 1}`, St: () => 'Main speakers', Mono: () => 'Sub' };
+const label = (k, x) => (k === 'InCh' && own.names[x]) || (k !== 'St' && k !== 'Mono' && val(k + '/Label/Name', x)?.trim()) || PLAIN[k](x);
+const auxes = [...range(8, i => i), 8, 10, 12, 14, 16, 18], BANKS = { in1: ['Channels 1-16', range(16, i => ['InCh', i])], in2: ['Channels 17-32', range(16, i => ['InCh', i + 16])], more: ['Stereo and effects', [['StInCh', 0], ['StInCh', 2], ['FxRtnCh', 0], ['FxRtnCh', 2]]], dca: ['Groups and mutes', range(8, i => ['DCA', i])], out: ['Outputs', [...auxes.map(i => ['Mix', i]), ...range(4, i => ['Mtrx', i]), ['Mono', 0]]] };
+const TARGETS = () => [['main', 'Main speakers'], ...auxes.map(i => ['mix:' + i, PLAIN.Mix(i) + (val('Mix/Label/Name', i) ? ' \u00b7 ' + val('Mix/Label/Name', i) : '')]), ['fx:0', 'Effect 1'], ['fx:1', 'Effect 2'], ['mono:0', 'Sub']];
+const SENDP = { mix: 'ToMix', fx: 'ToFx', mono: 'ToMono' };
+function paths(k, x) { const [t, n] = target.split(':'); return target === 'main' || !/InCh|FxRtn/.test(k) ? { l: k + '/Fader/Level', o: k + '/Fader/On', y: 0 } : t === 'fx' && k === 'FxRtnCh' ? null : { l: `${k}/${SENDP[t]}/Level`, o: `${k}/${SENDP[t]}/On`, p: t === 'mono' ? '' : `${k}/${SENDP[t]}/PrePost`, y: +n }; }
+const masterOf = () => { const [t, n] = target.split(':'); return t === 'main' ? ['St', 0] : t === 'mix' ? ['Mix', +n] : t === 'mono' ? ['Mono', 0] : ['FxRtnCh', +n * 2]; };
+let sendT = {}, sendQ = {};
+// Changes are shown at once and sent at most every 80 ms, always ending on the last one.
+function put_(p, x, y, v) {
+  B.v[`${p}|${x}|${y}`] = v; if (pair(p.split('/')[0], x)) B.v[`${p}|${x + 1}|${y}`] = v;
+  const k = `${p}|${x}|${y}`; sendQ[k] = v; if (sendT[k]) return;
+  const go = async () => { if (!(k in sendQ)) { delete sendT[k]; return; } const n = sendQ[k]; delete sendQ[k]; try { await call('POST', '/api/mixer/set', { p, x, y, v: n }); } catch (e) { toast(e.message); B.gen = ''; } sendT[k] = setTimeout(go, 80); }; sendT[k] = 1; go();
+}
+const strip = ([k, x], master) => { const w = master ? { l: k + '/Fader/Level', o: k + '/Fader/On', y: 0 } : paths(k, x); if (!w) return ''; const v = val(w.l, x, w.y), on = !!val(w.o, x, w.y), nm = label(k, x), id = `${w.l}|${x}|${w.y}`;
+  return `<div class="strip ${master ? 'master' : ''}" style="--c:${HEX[val(k + '/Label/Color', x)] || HEX.Off}"><button class="nm" data-one="${k}:${x}" data-k="nm${k}${x}" title="Everything for ${esc(nm)}">${esc(nm)}<small>${nm === PLAIN[k](x) ? '\u00a0' : esc(PLAIN[k](x).replace('Channel', 'Ch'))}</small></button><span class="db">${minus(held === id ? B.v[id] : v)}</span><div class="fd" data-fd="${id}"><div class="trk" tabindex="0" role="slider" aria-label="${esc(nm)}" aria-valuemin="-138" aria-valuemax="10" aria-valuenow="${Math.round(Math.max(-13800, v ?? -13800) / 100)}" aria-valuetext="${minus(v)} dB" data-k="f${id}"><b style="bottom:calc((100% - 26px)*${toPos(v).toFixed(4)})"></b></div><div class="mt"><i data-sig="${k}" data-x="${x}"></i></div></div><button class="on ${on ? 'y' : ''}" data-tg="${w.o}|${x}|${w.y}" data-k="o${id}" aria-pressed="${on}">${on ? 'On' : 'Off'}</button>${w.p ? `<button class="pp" data-tg="${w.p}|${x}|${w.y}" data-k="p${id}">${val(w.p, x, w.y) ? 'Post' : 'Pre'}</button>` : ''}</div>`; };
+function drawFull() {
+  if (tab !== 'full' || held) return; const send = target !== 'main'; $('full').classList.toggle('send', send);
+  if (send && /dca|out/.test(bank)) bank = 'in1';
+  if (document.activeElement !== $('f-mix')) put('f-mix', TARGETS().map(([k, t]) => `<option value="${k}" ${k === target ? 'selected' : ''}>${esc(t)}</option>`).join(''));
+  put('f-banks', Object.entries(BANKS).filter(([k]) => !send || !/dca|out/.test(k)).map(([k, [t]]) => `<button data-bank="${k}" aria-pressed="${k === bank}">${t}</button>`).join(''));
+  const mutes = bank === 'dca' ? range(6, x => { const on = !!val('MuteMaster/On', x), nm = val('MuteMaster/Label/Name', x)?.trim() || 'Mute ' + (x + 1); return `<div class="strip"><button class="nm" data-mname="${x}" title="Rename">${esc(nm)}<small>Mute group</small></button><span class="grow"></span><button class="on mute ${on ? 'y' : ''}" style="min-height:90px" data-tg="MuteMaster/On|${x}|0" aria-pressed="${on}">${on ? 'Muted' : 'Mute'}</button></div>`; }).join('') : '';
+  put('strips', BANKS[bank][1].map(c => strip(c)).join('') + mutes); put('master', strip(masterOf(), true));
+  $('f-note').textContent = B.wait > 20 ? 'Reading the mixer\u2026' : send ? `You are changing only what goes to ${TARGETS().find(t => t[0] === target)[1]}. The main speakers do not change. Post follows the channel\u2019s own fader. Pre does not.` : 'Slide a fader, or press a name for every setting of that channel. This tab has no safety limit, so move slowly.';
+  drawSig();
+}
+function drawSig() { document.querySelectorAll('[data-sig]').forEach(i => { const h = B.mtr[i.dataset.sig]?.split(' ')[+i.dataset.x], p = h ? Math.min(100, parseInt(h, 16) / 127 * 100) : 0; i.style[i.closest('.mt') ? 'height' : 'width'] = p.toFixed(0) + '%'; }); }
+// one channel or output, with everything it can do
+function drawOne() {
+  if (!one || !$('chdlg').open || $('ch-b').contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return; const [k, x] = one, src = /InCh|FxRtn/.test(k), v = val(k + '/Fader/Level', x);
+  $('ch-h').textContent = `${label(k, x)}${label(k, x) === PLAIN[k](x) ? '' : ' \u00b7 ' + PLAIN[k](x)}`;
+  const row = (nm, p, y, pp) => { const on = val(p + '/On', x, y); return `<div class="rw"><b title="${esc(nm)}">${esc(nm)}</b><button class="${on ? 'y' : ''}" data-tg="${p}/On|${x}|${y}" aria-pressed="${!!on}" aria-label="${esc(nm)} on">${on ? 'On' : 'Off'}</button><button data-st="${p}/Level|${x}|${y}|-1" aria-label="${esc(nm)} quieter">\u2212</button><span>${minus(val(p + '/Level', x, y))} dB</span><button data-st="${p}/Level|${x}|${y}|1" aria-label="${esc(nm)} louder">+</button>${pp ? `<button class="p5" data-tg="${p}/PrePost|${x}|${y}" style="font-size:13px">${val(p + '/PrePost', x, y) ? 'After fader' : 'Before fader'}</button>` : ''}</div>`; };
+  const panP = src && !pair(k, x) ? k + '/ToSt/Pan' : /^(Mix|St)$/.test(k) ? k + '/Out/Balance' : '', pan = val(panP, x), mix = i => PLAIN.Mix(i) + (val('Mix/Label/Name', i) ? ' \u00b7 ' + val('Mix/Label/Name', i) : '');
+  put('ch-b', `<h3>Name and color on the mixer</h3><div class="pan" style="margin-bottom:10px"><input id="ch-n" maxlength="16" value="${esc(val(k + '/Label/Name', x) || '')}" aria-label="Name on the mixer"><button id="ch-s">Save</button></div><div class="cols">${Object.entries(HEX).map(([n, c]) => `<button style="--c:${c}" data-col="${n}" title="${n}" aria-label="${n}" aria-pressed="${val(k + '/Label/Color', x) === n}"></button>`).join('')}</div>
+    <h3>Main level</h3><div class="rows">${row(k === 'St' || k === 'Mix' || k === 'Mtrx' || k === 'Mono' ? 'This output' : k === 'DCA' ? 'This group' : 'To the main speakers', k + '/Fader', 0)}</div>${panP ? `<h3>${src ? 'Pan' : 'Balance'}</h3><div class="pan"><button data-pan="-7" aria-label="Left">Left</button><span>${!pan ? 'Center' : pan < 0 ? `Left ${Math.round(-pan / .63)}%` : `Right ${Math.round(pan / .63)}%`}</span><button data-pan="7" aria-label="Right">Right</button><button data-pan="0">Center it</button></div>` : ''}
+    ${src ? `<h3>Sent to each AUX</h3><div class="rows">${auxes.map(i => row(mix(i), k + '/ToMix', i, 1)).join('')}</div><h3>Sub${k === 'FxRtnCh' ? '' : ' and effects'}</h3><div class="rows">${row('Sub', k + '/ToMono', 0)}${k === 'FxRtnCh' ? '' : row('Effect 1', k + '/ToFx', 0, 1) + row('Effect 2', k + '/ToFx', 1, 1)}</div>` : /^(Mix|St|Mono)$/.test(k) ? `<h3>Sent to each matrix</h3><div class="rows">${range(4, i => row(PLAIN.Mtrx(i) + (val('Mtrx/Label/Name', i) ? ' \u00b7 ' + val('Mtrx/Label/Name', i) : ''), k + '/ToMtrx', i)).join('')}</div>` : ''}`); one.panP = panP;
+}
+function drawScenes() {
+  if (tab !== 'scenes') return; const nm = B.scenes[B.scene]; $('sc-h').textContent = B.scene ? `Now on ${B.scene[0].toUpperCase()}${B.scene.slice(1).padStart(2, '0')}${nm ? ' \u00b7 ' + nm : ''}` : 'Scenes';
+  put('sc-b', ['a', 'b'].map(b => `<button data-scb="${b}" aria-pressed="${b === scb}">Bank ${b.toUpperCase()}</button>`).join(''));
+  const known = Object.keys(B.scenes).length > 0; // some mixers may not say which scenes are empty
+  put('scl', range(100, i => { const k = scb + i, t = B.scenes[k], n = scb.toUpperCase() + String(i).padStart(2, '0'); return `<div class="sc ${k === B.scene ? 'now' : ''} ${t == null && known ? 'none' : ''}"><b>${n}</b><span class="grow">${t == null ? known ? 'Empty' : B.wait ? 'Reading\u2026' : 'Name not known' : esc(t || 'No name')}</span>${t == null && known ? '' : `<button data-rec="${i}">Recall</button>`}<button class="quiet" data-sto="${i}">Save here</button></div>`; }).join(''));
+}
+function ask(h, t, yes) { $('y-h').textContent = h; $('y-t').textContent = t; $('y-yes').textContent = yes; $('ydlg').showModal(); $('y-no').focus(); return new Promise(ok => { let a = false; $('y-yes').onclick = () => { a = true; $('ydlg').close(); }; $('y-no').onclick = () => $('ydlg').close(); $('ydlg').onclose = () => ok(a); }); }
+async function board() {
+  if (bBusy || failed || !mix?.set) return; bBusy = true;
+  try {
+    const view = [tab === 'full' ? 'main' : '', tab === 'full' && target !== 'main' ? target : '', tab === 'scenes' ? 'scenes' : '', one && $('chdlg').open ? `one:${one[0]}:${one[1]}` : ''].filter(Boolean).join(',');
+    const r = await call('GET', `/api/mixer/board?view=${view}&since=${B.ver}&gen=${encodeURIComponent(B.gen)}&m=1`); if (r.gen !== B.gen) B.v = {};
+    for (const k in r.v) if (!(k in sendQ) && !sendT[k] && k !== held) B.v[k] = r.v[k]; Object.assign(B, { gen: r.gen, ver: r.ver, wait: r.wait, mtr: r.mtr || {}, scene: r.scene, version: r.version }); if (r.scenes) B.scenes = r.scenes;
+    tab === 'full' ? drawFull() : tab === 'scenes' ? drawScenes() : 0; drawOne(); drawSig();
+  } catch (e) { if (tab !== 'easy') { failed = e.message; draw(); poll(); } }
+  bBusy = false;
+}
+$('tabs').onclick = e => { const t = e.target.dataset.tab; if (!t) return; tab = t; $('tabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === t)); draw(); drawFull(); drawScenes(); board(); };
+$('f-mix').onchange = e => { target = e.target.value; e.target.blur(); drawFull(); board(); }; $('f-banks').onclick = e => { const k = e.target.dataset.bank; if (k) { bank = k; drawFull(); } };
+const flip = d => { const [p, x, y] = d.split('|'); put_(p, +x, +y, val(p, +x, +y) ? 0 : 1); drawFull(); drawOne(); };
+$('full').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.tg) return flip(b.dataset.tg); if (b.dataset.one) { const [k, x] = b.dataset.one.split(':'); one = [k, +x]; cache['ch-b'] = null; $('ch-b').innerHTML = ''; $('chdlg').showModal(); $('ch-ok').focus(); drawOne(); $('chdlg').scrollTop = 0; board(); } if (b.dataset.mname) rename('MuteMaster', +b.dataset.mname); };
+async function rename(k, x) { const t = prompt('Name for this mute group', val(k + '/Label/Name', x) || ''); if (t !== null) { put_(k + '/Label/Name', x, 0, t.replace(/["\\]/g, ' ').trim().slice(0, 16)); drawFull(); } }
+// A fader moves by how far you drag, so touching it never makes the sound jump.
+$('full').addEventListener('pointerdown', e => {
+  const f = e.target.closest('[data-fd]'); if (!f || e.button) return; e.preventDefault(); const id = f.dataset.fd, [p, x, y] = id.split('|'), tr = f.querySelector('.trk'), h = tr.clientHeight - 26, at = toPos(val(p, +x, +y)), y0 = e.clientY, knob = tr.querySelector('b'), out = f.parentElement.querySelector('.db'); held = id; tr.focus({ preventScroll: true }); f.setPointerCapture(e.pointerId);
+  f.onpointermove = m => { const q = Math.max(0, Math.min(1, at + (y0 - m.clientY) / h)), v = toVal(q); knob.style.bottom = `calc((100% - 26px)*${q.toFixed(4)})`; out.textContent = minus(v); put_(p, +x, +y, v); };
+  f.onpointerup = f.onpointercancel = () => { f.onpointermove = f.onpointerup = f.onpointercancel = null; held = ''; cache.strips = cache.master = null; drawFull(); };
+});
+$('full').addEventListener('keydown', e => { const f = e.target.closest('.trk')?.parentElement; const d = { ArrowUp: 100, ArrowRight: 100, ArrowDown: -100, ArrowLeft: -100 }[e.key]; if (!f || !d) return; e.preventDefault(); const [p, x, y] = f.dataset.fd.split('|'); step1(p, +x, +y, d); drawFull(); });
+const step1 = (p, x, y, d) => { const v = val(p, x, y) ?? -32768; put_(p, x, y, v < -6000 ? d > 0 ? -6000 : -32768 : Math.min(1000, v + d) < -6000 ? -32768 : Math.min(1000, v + d)); };
+$('chdlg').onclick = e => {
+  const d = e.target.closest('button')?.dataset; if (!d || !one) return; const [k, x] = one;
+  if (d.tg) flip(d.tg); if (d.st) { const [p, a, y, s] = d.st.split('|'); step1(p, +a, +y, s * 200); drawOne(); drawFull(); }
+  if (d.col) { put_(k + '/Label/Color', x, 0, d.col); drawOne(); drawFull(); } if (d.pan) { const n = +d.pan; put_(one.panP, x, 0, n ? Math.max(-63, Math.min(63, (val(one.panP, x) || 0) + n)) : 0); drawOne(); }
+  if (e.target.id === 'ch-s') { put_(k + '/Label/Name', x, 0, $('ch-n').value.replace(/["\\]/g, ' ').trim()); e.target.focus(); drawOne(); drawFull(); toast('Name saved on the mixer'); }
+};
+$('ch-ok').onclick = () => $('chdlg').close(); $('chdlg').onclose = () => { one = null; };
+$('sc-b').onclick = e => { if (e.target.dataset.scb) { scb = e.target.dataset.scb; drawScenes(); } };
+const scene = async (b, t) => { try { await call('POST', '/api/mixer/scene', b); toast(t); setTimeout(board, 300); } catch (e) { toast(e.message); } };
+const code = n => scb.toUpperCase() + String(n).padStart(2, '0');
+$('scl').onclick = async e => { const { rec, sto } = e.target.dataset, bk = scb;
+  if (rec) { const t = B.scenes[bk + rec]; if (await ask(`Recall ${code(rec)}${t ? ', ' + t : ''}?`, 'Every fader, mic and send on the mixer changes to this scene right away. It can be loud, and there is no undo.', 'Recall it')) scene({ do: 'recall', bank: bk, n: +rec }, 'Scene recalled'); }
+  if (sto) { const t = B.scenes[bk + sto]; if (await ask(t == null ? `Save the mixer to ${code(sto)}?` : `Replace ${code(sto)}${t ? ', ' + t : ''}?`, t == null ? 'Everything on the mixer now is saved there. If a scene is already in that spot, it is replaced for good.' : 'What is saved there now is lost for good. This cannot be undone.', t == null ? 'Save' : 'Replace it')) scene({ do: 'store', bank: bk, n: +sto }, 'Saved'); } };
+for (const [id, d, t] of [['sc-prev', 'prev', 'previous'], ['sc-next', 'next', 'next']]) $(id).onclick = async () => { if (await ask(`Go to the ${t} scene?`, 'Every fader, mic and send on the mixer changes right away. There is no undo.', 'Go to it')) scene({ do: d }, 'Scene recalled'); };
+$('b-tfe').onclick = async () => { try { const r = await call('POST', '/api/mixer/editor', {}); if (r.open) return toast('Opening TF Editor'); } catch (e) { return toast(e.message); } $('ed-t').innerHTML = `TF Editor is not on this PC yet. <a href="https://usa.yamaha.com/support/updates/tf-edt-win.html" target="_blank" rel="noopener">Get it free from Yamaha</a>, install it, then press the button again.${B.version ? ` This mixer is on ${esc(B.version)}. Yamaha\u2019s page shows which TF Editor goes with it.` : ''}`; };
+
 async function act(p, b, quick) { quick?.(); draw(); try { await call('POST', p, b); } catch (e) { toast(e.message); } setTimeout(poll, 130); }
 const arm = (k, f) => { if (armed === k) { clearTimeout(armT); armed = ''; f(); return; } armed = k; clearTimeout(armT); armT = setTimeout(() => { armed = ''; draw(); }, 4000); draw(); };
 const only = l => { const all = mics().map(c => c.n), on = l.filter(n => all.includes(n)); return act('/api/mixer/mics', { on, off: all.filter(n => !on.includes(n)) }, () => mics().forEach(c => { c.on = on.includes(c.n); })); };
@@ -183,10 +297,14 @@ const besideNow = beside(); if (besideNow) $('b-home').textContent = 'Close';
 addEventListener('keydown', e => { const k = { PageDown: 'next', PageUp: 'prev' }[e.key]; if (k && beside()) { e.preventDefault(); opener.postMessage({ clicker: k }, location.origin); } }); // the minister's clicker still reaches the slides
 $('b-home').onclick = () => besideNow ? close() : /^http/.test(location.protocol) ? location.href = '/' : parent !== window ? parent.postMessage('apps', '*') : 0;
 /* ---------- preview ---------- */
-const D = { ch: ['W/L 1', 'W/L 2', 'LAV 1', 'LAV 2', 'W/L 5', 'W/L 6', 'W/L 7', 'PULPIT', 'STAGE', 'PC'].map((board, n) => ({ n, board, on: n === 7 || n === 9, level: [-500, -500, -300, -300, -600, -600, -600, -200, -900, -800][n] })), rooms: { aud: { out: 'St/0', on: true, level: -500 }, hall: { out: 'Mtrx/0', on: true, level: -1000 } }, set: { mixerHost: 'x', rooms: { aud: { out: 'St/0', normal: -500 }, hall: { out: 'Mtrx/0', normal: -1000 } }, sermonMics: [2], handMics: [0, 1] }, own: { names: {}, shown: null, normal: Object.fromEntries([-500, -500, -300, -300, -600, -600, -600, -200, -900, -800].map((l, n) => [n, l])), sets: { songs: [7], prayers: [0, 7] } } };
+const D = { v: {}, scene: 'a1', scenes: { a0: 'Initial', a1: 'Sunday AM', a2: 'Sunday PM', a3: 'Wednesday', b0: 'VBS' }, ch: ['W/L 1', 'W/L 2', 'LAV 1', 'LAV 2', 'W/L 5', 'W/L 6', 'W/L 7', 'PULPIT', 'STAGE', 'PC'].map((board, n) => ({ n, board, on: n === 7 || n === 9, level: [-500, -500, -300, -300, -600, -600, -600, -200, -900, -800][n] })), rooms: { aud: { out: 'St/0', on: true, level: -500 }, hall: { out: 'Mtrx/0', on: true, level: -1000 } }, set: { mixerHost: 'x', rooms: { aud: { out: 'St/0', normal: -500 }, hall: { out: 'Mtrx/0', normal: -1000 } }, sermonMics: [2], handMics: [0, 1] }, own: { names: {}, shown: null, normal: Object.fromEntries([-500, -500, -300, -300, -600, -600, -600, -200, -900, -800].map((l, n) => [n, l])), sets: { songs: [7], prayers: [0, 7] } } };
 const top_ = n => n == null ? 0 : Math.min(1000, n + 600), step = (x, d, n) => { x.level = d === 'normal' ? n : d === 'up' ? Math.min(top_(n), Math.max(-4000, x.level + 200)) : Math.max(-6000, x.level - 200); };
 async function demo(m, p, b) {
   if (p === '/api/plan') { if (b) { D.set = b.settings; for (const k in D.rooms) if (D.set.rooms?.[k]) D.rooms[k].out = D.set.rooms[k].out; } return { v: 14, settings: D.set }; }
+  if (p === '/api/mixer/set') { D.v[`${b.p}|${b.x}|${b.y}`] = b.v; if (/^InCh\/Fader/.test(b.p) && D.ch[b.x]) D.ch[b.x][/On$/.test(b.p) ? 'on' : 'level'] = /On$/.test(b.p) ? !!b.v : b.v; return {}; }
+  if (p === '/api/mixer/scene') { if (b.bank) { D.scene = b.bank + b.n; if (b.do === 'store') D.scenes[D.scene] ??= ''; } return {}; } if (p === '/api/mixer/editor') return { open: false };
+  if (p.startsWith('/api/mixer/board')) { const o = {}; for (const [k, n] of [['InCh', 32], ['StInCh', 4], ['FxRtnCh', 4], ['DCA', 8], ['Mix', 20], ['Mtrx', 4], ['St', 2], ['Mono', 1]]) for (let x = 0; x < n; x++) { const c = k === 'InCh' && D.ch[x]; Object.assign(o, { [`${k}/Fader/Level|${x}|0`]: c ? c.level : -500, [`${k}/Fader/On|${x}|0`]: c ? +c.on : 1, [`${k}/Label/Name|${x}|0`]: c ? c.board : '', [`${k}/Label/Color|${x}|0`]: c ? ['SkyBlue', 'SkyBlue', 'Orange', 'Orange', 'SkyBlue', 'SkyBlue', 'SkyBlue', 'Green', 'Purple', 'Yellow'][x] : k === 'InCh' ? 'Off' : 'Blue' }); }
+    return { set: true, gen: 'demo', ver: 1, wait: 0, v: { ...o, ...D.v }, mtr: { InCh: range(32, x => (D.ch[x]?.on ? 50 + Math.random() * 45 | 0 : 2).toString(16)).join(' '), St: '48 46' }, scene: D.scene, scenes: D.scenes, version: 'V4.01' }; }
   if (p === '/api/mixer/setup') { if (b) D.own = structuredClone(b); return structuredClone(D.own); }
   if (p === '/api/mixer/mics') { b.on.forEach(n => { D.ch[n].on = true; }); b.off.forEach(n => { D.ch[n].on = false; }); }
   if (p === '/api/mixer/level') step(D.ch[b.n], b.do, D.own.normal[b.n]);
@@ -197,7 +315,7 @@ async function demo(m, p, b) {
 (async () => {
   $('demo').hidden = DASHBOARD_LIVE;
   try { set = (await call('GET', '/api/plan'))?.settings || {}; own = tidy(await call('GET', '/api/mixer/setup')); } catch (e) { $('msg').textContent = e.message; }
-  await poll(); setInterval(() => { if (!document.hidden) poll(); }, 700);
+  await poll(); setInterval(() => { if (!document.hidden && (tab === 'easy' || failed)) poll(); }, 700); setInterval(() => { if (!document.hidden) board(); }, 250);
 })();
 </script>
 </body>

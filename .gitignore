@@ -5,3 +5,7 @@ sermons.json
 screens.json
 mixer.json
 seen.txt
+Backups/
+*.vmix
+*.config
+mixer-values.json
