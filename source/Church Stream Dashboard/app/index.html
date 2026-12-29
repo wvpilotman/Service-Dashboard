@@ -616,7 +616,7 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
   <details class="sec" name="sec"><summary>Stream Deck</summary><div><p class="soft">For each button, add a Website action in the Stream Deck app, paste its link, and turn on the background request option. Button pictures are in the Stream Deck buttons folder. Keep this dashboard open and visible.</p>
     <ul class="flist" id="o-deck"></ul></div></details>
   <details class="sec" name="sec"><summary>Keyboard</summary><div><p class="soft">Right arrow or Page Down: next slide. Left arrow or Page Up: back. N: next part. B: blank the projector.</p></div></details>
-  <div class="foot"><span id="ver">Version 1.20.0</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
+  <div class="foot"><span id="ver">Version 1.20.1</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
 </form></dialog>
 <dialog id="ckdlg" aria-labelledby="ck-h"><h2 id="ck-h"></h2><ul class="ytests" id="ck-l"></ul><div id="ck-cams"></div><div class="foot"><button id="ck-again">Check again</button><button class="key" id="ck-done">Done</button></div></dialog>
 <dialog id="testdlg" aria-labelledby="test-h"><h2 id="test-h">Start test mode?</h2><p>Run a whole service with the real projector, hall TV, cameras, sound and PowerPoints. <b>Nothing is streamed or recorded.</b> The Go live button only pretends.</p><p class="soft">When you end the test, the service order starts over. It also ends if you close the dashboard, or after three hours.</p><p id="test-err" role="alert" class="missing"></p><div class="foot"><button id="test-no">Cancel</button><button class="key" id="test-yes">Start test mode</button></div></dialog>
@@ -668,7 +668,7 @@ const S = () => plan.settings;
 function applyMap() { const m = S().map; if (m) { WIDE = m.wide || WIDE; FRONT = m.front || FRONT; BOTH = m.both || BOTH; SLIDES = m.slides || SLIDES; } }
 const nick = t => S().names?.[t] || t;
 const WEL = '*welcome*';
-const songName = f => { if (f === WEL) return { n: '', t: 'Welcome slide' }; const t = f.split(/[\\/]/).pop().replace(/\.[^.]+$/, ''), m = t.match(/^#?0*(\d+)[\s._-]+(.+)/); return m ? { n: m[1], t: tidy(m[2]) } : { n: '', t: tidy(t) }; };
+const songName = f => { if (f === WEL) return { n: '', t: 'Welcome slide' }; const t = f.split(/[\\/]/).pop().replace(/\.[^.]+$/, ''), m = t.match(/^#?0*(\d+[a-z]?)[\s._-]+(.+)/i); return m ? { n: m[1], t: tidy(m[2]) } : { n: '', t: tidy(t) }; };
 // GlorifyThyName and glorify_thy_name both read as words
 const tidy = t => /\s/.test(t.trim()) ? t.replace(/_/g, ' ').trim() : t.replace(/[_-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').trim();
 const plain = t => t.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -1311,9 +1311,9 @@ twice('clear-songs', () => 'Clears songs and names. Tap again', () => {
 });
 function drawHits() { $('hits').innerHTML = hitsFor($('songq').value); }
 function hitsFor(text) {
-  const words = text.split(/\s+/).map(plain).filter(Boolean), q = words.join('');
+  const words = text.split(/\s+/).map(plain).filter(Boolean), q = words.join(''), qn = (words[0] || '').replace(/^0+(?=\d)/, ''), num = x => { const n = x.s.n.toLowerCase(); return !/^\d/.test(qn) || !n ? 0 : n === qn ? 2 : n.replace(/[a-z]$/, '') === qn ? 1 : 0; }; // the song with that number comes first
   const hits = !q ? [] : files.songs.map(f => { const s = songName(f), h = plain(f.split(/[\\/]/).pop().replace(/\.[^.]+$/, '')); return { f, s, h }; }).filter(x => words.every(w => x.h.includes(w)))
-    .sort((a, b) => plain(b.s.t).startsWith(q) - plain(a.s.t).startsWith(q) || a.s.t.localeCompare(b.s.t)).slice(0, 40);
+    .sort((a, b) => num(b) - num(a) || plain(b.s.t).startsWith(q) - plain(a.s.t).startsWith(q) || a.s.t.localeCompare(b.s.t)).slice(0, 40);
   return hits.map(({ f, s }) => { const dir = f.split(/[\\/]/).slice(0, -1).filter(d => d.length > 1).join(' / '); return `<li><button data-f="${esc(f)}">${s.n ? `<b>${esc(s.n)}</b>` : ''}<span class="grow">${esc(s.t)}</span>${dir ? `<span class="soft small">${esc(dir)}</span>` : ''}</button></li>`; }).join('') || `<li class="soft small" style="padding:6px 0">${q ? 'No song matches that.' : files.songs.length ? files.songs.length + ' songs available' : 'No song files found. Choose your songs folder in Settings.'}</li>`;
 }
 $('songq').oninput = drawHits;

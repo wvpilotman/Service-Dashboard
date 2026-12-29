@@ -1,6 +1,9 @@
 SERVICE DASHBOARD - VERSION HISTORY
 Built by Blue Ridge Communications
 
+VERSION 1.20.1 - December 28, 2026
+  - Songs: ready for a folder numbered from the songbook. Type a number and that song comes first.
+
 VERSION 1.20.0 - December 28, 2026
   - Mixer: set for the church's labels. AUX 1 is the fellowship hall and AUX 2 is the live
     stream.
