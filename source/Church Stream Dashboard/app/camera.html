@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Service Dashboard Camera</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}video{width:100%;height:100%;object-fit:contain;display:block}</style></head>
+<body><video id="v" autoplay muted playsinline></video>
+<script>
+// Shows one camera, full screen, on the projector. The helper opens and closes this window.
+const v = document.getElementById('v'), plain = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+const tell = b => fetch('/api/camera', { method: 'POST', headers: { 'X-Dashboard': '1' }, body: JSON.stringify(b) }).catch(() => {});
+(async () => {
+  try {
+    const { name } = await (await fetch('/api/camera')).json(), md = navigator.mediaDevices;
+    let list = (await md.enumerateDevices()).filter(d => d.kind === 'videoinput');
+    if (!list.some(d => d.label)) { (await md.getUserMedia({ video: true })).getTracks().forEach(t => t.stop()); list = (await md.enumerateDevices()).filter(d => d.kind === 'videoinput'); } // names appear after the first use
+    const cam = list.find(d => plain(d.label) === plain(name)) || list.find(d => plain(d.label).startsWith(plain(name)));
+    if (!cam) throw Error(`Windows does not list a camera named "${name}". It lists: ${list.map(d => d.label || 'no name').join(', ') || 'none'}.`);
+    const s = await md.getUserMedia({ audio: false, video: { deviceId: { exact: cam.deviceId }, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 60 } } });
+    s.getVideoTracks()[0].onended = () => tell({ status: 'failed', why: 'The camera signal stopped.' });
+    v.srcObject = s; await v.play(); tell({ status: 'ready' });
+  } catch (e) { tell({ status: 'failed', why: e.name === 'NotReadableError' ? 'Another program has that camera to itself.' : e.name === 'NotAllowedError' ? 'Windows or Edge is blocking the camera.' : e.message }); }
+  let bad = 0; setInterval(async () => { try { const r = await (await fetch('/api/camera')).json(); bad = 0; if (!r.on) window.close(); } catch { if (++bad > 8) window.close(); } }, 1000);
+})();
+</script></body></html>

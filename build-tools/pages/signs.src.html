@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signs</title>
+<style>
+/*FONTS*/
+:root{--bg:#13181b;--panel:#1b2226;--raise:#263036;--rule:#2b353b;--line:#46555d;--ink:#f2f5f6;--soft:#a9b5bb;--blue:#38b0ea;--on-blue:#06202d;--warn:#edb94e;--num:Bahnschrift,"DIN Alternate","Segoe UI",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column}
+[hidden]{display:none!important}button,input,textarea,select{font:inherit;color:inherit}
+button{background:var(--raise);border:0;border-radius:12px;min-height:46px;padding:8px 18px;cursor:pointer}button:hover{background:#313d44}button.key{background:var(--blue);color:var(--on-blue);font-weight:600}button.key:hover{background:#5cc0ef}button.stop{background:#a92c24;color:#fff;font-weight:600}button.stop:hover{background:#bd352c}button.quiet{background:none;color:var(--blue);padding:6px 8px;min-height:40px}button.quiet:hover{text-decoration:underline}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input:not([type=checkbox]),textarea,select{width:100%;background:#10161a;border:1px solid var(--line);border-radius:10px;min-height:46px;padding:10px 12px}textarea{resize:vertical;line-height:1.5}label{display:grid;gap:5px;font-size:15px;color:var(--soft)}label input,label textarea,label select{color:var(--ink);font-size:16px}
+.tick{display:flex;align-items:center;gap:12px;color:var(--ink);font-size:17px;min-height:46px}.tick input{width:22px;height:22px;accent-color:var(--blue);margin:0;flex:none}
+header{display:flex;align-items:center;gap:14px;padding:12px 22px;border-bottom:1px solid var(--rule);flex:none;flex-wrap:wrap}header img{width:48px;height:48px;border-radius:50%;background:#fff}header h1{font:600 24px/1.1 var(--num);margin:0}header p{margin:0;color:var(--soft);font-size:15px}.grow{flex:1;min-width:0}#state{color:var(--soft);font-size:15px}
+#demo{background:var(--blue);color:var(--on-blue);padding:8px 22px;flex:none}#on{display:flex;align-items:center;gap:14px;background:#1d4a2a;padding:10px 22px;flex:none;flex-wrap:wrap}#on b{font-size:17px}#on span{color:#c9e6cf}
+#start{max-width:1080px;width:100%;margin:0 auto;padding:32px 22px 60px}#start h2{font:600 32px/1.15 var(--num);margin:0 0 6px}#start>p{color:var(--soft);margin:0 0 22px;font-size:17px}#start h3{font:600 20px var(--num);margin:34px 0 12px}
+#sets{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}#sets li{background:var(--panel);border-radius:18px;overflow:hidden}#sets .tx{padding:14px 16px 16px;display:grid;gap:12px}#sets b{font:600 21px var(--num);display:block}#sets .tx span{color:var(--soft);font-size:15px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#new{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}#new button{text-align:left;padding:16px 18px;border-radius:16px;display:grid;gap:2px;align-content:start}#new b{font-size:18px}#new span{color:var(--soft);font-size:15px}
+#edit{flex:1;min-height:0;display:grid;grid-template-columns:216px minmax(0,1fr) minmax(320px,390px)}#list{overflow:auto;padding:16px;border-right:1px solid var(--rule)}#list ol{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:12px}#list li>button{padding:0;display:block;width:100%;border-radius:12px;overflow:hidden;background:none;min-height:0;box-shadow:0 0 0 1px var(--rule)}#list li[aria-current=true]>button{box-shadow:0 0 0 3px var(--blue)}#list li.off .frame{opacity:.35}#list .n{display:flex;justify-content:space-between;color:var(--soft);font-size:14px;margin-top:4px}
+#mid{overflow:auto;padding:20px 24px;background:#0d1214}#side{overflow:auto;padding:18px 22px 40px;border-left:1px solid var(--rule);display:grid;gap:14px;align-content:start}#side h2{font:600 20px var(--num);margin:0}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.small{font-size:14px;color:var(--soft);margin:0}.ex{background:#3a3320;color:#f3d999;border-radius:12px;padding:10px 14px;margin:0}
+#themes{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}#themes button{min-height:44px;display:flex;align-items:center;gap:8px;padding:6px 14px}#themes i{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 2px #fff5}#themes [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--blue)}.opts{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;align-items:end}.opts label{min-width:150px}
+.adds{display:grid;grid-template-columns:1fr;gap:6px}.adds button{min-height:42px;text-align:left;padding:6px 12px}
+dialog{background:var(--panel);color:var(--ink);border:0;border-radius:20px;padding:26px 28px;width:min(520px,calc(100vw - 28px));max-height:calc(100vh - 40px)}dialog::backdrop{background:#000a}dialog h2{font:600 26px var(--num);margin:0 0 10px}dialog p{margin:10px 0}.foot{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}#w-err{color:#ffb3ab;min-height:1.4em}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;gap:14px;align-items:center;background:#f2f5f6;color:#10161a;border-radius:12px;padding:10px 18px;z-index:9;font-weight:600}#toast:empty{display:none}#toast button{background:none;color:#0b628e;min-height:32px;padding:2px 6px;font-weight:600}
+@media(max-width:1000px){#edit{display:flex;flex-direction:column;overflow:auto}#list,#mid,#side{overflow:visible;border:0}#mid{order:-1}#list ol{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.adds{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){header{padding:10px 12px;gap:8px}header img{display:none}header h1{font-size:20px}header button{padding:8px 12px}#mid{padding:12px}}
+
+/* ---------- a sign: always drawn at 1920 by 1080, then scaled ---------- */
+.frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#000;display:block}.sg{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:var(--a);color:var(--t);font-family:var(--f);text-align:left;line-height:1.15;color-scheme:light}
+.sg .art{position:absolute;inset:0;width:1920px;height:1080px}.sg .bd{position:absolute;left:130px;right:130px;top:80px;bottom:200px;display:flex;flex-direction:column;justify-content:center;gap:calc(34px*var(--k,1))}.sg.mid .bd{align-items:center;text-align:center}
+.sg h1{font:var(--w) calc(200px*var(--k,1))/1.04 var(--f);margin:0;color:var(--h);text-wrap:balance;overflow-wrap:break-word;max-width:100%}.sg p{margin:0;font-size:calc(88px*var(--k,1));font-weight:var(--wp);text-wrap:pretty;max-width:100%;overflow-wrap:break-word;white-space:pre-line}
+.sg .rows{display:grid;grid-template-columns:auto 1fr;gap:calc(22px*var(--k,1)) 60px;font-size:calc(84px*var(--k,1));font-weight:var(--wp)}.sg .rows b{font-weight:var(--w);color:var(--h);white-space:nowrap}.sg .rows h1{font-size:calc(110px*var(--k,1))}.sg .rows .all{grid-column:1/-1}.sg.ls h1{font-size:calc(140px*var(--k,1))}
+.sg .day{display:grid;grid-template-columns:340px 1fr;gap:80px;align-items:center}.sg .cal{background:var(--c);color:var(--ct);border-radius:44px;text-align:center;padding:34px 10px 40px}.sg .cal i{font:var(--w) 62px/1 var(--f);display:block;text-transform:uppercase}.sg .cal b{font:var(--w) 210px/.95 var(--f);display:block}.sg .cal u{text-decoration:none;font-size:44px;display:block;margin-top:14px}.sg .day .in{display:grid;gap:calc(26px*var(--k,1));min-width:0}.sg .day h1{font-size:calc(150px*var(--k,1))}.sg .day p{font-size:calc(74px*var(--k,1))}
+.sg .big{font:var(--w) 330px/1 var(--f);font-variant-numeric:tabular-nums;color:var(--h);letter-spacing:-.01em}.sg.cd h1{font-size:120px}.sg.cd p{font-size:76px}
+.sg .ft{position:absolute;left:60px;right:60px;bottom:34px;height:96px;display:flex;align-items:center;gap:24px;font:var(--w) 38px/1 var(--f);color:var(--ft)}.sg .ft img{width:96px;height:96px;border-radius:50%;background:#fff}.sg .ft span:last-child{margin-left:auto;font-size:52px}
+.sg.pic .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.sg.pic.fill .ph{object-fit:cover}.sg.pic .capt{position:absolute;left:0;right:0;bottom:0;background:#000b;color:#fff;font-size:60px;padding:30px 80px;text-align:center}
+body.show{background:#000;cursor:none;overflow:hidden;display:block}body.show>*:not(#stage){display:none!important}#stage{position:fixed;inset:0;background:#000}#stage .lay{position:absolute;inset:0;opacity:0;transition:opacity .9s}#stage .lay.up{opacity:1}#stage .sg{left:50%;top:50%}
+/* tutorial */
+#spot{position:fixed;z-index:50;border-radius:14px;box-shadow:0 0 0 3px var(--blue),0 0 0 9999px #000a;pointer-events:none;transition:left .2s,top .2s,width .2s,height .2s}#tour{position:fixed;z-index:51;width:min(370px,calc(100vw - 16px));background:var(--ink);color:var(--bg);border-radius:18px;padding:20px 22px;box-shadow:0 14px 50px #000c}#tour h2{font:600 24px/1.2 var(--num);margin:2px 0 6px}#tour p{margin:0 0 16px;font-size:17px}#tour small{color:#55636a;font-weight:600}#tour .quiet{color:#0b628e;padding-left:0}#tour.nudge{animation:nudge .3s}@keyframes nudge{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}@media(prefers-reduced-motion:reduce){#spot{transition:none}#tour.nudge{animation:none}}
+dialog[open]:not(:modal){position:fixed;inset:0;margin:auto;height:fit-content;z-index:40;box-shadow:0 14px 50px #000c}#start .hd{display:flex;gap:14px;align-items:start;justify-content:space-between;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div id="demo" hidden><b>Preview.</b> Try anything. Nothing is saved or shown.</div>
+<header><button id="b-home">Home</button><img id="logo" src="HEAD_LOGO" alt=""><div class="grow"><h1 id="ttl">Signs</h1><p id="sub">For the fellowship hall TV and the projector</p></div><span id="state" role="status"></span><button id="b-list" hidden>All signs</button><button class="key" id="b-show" hidden>Show on the screens</button></header>
+<div id="on" hidden><b id="on-t"></b><span class="grow" id="on-w"></span><button class="stop" id="b-stop">Stop signs</button></div>
+<main id="start"><div class="hd"><h2>Signs</h2><button id="b-learn">Show me how</button></div><p>For VBS, meals, gospel meetings and announcements. The welcome screen and church services are not changed.</p><ul id="sets"></ul><h3>Make a new one</h3><div id="new"></div></main>
+<main id="edit" hidden><div id="list"><ol id="slides"></ol><p class="small" style="margin-bottom:8px">Add a slide</p><div class="adds" id="adds"></div></div>
+  <div id="mid"><div class="frame" id="big"></div><div id="themes" role="group" aria-label="Look"></div><div class="opts"><label>Name<input id="o-name" maxlength="40"></label><label>Each slide stays<select id="o-secs"></select></label><label class="tick"><input type="checkbox" id="o-clock">Show the time</label></div></div>
+  <div id="side"></div></main>
+<dialog id="wdlg" aria-labelledby="w-h"><h2 id="w-h"></h2><p id="w-ex" class="ex" hidden></p><p>Where should it show?</p><label class="tick"><input type="checkbox" id="w-hall">Fellowship hall TV</label><label class="tick"><input type="checkbox" id="w-projector">Projector</label><p class="small">It covers what is on that screen now. Stopping the signs brings it back. Keep Service Dashboard open while signs are up.</p><p id="w-err" role="alert"></p><button class="quiet" id="w-swap">They came up on the wrong screens. Swap them</button><div class="foot"><button id="w-no">Cancel</button><button class="key" id="w-yes">Show</button></div></dialog>
+<input type="file" id="pick" accept="image/*" multiple hidden>
+<div id="spot" hidden></div><div id="tour" role="dialog" aria-live="polite" hidden></div>
+<div id="stage" hidden></div><div id="toast" role="status"></div>
+<script>
+const DASHBOARD_LIVE = false;
+const PAGE = 'practice';
+const $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]), copy = o => JSON.parse(JSON.stringify(o)), uid = () => Math.random().toString(36).slice(2, 10);
+const LOGO = $('logo').src;
+const demo = { data: null, on: [], set: '', pics: {} };
+async function call(m, p, b) {
+  if (!DASHBOARD_LIVE) { if (p === '/api/signs' && m === 'POST') { demo.data = copy(b); return {}; } if (p === '/api/signs/data') return demo.data && copy(demo.data); if (p === '/api/signs/show') { demo.set = b.set; demo.on = ['hall', 'projector'].filter(k => b[k]); return {}; } if (p === '/api/signs/stop') { demo.on = []; return {}; } if (p === '/api/signs') return { on: demo.on, set: demo.set, why: '', screens: 3 }; if (p === '/api/pamphlets') return { list: [] }; if (p === '/api/signs/picture') { const n = uid(); demo.pics[n] = URL.createObjectURL(b); return { name: n }; } return null; }
+  let r; const raw = b instanceof Blob; try { r = await fetch(p, { method: m, headers: b ? { 'X-Dashboard': '1' } : {}, body: raw ? b : b && JSON.stringify(b) }); } catch { throw Error('The dashboard helper has stopped. Open Service Dashboard again.'); }
+  const t = await r.text(); if (!r.ok) { let e = 'That did not work.'; try { e = JSON.parse(t).error || e; } catch {} throw Error(e); } return t ? JSON.parse(t) : null;
+}
+let toastT; function toast(m, undo) { $('toast').textContent = m; if (undo) { const b = document.createElement('button'); b.textContent = 'Undo'; b.onclick = () => { $('toast').textContent = ''; undo(); }; $('toast').append(b); } clearTimeout(toastT); toastT = setTimeout(() => { $('toast').textContent = ''; }, undo ? 8000 : 4500); }
+
+/* ---------- dates ---------- */
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, today = () => iso(new Date()), D = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const at = (d, t) => { const [h, m] = (t || '00:00').split(':').map(Number), x = D(d); x.setHours(h, m, 0, 0); return x; }, clock = d => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+const dayWord = s => { const n = Math.round((D(s) - D(today())) / 864e5); return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : D(s).toLocaleDateString('en-US', { weekday: 'long' }); };
+
+/* ---------- looks ---------- */
+const wave = (y, a, len, ph, c) => { let d = `M0 ${y}`; for (let x = 0; x <= 1920; x += 40) d += ` L${x} ${(y + a * Math.sin(x / len + ph)).toFixed(1)}`; return `<path d="${d} L1920 1080 L0 1080Z" fill="${c}"/>`; };
+const leaf = (x, y, r, s, c, v) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 0C60-130 60-300 0-440C-60-300-60-130 0 0Z" fill="${c}"/><path d="M0 0V-400M0-90l34-50M0-90l-34-50M0-180l40-54M0-180l-40-54M0-270l32-48M0-270l-32-48" stroke="${v}" stroke-width="7" fill="none" stroke-linecap="round"/></g>`;
+const star = (x, y, r, c) => `<path transform="translate(${x} ${y}) scale(${r})" d="M0-10L2.400-2.400 10 0 2.400 2.400 0 10-2.400 2.400-10 0-2.400-2.400Z" fill="${c}"/>`;
+const rays = (cx, cy, c) => Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6, b = a + Math.PI / 12, R = 2400; return `<path d="M${cx} ${cy}L${(cx + R * Math.cos(a)).toFixed(0)} ${(cy + R * Math.sin(a)).toFixed(0)}L${(cx + R * Math.cos(b)).toFixed(0)} ${(cy + R * Math.sin(b)).toFixed(0)}Z" fill="${c}"/>`; }).join('');
+const FUN = "'S Fun',system-ui,sans-serif", SANS = "'S Sans',system-ui,sans-serif";
+const LOOKS = {
+  church: { n: 'George Street', a: '#ffffff', t: '#4b4c4f', h: '#0c4f8f', c: '#25a9e0', ct: '#fff', ft: '#fff', f: SANS, w: 700, wp: 400, art: wave(905, 20, 95, 0, '#25a9e0') + wave(955, 18, 82, 2, '#1b8fc4') },
+  night: { n: 'Evening', a: '#14232e', t: '#dfe8ec', h: '#ffffff', c: '#38b0ea', ct: '#06202d', ft: '#fff', f: SANS, w: 700, wp: 400, art: wave(900, 20, 95, 0, '#1b4a62') + wave(955, 18, 82, 2, '#17394b') },
+  sunny: { n: 'Sunshine', a: '#ffd44d', t: '#4a2d0b', h: '#c2371a', c: '#c2371a', ct: '#fff', ft: '#fff', f: FUN, w: 600, wp: 600, art: rays(1620, 150, '#ffdf78') + '<circle cx="1620" cy="150" r="190" fill="#ff9d2e"/><circle cx="1620" cy="150" r="150" fill="#ffb648"/>' + wave(915, 34, 230, 1, '#57a839') + wave(965, 26, 190, 3, '#3f8a2b') },
+  jungle: { n: 'Jungle', a: '#1f6b3b', t: '#f5f7e4', h: '#ffe27a', c: '#ffe27a', ct: '#1c4a2a', ft: '#f5f7e4', f: FUN, w: 600, wp: 600, art: '<path d="M0 0H1920V1080H0Z" fill="#257a45"/><ellipse cx="960" cy="500" rx="1080" ry="640" fill="#1f6b3b"/>' + leaf(-60, 250, 40, .7, '#3f9f50', '#2f8542') + leaf(-40, -70, 118, .95, '#59b75e', '#439b4c') + leaf(400, -170, 172, .7, '#3f9f50', '#2f8542') + leaf(1940, 260, -64, 1.1, '#59b75e', '#439b4c') + leaf(1850, -30, -130, 1.2, '#3f9f50', '#2f8542') + leaf(1590, -40, -166, .9, '#59b75e', '#439b4c') + leaf(1930, 1000, -38, 1, '#3f9f50', '#2f8542') + wave(925, 26, 170, 0, '#134f2a') },
+  ocean: { n: 'Ocean', a: '#0a6f9b', t: '#eefaff', h: '#ffffff', c: '#ffcf4a', ct: '#0a3f59', ft: '#0a3f59', f: FUN, w: 600, wp: 600, art: wave(150, 26, 150, 0, '#0b7fae') + wave(470, 30, 170, 1.5, '#0a6f9b') + wave(760, 30, 160, 3, '#095f87') + [[50, 700, 30], [84, 590, 18], [44, 500, 12], [1780, 640, 38], [1720, 520, 22], [1800, 430, 14], [1660, 700, 16]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#8fd9f3" stroke-width="7"/>`).join('') + '<g fill="#ffcf4a"><path d="M1500 840c50-46 130-46 176 0-46 46-126 46-176 0z"/><path d="M1504 840l-58-40v80z"/></g><circle cx="1636" cy="832" r="8" fill="#0a3f59"/>' + wave(935, 26, 120, 1, '#e8c988') },
+  space: { n: 'Space', a: '#1c1b4b', t: '#eceaff', h: '#ffd75e', c: '#ff7d5c', ct: '#fff', ft: '#eceaff', f: FUN, w: 600, wp: 600, art: [[60, 130, 3], [420, 90, 1.6], [760, 170, 1.8], [1180, 90, 2.4], [1460, 260, 1.5], [1830, 470, 2.6], [60, 560, 1.8], [70, 820, 2.4], [1700, 760, 1.7], [980, 60, 1.2]].map(([x, y, r]) => star(x, y, r, '#fff3c4')).join('') + '<circle cx="1680" cy="170" r="130" fill="#ff7d5c"/><path d="M1590 100q90 40 190 10M1556 190q120 50 244 6" stroke="#ffab8f" stroke-width="16" fill="none" stroke-linecap="round"/><ellipse cx="1680" cy="176" rx="230" ry="46" transform="rotate(-14 1680 176)" fill="none" stroke="#ffd75e" stroke-width="16" /><path d="M1552 150a130 130 0 0 1 256 0l-256 62z" fill="#ff7d5c"/><path d="M1590 100q90 40 190 10" stroke="#ffab8f" stroke-width="16" fill="none" stroke-linecap="round"/>' + wave(930, 40, 260, 2, '#3a3787') }
+};
+
+/* ---------- slides ---------- */
+const KIND = { message: 'Words', event: 'Event', list: 'Schedule', countdown: 'Countdown', picture: 'Picture or flyer', coming: 'Events from the pamphlet' };
+const BLANK = { message: () => ({ title: '', text: '' }), event: () => ({ title: '', date: '', time: '', place: '', text: '' }), list: () => ({ title: '', rows: '' }), countdown: () => ({ title: 'Starts in', date: today(), time: '18:00', text: 'It\u2019s time!' }), picture: () => ({ pic: '', text: '', fill: false }), coming: () => ({ title: 'Coming up' }) };
+const mk = (k, o = {}) => ({ id: uid(), kind: k, ...BLANK[k](), ...o }), eg = (k, o) => mk(k, { ...o, ex: true });
+const STARTERS = {
+  vbs: ['VBS', 'Welcome, countdown, schedule, memory verse', () => ({ name: 'VBS', look: 'jungle', slides: [mk('message', { title: 'Welcome to VBS!', text: 'We are so glad you are here.' }), eg('countdown', { title: 'VBS starts in' }), eg('list', { title: 'Tonight', rows: '6:00 | Opening and songs\n6:20 | Bible story\n6:45 | Crafts\n7:15 | Snacks\n7:40 | Closing and pickup' }), eg('message', { title: 'Memory verse', text: 'Type the verse here' }), eg('message', { title: 'Parents', text: 'Tell parents where and when to pick up their children' })] })],
+  news: ['Announcements', 'Events from the pamphlet and service times', () => ({ name: 'Announcements', look: 'church', slides: [mk('message', { title: 'Welcome', text: 'George Street Church of Christ' }), mk('coming'), mk('list', { title: 'Service times', rows: 'Sunday 9:30 AM | Bible study\nSunday 10:15 AM | Morning service\nSunday 6:00 PM | Evening service\nWednesday 6:00 PM | Bible study' })] })],
+  meal: ['Meal or gathering', 'A welcome, what is planned and who to see', () => ({ name: 'Fellowship meal', look: 'sunny', slides: [mk('message', { title: 'Welcome!', text: 'Come in and find a seat.' }), eg('event', { title: 'Fellowship meal', date: today(), time: '12:00', place: 'Fellowship hall' })] })],
+  blank: ['Start empty', 'One slide of words', () => ({ name: 'New signs', look: 'church', slides: [mk('message', { title: 'Your words here' })] })]
+};
+let upcoming = []; // events typed in the Pamphlet app
+async function loadUpcoming() {
+  try { const l = (await call('GET', '/api/pamphlets')).list || [], d = l.find(x => x <= today()) || l.at(-1), n = l.filter(x => x > today()).at(-1), out = [];
+    for (const x of [...new Set([n && (D(n) - D(today())) / 864e5 <= 7 ? n : null, d].filter(Boolean))]) { const p = await call('GET', '/api/pamphlet?date=' + x); for (const e of p?.events || []) if (e.date >= today() && !out.some(o => o.date === e.date && (o.name ?? '') === (e.name ?? ''))) out.push(e); }
+    upcoming = out.sort((a, b) => a.date.localeCompare(b.date)); } catch {}
+}
+const evs = () => upcoming.filter(e => e.date >= today()).slice(0, 4);
+function alive(s) { if (s.off) return false; if (s.until && s.until < today()) return false; if (s.kind === 'event' && s.date && s.date < today()) return false; if (s.kind === 'countdown') return Date.now() < +at(s.date || today(), s.time) + 15 * 6e4; if (s.kind === 'coming') return evs().length > 0; if (s.kind === 'picture') return !!s.pic; return true; }
+const picUrl = n => DASHBOARD_LIVE ? '/api/signs/picture?name=' + encodeURIComponent(n) : demo.pics[n] || '';
+const left = s => { let n = Math.max(0, Math.ceil((+at(s.date || today(), s.time) - Date.now()) / 1000)); const d = Math.floor(n / 86400), h = Math.floor(n % 86400 / 3600), m = Math.floor(n % 3600 / 60), z = x => String(x).padStart(2, '0'); return d ? `${d}d ${h}h` : h ? `${h}:${z(m)}:${z(n % 60)}` : `${m}:${z(n % 60)}`; };
+const rowsOf = t => (t || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => { const i = l.indexOf('|'); return i < 0 ? `<span class="all">${esc(l)}</span>` : `<b>${esc(l.slice(0, i).trim())}</b><span>${esc(l.slice(i + 1).trim())}</span>`; }).join('');
+function body(s) {
+  const h = t => t ? `<h1>${esc(t)}</h1>` : '', p = t => t ? `<p>${esc(t)}</p>` : '';
+  if (s.kind === 'message') return ['mid', h(s.title) + p(s.text)];
+  if (s.kind === 'list') return ['ls', h(s.title) + `<div class="rows">${rowsOf(s.rows)}</div>`];
+  if (s.kind === 'event') { const d = s.date && D(s.date), info = p([s.time && clock(at(today(), s.time)), s.place].filter(Boolean).join(', ')) + p(s.text); return d ? ['', `<div class="day"><div class="cal"><i>${d.toLocaleDateString('en-US', { month: 'short' })}</i><b>${d.getDate()}</b><u>${dayWord(s.date)}</u></div><div class="in">${h(s.title)}${info}</div></div>`] : ['mid', h(s.title) + info]; }
+  if (s.kind === 'countdown') { const over = Date.now() >= +at(s.date || today(), s.time); return over ? ['mid', h(s.text || 'It\u2019s time!')] : ['mid cd', h(s.title) + `<div class="big" data-left="1">${left(s)}</div>` + p(`${dayWord(s.date || today())} at ${clock(at(today(), s.time))}`)]; }
+  if (s.kind === 'coming') return ['ls', h(s.title) + `<div class="rows">${evs().length ? evs().map(e => { const d = D(e.date), l = (e.text || '').split('\n').map(x => x.trim()).filter(Boolean); return `<b>${d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</b><span>${esc(e.name != null ? [e.name, e.time].filter(Boolean).join(', ') : l.slice(0, 2).join(', '))}</span>`; }).join('') : '<span class="all">Events from the Sunday pamphlet show here.</span>'}</div>`];
+  return ['', ''];
+}
+function paint(el, s, set) { // draws one slide into el, which can be any size
+  const L = LOOKS[set.look] || LOOKS.church, k = el.clientWidth / 1920, foot = `<div class="ft"><img src="${LOGO}" alt=""><span>George Street Church of Christ</span>${set.clock ? `<span data-clock="1">${clock(new Date())}</span>` : ''}</div>`;
+  const vars = `--a:${L.a};--t:${L.t};--h:${L.h};--c:${L.c};--ct:${L.ct};--ft:${L.ft};--f:${L.f};--w:${L.w};--wp:${L.wp}`, art = `<svg class="art" viewBox="0 0 1920 1080" aria-hidden="true">${L.art}</svg>`;
+  if (s.kind === 'picture' && s.pic) el.innerHTML = `<div class="sg pic ${s.fill ? 'fill' : ''}" style="${vars}"><img class="ph" src="${esc(picUrl(s.pic))}" alt="">${s.text ? `<div class="capt">${esc(s.text)}</div>` : ''}</div>`;
+  else { const [c, b] = s.kind === 'picture' ? ['mid', '<p>Choose a picture</p>'] : body(s); el.innerHTML = `<div class="sg ${c}" style="${vars}">${art}<div class="bd">${b}</div>${foot}</div>`; }
+  const g = el.firstElementChild, bd = g.querySelector('.bd'); if (bd) { let z = 1; const over = () => bd.scrollHeight > bd.clientHeight + 1 || [...bd.children].reduce((a, c) => a + c.offsetHeight, 0) > bd.clientHeight || bd.scrollWidth > bd.clientWidth + 1; while (over() && z > .3) { z -= .04; g.style.setProperty('--k', z.toFixed(2)); } }
+  return g;
+}
+const scale = (el, g) => { g.style.transform = `scale(${el.clientWidth / 1920})`; };
+const thumb = (el, s, set) => scale(el, paint(el, s, set));
+
+/* ---------- the window on the hall TV or projector ---------- */
+async function display() {
+  document.body.className = 'show'; $('stage').hidden = false; const me = new URLSearchParams(location.search).get('screen') === 'hall' ? 'hall' : 'projector'; document.title = 'Service Dashboard Sign ' + me;
+  $('stage').innerHTML = '<div class="lay"></div><div class="lay"></div>'; const lays = [...$('stage').children]; let top = 0, data = null, ver = '', setId = '', shown = '', bad = 0;
+  const fitIn = () => { const k = Math.min(innerWidth / 1920, innerHeight / 1080); for (const g of document.querySelectorAll('#stage .sg')) g.style.transform = `translate(${(-960 * k).toFixed(1)}px,${(-540 * k).toFixed(1)}px) scale(${k})`; };
+  const hold = async () => { try { await navigator.wakeLock.request('screen'); } catch {} }; hold(); document.addEventListener('visibilitychange', hold); addEventListener('resize', fitIn);
+  const poll = async () => { try { const r = await call('GET', '/api/signs'); bad = 0; if (!r.on.includes(me)) { close(); $('stage').style.visibility = 'hidden'; return setTimeout(poll, 1500); } $('stage').style.visibility = ''; if (r.ver !== ver) { data = await call('GET', '/api/signs/data'); ver = r.ver; shown = ''; } setId = r.set; } catch { if (++bad > 8) close(); } setTimeout(poll, 1500); };
+  const step = () => {
+    const set = data?.sets?.find(x => x.id === setId); if (!set) return; let l = set.slides.filter(alive); if (!l.length) l = [{ id: 'none', kind: 'message', title: 'Welcome', text: '' }];
+    const secs = Math.max(4, +set.secs || 10), s = l[Math.floor(Date.now() / 1000 / secs) % l.length], over = s.kind === 'countdown' && Date.now() >= +at(s.date || today(), s.time), id = [s.id, ver, over, today(), l.length > 1 ? '' : 'one'].join(); // both screens go by the clock, so they stay together
+    if (id !== shown) { shown = id; const n = lays[1 - top]; const g = paint(n, s, set); fitIn(); const up = () => { n.classList.add('up'); lays[top].classList.remove('up'); top = 1 - top; }, im = g.querySelector('.ph'); im && !im.complete ? (im.onload = im.onerror = up) : up(); }
+    for (const e of document.querySelectorAll('#stage [data-left]')) { const t = left(s); if (s.kind === 'countdown' && e.textContent !== t) e.textContent = t; } for (const e of document.querySelectorAll('#stage [data-clock]')) e.textContent = clock(new Date());
+  };
+  await Promise.all([...document.fonts].map(f => f.load().catch(() => {}))); await loadUpcoming(); setInterval(loadUpcoming, 6e5); await poll(); step(); setInterval(step, 250); call('POST', '/api/signs/window', { screen: me }).catch(() => {});
+}
+
+/* ---------- editing ---------- */
+let data = { v: 1, sets: [] }, S = null, cur = 0, state = { on: [], set: '', why: '', screens: 3 }, dirty = false, saveT;
+const names = l => l.map(k => k === 'hall' ? 'the fellowship hall TV' : 'the projector').join(' and ');
+function keep() { dirty = true; $('state').textContent = 'Saving\u2026'; clearTimeout(saveT); saveT = setTimeout(saveNow, 600); }
+async function saveNow() { clearTimeout(saveT); if (!dirty) return true; dirty = false; try { await call('POST', '/api/signs', data); if (!dirty) $('state').textContent = DASHBOARD_LIVE ? 'Saved' : ''; return true; } catch (e) { dirty = true; $('state').textContent = 'Not saved'; toast(e.message); return false; } }
+addEventListener('beforeunload', e => { if (dirty) { saveNow(); e.preventDefault(); } });
+function drawOn() { const n = data.sets.find(s => s.id === state.set); $('on').hidden = !state.on.length; $('on-t').textContent = n ? `${n.name} is showing` : 'Signs are showing'; $('on-w').textContent = 'On ' + names(state.on); $('b-show').textContent = state.on.length && S?.id === state.set ? 'Change screens' : 'Show on the screens'; }
+let lastWhy = ''; async function poll() { try { state = await call('GET', '/api/signs'); if (state.why && state.why !== lastWhy) toast(state.why); lastWhy = state.why; drawOn(); } catch {} setTimeout(poll, 2000); }
+function start() {
+  S = null; $('edit').hidden = true; $('start').hidden = false; $('b-list').hidden = $('b-show').hidden = true; $('ttl').textContent = 'Signs'; $('sub').textContent = 'For the fellowship hall TV and the projector';
+  $('sets').innerHTML = data.sets.map((s, i) => `<li><div class="frame"></div><div class="tx"><div><b>${esc(s.name || 'Signs')}</b><span>${s.slides.length} ${s.slides.length === 1 ? 'slide' : 'slides'}</span></div><div class="row"><button class="key" data-show="${i}">Show</button><button data-edit="${i}">Change</button><button class="quiet" data-copy="${i}">Copy</button><button class="quiet" data-rm="${i}">Remove</button></div></div></li>`).join('');
+  $('sets').querySelectorAll('.frame').forEach((f, i) => { const s = data.sets[i]; thumb(f, s.slides.find(alive) || s.slides[0] || mk('message'), s); });
+  $('new').innerHTML = Object.entries(STARTERS).map(([k, [n, d]]) => `<button data-new="${k}"><b>${n}</b><span>${d}</span></button>`).join('');
+}
+function edit(i) { S = data.sets[i]; cur = 0; $('start').hidden = true; $('edit').hidden = false; $('b-list').hidden = $('b-show').hidden = false; $('adds').innerHTML = Object.entries(KIND).map(([k, t]) => `<button data-add="${k}">+ ${t}</button>`).join(''); $('o-name').value = S.name; $('o-secs').innerHTML = [6, 8, 10, 15, 20, 30].map(n => `<option value="${n}" ${n === (S.secs || 10) ? 'selected' : ''}>${n} seconds</option>`).join(''); $('o-clock').checked = !!S.clock; drawAll(); drawSide(); drawOn(); }
+function drawAll() {
+  $('ttl').textContent = S.name || 'Signs'; $('sub').textContent = 'Signs'; const s = S.slides[cur];
+  $('themes').innerHTML = Object.entries(LOOKS).map(([k, l]) => `<button data-look="${k}" aria-pressed="${k === S.look}"><i style="background:${k === 'church' ? '#25a9e0' : l.a}"></i>${l.n}</button>`).join('');
+  $('slides').innerHTML = S.slides.map((x, i) => `<li aria-current="${i === cur}" class="${alive(x) ? '' : 'off'}"><button data-s="${i}" aria-label="Slide ${i + 1}"><div class="frame"></div></button><div class="n"><span>${i + 1}. ${KIND[x.kind]}</span><span>${x.off ? 'Hidden' : alive(x) ? x.ex ? 'Example' : '' : x.kind === 'picture' ? 'No picture' : x.kind === 'coming' ? 'No events' : 'Past'}</span></div></li>`).join('');
+  $('slides').querySelectorAll('.frame').forEach((f, i) => thumb(f, S.slides[i], S)); if (s) thumb($('big'), s, S);
+}
+let drawT; const soon = () => { if (S.slides[cur]) thumb($('big'), S.slides[cur], S); clearTimeout(drawT); drawT = setTimeout(drawAll, 350); };
+function drawSide() {
+  const s = S.slides[cur]; if (!s) { $('side').innerHTML = '<p class="small">Add a slide to begin.</p>'; $('big').innerHTML = ''; return; }
+  const t = (f, l, x = '') => `<label>${l}<input data-f="${f}" value="${esc(s[f])}" autocomplete="off" ${x}></label>`, a = (f, l, n, x = '') => `<label>${l}<textarea data-f="${f}" rows="${n}" ${x}>${esc(s[f])}</textarea></label>`, dt = '<div class="two">' + t('date', 'Date', 'type="date"') + t('time', 'Time', 'type="time"') + '</div>';
+  const f = { message: () => t('title', 'Big words') + a('text', 'Smaller words', 4), event: () => t('title', 'Event') + dt + t('place', 'Where') + a('text', 'More details', 3), list: () => t('title', 'Heading') + a('rows', 'One line each. Put | between the time and what it is', 8, 'placeholder="6:00 | Opening and songs"'), countdown: () => t('title', 'Words above') + dt + t('text', 'Words when it reaches zero'), picture: () => `<button data-act="pic" class="key">${s.pic ? 'Change the picture' : 'Choose a picture'}</button><p class="small">A photo or a flyer saved as a picture. Wide pictures fit best.</p>` + t('text', 'Words across the bottom') + `<label class="tick"><input type="checkbox" data-f="fill" ${s.fill ? 'checked' : ''}>Fill the screen, trimming the edges</label>`, coming: () => t('title', 'Heading') + '<p class="small">Shows the next four dated events typed in the Pamphlet app. It updates by itself.</p>' }[s.kind]();
+  $('side').innerHTML = `<h2>${KIND[s.kind]}</h2>${s.ex ? '<p class="ex">This is an example. Put in your own details before showing it.</p>' : ''}${f}${s.kind === 'event' || s.kind === 'countdown' ? '<p class="small">Goes away by itself when it is over.</p>' : `<label>Stop showing after<input type="date" data-f="until" value="${esc(s.until)}"></label>`}<label class="tick"><input type="checkbox" data-f="off" ${s.off ? 'checked' : ''}>Hide this slide for now</label><div class="row"><button data-act="up" ${cur ? '' : 'disabled'}>Move up</button><button data-act="down" ${cur < S.slides.length - 1 ? '' : 'disabled'}>Move down</button><button class="quiet" data-act="del">Remove slide</button></div>`;
+}
+const pickSlide = i => { cur = Math.max(0, Math.min(i, S.slides.length - 1)); drawAll(); drawSide(); };
+$('side').addEventListener('input', e => { const f = e.target.dataset.f, s = S.slides[cur]; if (!f) return; s[f] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; if (s.ex && f !== 'off') { delete s.ex; $('side').querySelector('.ex')?.remove(); } soon(); keep(); });
+$('side').onclick = e => { const a = e.target.dataset.act; if (!a) return; const l = S.slides; if (a === 'pic') { $('pick').multiple = false; $('pick').dataset.i = cur; return $('pick').click(); } if (a === 'del') { const set = S, i = cur, [x] = l.splice(i, 1); pickSlide(i); keep(); return toast('Slide removed', () => { set.slides.splice(i, 0, x); keep(); if (S === set) pickSlide(i); }); } const j = cur + (a === 'up' ? -1 : 1); [l[cur], l[j]] = [l[j], l[cur]]; pickSlide(j); keep(); };
+$('slides').onclick = e => { const b = e.target.closest('[data-s]'); if (b) pickSlide(+b.dataset.s); };
+$('adds').onclick = e => { const k = e.target.dataset.add; if (!k) return; if (k === 'picture') { $('pick').multiple = true; delete $('pick').dataset.i; return $('pick').click(); } S.slides.push(mk(k)); pickSlide(S.slides.length - 1); keep(); $('side').querySelector('input,textarea')?.focus(); };
+$('themes').onclick = e => { const k = e.target.closest('[data-look]')?.dataset.look; if (k) { S.look = k; drawAll(); keep(); } };
+$('o-name').oninput = e => { S.name = e.target.value; $('ttl').textContent = S.name || 'Signs'; keep(); }; $('o-secs').onchange = e => { S.secs = +e.target.value; keep(); }; $('o-clock').onchange = e => { S.clock = e.target.checked; drawAll(); keep(); };
+$('pick').onchange = async () => {
+  const fs = [...$('pick').files], i = $('pick').dataset.i; $('pick').value = ''; let ok = 0;
+  for (const f of fs) { try { // made screen size here, which also drops the location a phone hides in photos
+    const im = await createImageBitmap(f), k = Math.min(1, 1920 / im.width, 1080 / im.height), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height);
+    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .9)), { name } = await call('POST', '/api/signs/picture', b); if (i != null) S.slides[+i].pic = name; else { S.slides.push(mk('picture', { pic: name })); cur = S.slides.length - 1; } ok++; } catch (e) { toast(e.message && !/decode|source image/i.test(e.message) ? e.message : `${f.name} is not a picture this can open. Save a PDF flyer as a picture first.`); } }
+  if (ok) { pickSlide(cur); keep(); }
+};
+$('new').onclick = e => { const k = e.target.closest('[data-new]')?.dataset.new; if (!k) return; data.sets.unshift({ id: uid(), secs: 10, clock: true, ...STARTERS[k][2]() }); keep(); edit(0); };
+$('sets').onclick = e => { const d = e.target.dataset; if (d.edit) edit(+d.edit); if (d.show) ask(data.sets[+d.show]); if (d.copy) { const c = copy(data.sets[+d.copy]); c.id = uid(); c.name += ' copy'; data.sets.unshift(c); keep(); start(); } if (d.rm) { const i = +d.rm; if (state.on.length && data.sets[i].id === state.set) return toast('Stop the signs first.'); const [x] = data.sets.splice(i, 1); keep(); start(); toast(`${x.name} removed`, () => { data.sets.splice(i, 0, x); keep(); if (!S) start(); }); } };
+$('b-list').onclick = start; $('b-home').onclick = async () => { if (!await saveNow()) return; if (parent !== window) parent.postMessage('apps', '*'); else if (/^http/.test(location.protocol)) location.href = '/'; };
+
+/* ---------- showing ---------- */
+let askSet; const inService = () => { try { const [c, t] = JSON.parse(localStorage.getItem('cue') || '[-1,0]'); return DASHBOARD_LIVE && c >= 0 && Date.now() - t < 3 * 3600e3; } catch { return false; } };
+function ask(set) { if (inService()) return toast('A service is under way. Finish it in Stream first.'); askSet = set; const ex = set.slides.filter(s => s.ex && !s.off).length, on = state.on.length ? state.on : ['hall', 'projector']; $('w-h').textContent = `Show ${set.name || 'signs'}`; $('w-ex').hidden = !ex; $('w-ex').textContent = `${ex} ${ex === 1 ? 'slide is' : 'slides are'} still an example. Change or hide ${ex === 1 ? 'it' : 'them'} first, or everyone will see it.`; for (const k of ['hall', 'projector']) $('w-' + k).checked = on.includes(k); $('w-swap').hidden = !state.on.length; $('w-err').textContent = ''; $('wdlg')[PAGE === 'signtour' ? 'show' : 'showModal'](); }
+$('b-show').onclick = () => ask(S); $('w-no').onclick = () => $('wdlg').close();
+async function put(swap) { const b = { set: askSet.id, hall: $('w-hall').checked, projector: $('w-projector').checked, swap }; if (!b.hall && !b.projector) return void ($('w-err').textContent = 'Choose at least one screen.'); $('w-yes').disabled = true; try { if (!await saveNow()) return; await call('POST', '/api/signs/show', b); state = await call('GET', '/api/signs'); lastWhy = state.why; drawOn(); $('wdlg').close(); toast(state.why || 'Showing on ' + names(state.on)); } catch (e) { $('w-err').textContent = e.message; } finally { $('w-yes').disabled = false; } }
+$('w-yes').onclick = () => put(false); $('w-swap').onclick = () => put(true);
+$('b-stop').onclick = async () => { try { await call('POST', '/api/signs/stop', {}); state = await call('GET', '/api/signs'); drawOn(); toast('Signs stopped'); } catch (e) { toast(e.message); } };
+addEventListener('resize', () => { if (S) drawAll(); });
+
+/* ---------- tutorial: pretend signs, one step at a time ---------- */
+const inApp = parent !== window; $('b-learn').hidden = PAGE === 'signtour'; $('b-learn').onclick = async () => { if (!await saveNow()) return; inApp ? parent.postMessage('again:signtour', '*') : DASHBOARD_LIVE && (location.href = '/signs/tutorial'); };
+let tour = -1, base = null, scrolled = 0;
+const TOUR = [
+  { t: 'Welcome', x: 'Signs are slides for the fellowship hall TV and the projector, for things like VBS and meals. This is pretend, so nothing shows on a screen and nothing is saved.' },
+  { s: () => $('new').querySelector('[data-new=vbs]'), t: 'Start from an example', x: 'Each one comes with slides already made. Press <b>VBS</b>.', w: () => !!S },
+  { s: '#slides', t: 'Your slides', x: 'They play from top to bottom, over and over. Press the third one, the <b>Schedule</b>.', w: () => cur === 2 },
+  { s: '#side', t: 'Change the words', x: 'Type over the heading or any line. Slides marked <b>Example</b> need your own details.', w: () => S && !S.slides[2]?.ex },
+  { s: '#themes', t: 'Pick a look', x: 'It changes every slide at once. Press one you like.', p: () => { base = S.look; }, w: () => S.look !== base },
+  { s: '#adds', t: 'Add a slide', x: 'Words, an event, a countdown, a picture or a flyer. Press <b>+ Words</b>.', p: () => { base = S.slides.length; }, w: () => S.slides.length > base },
+  { s: '#side', t: 'Hide or remove', x: '<b>Hide this slide for now</b> keeps it for later. <b>Stop showing after</b> takes it down on a date by itself.' },
+  { s: '#b-show', t: 'Put them on the screens', x: 'Press <b>Show on the screens</b>.', w: () => $('wdlg').open },
+  { s: () => $('wdlg').open ? $('wdlg') : $('b-show'), t: 'Choose where', x: 'It warns you if any examples are left. For now, press <b>Show</b>.', w: () => state.on.length > 0 },
+  { s: '#b-stop', t: 'Take them down', x: 'Keep Service Dashboard open while signs are up. They stop by themselves when a church service starts. Press <b>Stop signs</b>.', w: () => !state.on.length },
+  { t: 'That is all of it', x: 'The welcome screen and church services are never changed by Signs.', end: 1 }
+];
+const tourAt = () => { const s = TOUR[tour]?.s; return typeof s === 'function' ? s() : s && document.querySelector(s); };
+function tourGo(i) {
+  tour = i; const s = TOUR[i]; if (!s) return; s.p?.(); $('tour').hidden = $('spot').hidden = false;
+  $('tour').innerHTML = `<small>${i + 1} of ${TOUR.length}</small><h2>${s.t}</h2><p>${s.x}</p><div class="row">${s.end ? '<button class="quiet" data-t="quit">Home</button><span class="grow"></span><button class="key" data-t="signs">Open Signs</button>' : `<button class="quiet" data-t="quit">${i ? 'Leave the tutorial' : 'Not now'}</button><span class="grow"></span>${s.w ? '' : '<button class="key" data-t="next">Next</button>'}`}</div>`;
+  if (s.end) try { localStorage.setItem('signtour', '1'); } catch {}
+  tourAt()?.scrollIntoView({ block: 'nearest' }); tourPlace(); if (!s.w) $('tour').querySelector('.key').focus({ preventScroll: true });
+}
+function tourPlace() {
+  if (tour < 0) return; if (TOUR[tour].w?.()) return tourGo(tour + 1);
+  const el = tourAt(), c = $('tour'), sp = $('spot'), W = innerWidth, H = innerHeight, cw = c.offsetWidth, ch = c.offsetHeight; let r = el?.getBoundingClientRect();
+  if (!r || !r.width) { sp.style.cssText = 'left:50%;top:50%;width:0;height:0'; c.style.left = (W - cw) / 2 + 'px'; c.style.top = Math.max(12, (H - ch) / 2) + 'px'; return; }
+  if ((r.top > H - 60 || r.bottom < 60) && Date.now() - scrolled > 700) { scrolled = Date.now(); el.scrollIntoView({ block: 'center' }); }
+  const L = Math.max(4, r.left - 6), T = Math.max(4, r.top - 6), R = Math.min(W - 4, r.right + 6), B = Math.min(H - 4, r.bottom + 6); sp.style.cssText = `left:${L}px;top:${T}px;width:${R - L}px;height:${Math.max(0, B - T)}px`;
+  const fit = [[R + 16, T], [L - cw - 16, T], [Math.min(L, W - cw - 12), B + 14], [Math.min(L, W - cw - 12), T - ch - 14]].map(([x, y]) => [x, Math.max(12, Math.min(y, H - ch - 12))]).find(([x, y]) => x >= 8 && x + cw <= W - 8 && (x >= R || x + cw <= L || y >= B || y + ch <= T)) || [W - cw - 12, T > H / 2 || el.id === 'wdlg' ? 12 : H - ch - 12];
+  c.style.left = Math.max(8, fit[0]) + 'px'; c.style.top = fit[1] + 'px';
+}
+$('tour').onclick = e => { const t = e.target.dataset.t; if (t === 'next') tourGo(tour + 1); const http = /^http/.test(location.protocol); if (t === 'quit') inApp ? parent.postMessage('apps', '*') : http && (location.href = '/'); if (t === 'signs') inApp ? parent.postMessage('again:signs', '*') : http && (location.href = '/signs'); };
+if (PAGE === 'signtour') { // only the highlighted part answers
+  for (const k of ['click', 'pointerdown']) document.addEventListener(k, e => { if (tour < 0 || !e.isTrusted || $('tour').contains(e.target) || $('b-home').contains(e.target)) return; const el = tourAt(); if (el && TOUR[tour].w && el.contains(e.target)) return; e.preventDefault(); e.stopPropagation(); if (k === 'click') { $('tour').classList.remove('nudge'); void $('tour').offsetWidth; $('tour').classList.add('nudge'); } }, true);
+  setInterval(tourPlace, 200); addEventListener('resize', tourPlace);
+}
+(async () => {
+  if (PAGE === 'show') return display();
+  if (!DASHBOARD_LIVE) { $('demo').hidden = false; demo.data = { v: 1, sets: [{ id: 'a', secs: 10, clock: true, ...STARTERS.vbs[2]() }, { id: 'b', secs: 10, clock: true, ...STARTERS.news[2]() }] }; upcoming = [{ date: iso(new Date(Date.now() + 3 * 864e5)), name: 'Fellowship meal', time: '5pm', text: '' }]; }
+  await Promise.all([...document.fonts].map(f => f.load().catch(() => {}))); if (DASHBOARD_LIVE) await loadUpcoming();
+  try { data = await call('GET', '/api/signs/data') || data; } catch (e) { return toast(e.message); } start(); poll(); if (PAGE === 'signtour') { $('demo').innerHTML = '<b>Tutorial.</b> Nothing here is saved or shown.'; tourGo(0); }
+})();
+</script>
+</body>
+</html>

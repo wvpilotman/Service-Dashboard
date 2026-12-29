@@ -1,0 +1,159 @@
+SERVICE DASHBOARD - VERSION HISTORY
+Built by Blue Ridge Communications
+
+VERSION 1.18.0 - December 28, 2026
+  - Mixer: a new app for the TF1. Big on and off buttons for each mic, louder and quieter, room
+    volume, and one press to set the mics for singing, prayers, the sermon or announcements.
+  - Finished parts: tap the check beside a finished part to mark it not done. This replaces the
+    check boxes.
+  - Bibles: four more translations for Scripture Reading. American Standard, World English, New
+    Heart English and Young's Literal.
+  - Home screen: "Add an app" is gone.
+
+VERSION 1.17.0 - December 28, 2026
+  - Sunday morning order: two songs, opening prayer, a song, communion, offering, then songs
+    with the children. The communion speaker's name fills in for the offering.
+  - Uncheck a part: each part of the service has a check box. Uncheck it and Next passes over it.
+  - Camera buttons: real photos of the wide, front and baptistry cameras.
+  - Live stream: if it stops by itself, a red bar says so and one press starts it again. A short
+    drop no longer resets the timer and viewer count.
+  - Live stream: the video name is tried again if the internet hiccups, never lands on an earlier
+    video, and is set even when the stream is started in vMix.
+  - Live stream: the button says Starting and Ending, and a poor signal says what to fix. The
+    viewer count no longer stops when the dashboard is behind another window.
+  - Taps on the service order are no longer missed.
+
+VERSION 1.16.0 - December 28, 2026
+  - Test mode: run a whole service with the real screens, cameras and sound, without streaming
+    or recording. It is beside More controls in Stream.
+  - Add a sermon: the minister can add the PowerPoint, sermon name and scripture from the home
+    screen before the service. Stream picks it up by itself.
+  - Sermon PowerPoint: each service remembers its own file and starting slide, and opens it by
+    itself, even after the dashboard was closed. If none was chosen you are told early, and at
+    the sermon you can choose one or go on without slides.
+  - Baptism: the camera now goes to the projector's screen even when it could not tell where
+    the slides were. If Windows will not share the camera, the projector copies the hall TV.
+  - Mixer: "Find the mixer" looks for the TF1 by itself. If it cannot be reached, the message
+    says when it is on a different network from this PC.
+  - Check everything: points out a camera sending its own sound beside the mixer's.
+
+VERSION 1.15.0 - December 28, 2026
+  - Screens: set for the church. 1 is this PC, 2 is the projector and the preacher's TV, and 3
+    is the hall TV.
+  - Preacher's TV: the separate clock screen and its alerts are gone. That TV is wired to the
+    projector and always shows the same picture.
+
+VERSION 1.14.0 - December 28, 2026
+  - What's new: this list shows once after each update.
+  - Scripture Reading: the slide shows the words of the passage. They fill in from the
+    pamphlet, in King James or modern English, or paste your own.
+  - Communion: the slide names the speaker and who prays for the bread and the cup.
+  - Names: press it beside the service order to change who is serving, even while live.
+  - Welcome slide: shows before and after Sunday Bible study.
+  - Ministers: Danny Allen and Anthony Miller, with their photos. Danny's name is on the
+    Sunday Bible study slide every week.
+  - Welcome light: the home screen shows whether the welcome screen is up, and can show it.
+  - Screens: its own tab beside Set up.
+  - YouTube names: match the church's style, such as SUNDAY AM SERVICE: Keep the Faith.
+  - Mics: Check everything asks about the batteries. You are warned if the handheld mics are
+    off for the bread, the cup or announcements.
+  - Tutorial: the song search is easy to find, and the newer features are covered. Signs has
+    its own tutorial.
+  - Set up: a button fills the blanks from the Pamphlet app.
+
+VERSION 1.13.0 - December 28, 2026
+  Settings, Screens: choose which screen is the projector and which is the hall TV.
+
+VERSION 1.12.0 - December 28, 2026
+  Signs: slides for VBS, meals and announcements on the fellowship hall TV and projector.
+  Stream: "Other event" for days that are not a church service, with nothing to set up.
+  The welcome screen and church services work as before.
+
+VERSION 1.11.1 - December 28, 2026
+  Pamphlet: even spacing on the outside page. The email address stays on one line, and the
+  scripture can have its own line breaks.
+
+VERSION 1.11.0 - December 28, 2026
+  Pamphlet: makes the Sunday handout, laid out like the church's own. Starts from last week,
+  prints on both sides, and keeps every one.
+  Names and sermons typed in the pamphlet fill in Stream's set up for that Sunday.
+
+VERSION 1.10.0 - December 27, 2026
+  Check everything: a pre-service check with buttons to fix what it finds.
+  Volume and mute buttons for the auditorium and fellowship hall, through the TF1.
+  New sound warnings: too quiet, too loud, mixer muted in vMix, a room muted or turned way
+  down, the minister's mic off, and the mixer connection lost.
+  Practice has two new problems to fix.
+
+VERSION 1.9.0 - December 27, 2026
+  Settings button beside the clock: system setup, Stream settings, About, backup and
+  restore, folders, and a total reset that can be undone.
+
+VERSION 1.8.0 - December 27, 2026
+  Closing Service Dashboard also closes its songs, slides and sermon, and PowerPoint if
+  nothing else is open in it. Unsaved changes are never lost: that file stays open.
+  If the stream is live, the slides stay up.
+  Blue Ridge logo removed from the bottom of the home screen.
+
+VERSION 1.7.0 - December 27, 2026
+  Security review.
+  Macros are always off in songs and sermons opened here.
+  Only the Service Dashboard window can control the system, using a new key each start.
+  Requests started by other websites are refused, and pages only run their own code.
+  Upload limits are enforced as the file arrives.
+  Always installs in the Windows user's private folder.
+  About has a Security section.
+
+VERSION 1.6.4 - December 27, 2026
+  Both ministers are listed. Danny Allen is chosen unless you pick Anthony Miller.
+  "Sermon" is used everywhere instead of "message".
+
+VERSION 1.6.3 - December 27, 2026
+  Tutorial and Practice are now buttons on the Stream tile.
+
+VERSION 1.6.2 - December 27, 2026
+  A tile that holds the place of the Pamphlet app, marked In progress.
+
+VERSION 1.6.1 - December 27, 2026
+  Blue Ridge Communications logo on the home screen and About page.
+
+VERSION 1.6.0 - December 27, 2026
+  System setup: the first time it opens at church, it matches each camera to its picture
+  and tests the projector, hall TV, sound, songs and YouTube.
+  Tutorial: a guided pretend service, on the home screen.
+  Practice is now a sandbox, with problems you can cause and then fix.
+  About page with facts about the PC and the setup.
+  Fixed: on smaller screens the last parts of the service were hidden behind Next.
+
+VERSION 1.5.1 - December 27, 2026
+  Closing the window also closes the black window. During a service it asks first.
+
+VERSION 1.5.0 - December 27, 2026
+  While live, the dashboard shows how many are watching on YouTube, the most at once,
+  likes, views, and whether YouTube is getting a good signal.
+
+VERSION 1.4.0 - December 27, 2026
+  The YouTube video is named by itself when you go live, from the sermon, minister and
+  date. Connect the channel once under Settings, YouTube name.
+
+VERSION 1.3.0 - December 27, 2026
+  The Baptism button also puts the camera on the projector.
+  Set up lets you choose or drop the PowerPoint for each song, and for the sermon.
+
+VERSION 1.2.0 - December 27, 2026
+  New name: Service Dashboard. The home screen shows the time and date.
+  A service must be set up before it can be run. Set up is now four short questions.
+  Songs can wait until after Bible study, with a reminder.
+  Baptism button switches the hall TV and stream to the baptistry camera.
+  A welcome screen goes up when the software first opens.
+  The hall TV shows camera and slides together, except for the welcome slide.
+  Removed the Invitation part.
+  On a PC with one screen, slides open in a small window.
+  Fixed: the large slide picture could stay on an old slide.
+
+VERSION 1.1.0 - December 27, 2026
+  Simple view, More controls and Practice.
+  Clear question before leaving during a service.
+
+VERSION 1.0.0 - December 27, 2026
+  First installer. Home screen with room for more apps.

@@ -1,0 +1,180 @@
+Unicode true
+!include MUI2.nsh
+!include LogicLib.nsh
+!include FileFunc.nsh
+!define SRC "/home/claude/Church Stream Dashboard"
+!define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\GeorgeStreet"
+Name "Service Dashboard"
+OutFile "/home/claude/Service Dashboard Setup.exe"
+InstallDir "$PROFILE\George Street"
+InstallDirRegKey HKCU "Software\Blue Ridge Communications\George Street" "Folder"
+RequestExecutionLevel user
+SetCompressor /SOLID lzma
+ManifestDPIAware true
+BrandingText "Built by Blue Ridge Communications"
+VIProductVersion 1.18.0.0
+VIAddVersionKey ProductName "Service Dashboard"
+VIAddVersionKey CompanyName "Blue Ridge Communications LLC"
+VIAddVersionKey LegalCopyright "Blue Ridge Communications LLC"
+VIAddVersionKey FileDescription "Service Dashboard Setup"
+VIAddVersionKey FileVersion "1.18.0.0"
+!define MUI_ICON george.ico
+!define MUI_UNICON george.ico
+!define MUI_WELCOMEFINISHPAGE_BITMAP side.bmp
+!define MUI_UNWELCOMEFINISHPAGE_BITMAP side.bmp
+!define MUI_HEADERIMAGE
+!define MUI_HEADERIMAGE_RIGHT
+!define MUI_HEADERIMAGE_BITMAP head.bmp
+Var Old
+Var What
+Var Done
+!define MUI_WELCOMEPAGE_TITLE "Service Dashboard 1.18.0"
+!define MUI_WELCOMEPAGE_TEXT "$What$\r$\n$\r$\nDo this when no service is running.$\r$\n$\r$\nBuilt by Blue Ridge Communications"
+!insertmacro MUI_PAGE_WELCOME
+; No folder page: the Windows user's own folder is the one place other accounts cannot change.
+!insertmacro MUI_PAGE_INSTFILES
+!define MUI_FINISHPAGE_TITLE "Service Dashboard is $Done"
+!define MUI_FINISHPAGE_TEXT "Open it any time with the Service Dashboard icon on the desktop."
+!define MUI_FINISHPAGE_RUN "$INSTDIR\Service Dashboard.exe"
+!define MUI_FINISHPAGE_RUN_TEXT "Open Service Dashboard now"
+!define MUI_FINISHPAGE_SHOWREADME "$INSTDIR\READ ME FIRST.txt"
+!define MUI_FINISHPAGE_SHOWREADME_TEXT "Show the setup steps"
+!define MUI_FINISHPAGE_SHOWREADME_NOTCHECKED
+!insertmacro MUI_PAGE_FINISH
+!insertmacro MUI_UNPAGE_CONFIRM
+!insertmacro MUI_UNPAGE_INSTFILES
+!insertmacro MUI_LANGUAGE English
+
+!macro CLOSEAPP
+  InitPluginsDir
+  File "/oname=$PLUGINSDIR\gs.exe" "${SRC}/Service Dashboard.exe"
+  ExecWait '"$PLUGINSDIR\gs.exe" /running' $0
+  ${If} $0 = 0
+    MessageBox MB_OKCANCEL|MB_ICONEXCLAMATION "Service Dashboard is open. Setup needs to close it.$\r$\n$\r$\nIf a service is running, press Cancel and do this later." /SD IDOK IDOK +2
+    Abort
+    ExecWait '"$PLUGINSDIR\gs.exe" /stop "$INSTDIR"' $0
+    ${If} $0 <> 0
+      MessageBox MB_OK|MB_ICONSTOP "Service Dashboard did not close. Close its black window, then run this again." /SD IDOK
+      Abort
+    ${EndIf}
+  ${Else}
+    ; the preacher's TV can still be up on its own while a slide show runs
+    ExecWait '"$PLUGINSDIR\gs.exe" /stop "$INSTDIR"' $0
+  ${EndIf}
+!macroend
+
+Function .onInit
+  StrCpy $What "This installs Service Dashboard for George Street Church of Christ. Stream, the app that runs the service, is included."
+  StrCpy $Done "installed"
+  ReadRegStr $Old HKCU "${KEY}" "DisplayVersion"
+  ${If} $Old != ""
+    StrCpy $What "This updates version $Old and adds what is new.$\r$\n$\r$\nNothing is reset. Your service plans, settings, slides, songs, pamphlets, signs and YouTube sign-in all stay."
+    StrCpy $Done "updated"
+  ${EndIf}
+FunctionEnd
+
+Section
+  !insertmacro CLOSEAPP
+  ; a safety copy of the plans, and the version that was here, so the app can show what is new
+  ${If} ${FileExists} "$INSTDIR\app\service.json"
+    CopyFiles /SILENT "$INSTDIR\app\service.json" "$INSTDIR\app\service before update.json"
+    ${If} $Old != ""
+    ${AndIfNot} ${FileExists} "$INSTDIR\app\seen.txt"
+      FileOpen $1 "$INSTDIR\app\seen.txt" w
+      FileWrite $1 $Old
+      FileClose $1
+    ${EndIf}
+  ${EndIf}
+  SetOutPath "$INSTDIR"
+  File "${SRC}/Service Dashboard.exe"
+  File "${SRC}/Start Dashboard.bat"
+  File "${SRC}/READ ME FIRST.txt"
+  File "${SRC}/Version history.txt"
+  File "${SRC}/Desk sheet.pdf"
+  File "/home/claude/George Street dashboard guide.pdf"
+  SetOutPath "$INSTDIR\app"
+  File "${SRC}/app/server.ps1"
+  File "${SRC}/app/home.html"
+  File "${SRC}/app/index.html"
+  File "${SRC}/app/pamphlet.html"
+  File "${SRC}/app/signs.html"
+  File "${SRC}/app/mixer.html"
+  File "${SRC}/app/bible-kjv.txt"
+  File "${SRC}/app/bible-bsb.txt"
+  File "${SRC}/app/bible-ylt.txt"
+  File "${SRC}/app/bible-nheb.txt"
+  File "${SRC}/app/bible-web.txt"
+  File "${SRC}/app/bible-asv.txt"
+  File "${SRC}/app/youtube.ps1"
+  File "${SRC}/app/camera.html"
+  File "${SRC}/app/welcome-start.jpg"
+  SetOutPath "$INSTDIR\Media"
+  File "${SRC}/Media/*.png"
+  SetOutPath "$INSTDIR\Stream Deck buttons"
+  File "${SRC}/Stream Deck buttons/*.png"
+  CreateDirectory "$INSTDIR\Slides"
+  CreateDirectory "$INSTDIR\Songs"
+  CreateDirectory "$INSTDIR\Apps"
+  SetOutPath "$INSTDIR"
+  WriteUninstaller "$INSTDIR\Uninstall.exe"
+  ; earlier versions were called George Street
+  Delete "$INSTDIR\George Street.exe"
+  Delete "$DESKTOP\George Street.lnk"
+  Delete "$SMPROGRAMS\George Street\George Street.lnk"
+  CreateShortcut "$DESKTOP\Service Dashboard.lnk" "$INSTDIR\Service Dashboard.exe"
+  CreateDirectory "$SMPROGRAMS\George Street"
+  CreateShortcut "$SMPROGRAMS\George Street\Service Dashboard.lnk" "$INSTDIR\Service Dashboard.exe"
+  CreateShortcut "$SMPROGRAMS\George Street\George Street folder.lnk" "$INSTDIR"
+  CreateShortcut "$SMPROGRAMS\George Street\Desk sheet.lnk" "$INSTDIR\Desk sheet.pdf"
+  WriteRegStr HKCU "Software\Blue Ridge Communications\George Street" "Folder" "$INSTDIR"
+  WriteRegStr HKCU "${KEY}" "DisplayName" "Service Dashboard"
+  WriteRegStr HKCU "${KEY}" "DisplayVersion" "1.18.0"
+  WriteRegStr HKCU "${KEY}" "Publisher" "Blue Ridge Communications LLC"
+  WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\Service Dashboard.exe"
+  WriteRegStr HKCU "${KEY}" "InstallLocation" "$INSTDIR"
+  WriteRegStr HKCU "${KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
+  WriteRegDWORD HKCU "${KEY}" "NoModify" 1
+  WriteRegDWORD HKCU "${KEY}" "NoRepair" 1
+SectionEnd
+
+; Removes only the files setup put there. Plans, settings, slides, songs and added apps stay.
+Section Uninstall
+  !insertmacro CLOSEAPP
+  Delete "$INSTDIR\Service Dashboard.exe"
+  Delete "$INSTDIR\Start Dashboard.bat"
+  Delete "$INSTDIR\READ ME FIRST.txt"
+  Delete "$INSTDIR\Version history.txt"
+  Delete "$INSTDIR\Desk sheet.pdf"
+  Delete "$INSTDIR\George Street dashboard guide.pdf"
+  Delete "$INSTDIR\app\server.ps1"
+  Delete "$INSTDIR\app\home.html"
+  Delete "$INSTDIR\app\index.html"
+  Delete "$INSTDIR\app\pamphlet.html"
+  Delete "$INSTDIR\app\signs.html"
+  Delete "$INSTDIR\app\mixer.html"
+  Delete "$INSTDIR\app\bible-kjv.txt"
+  Delete "$INSTDIR\app\bible-bsb.txt"
+  Delete "$INSTDIR\app\bible-ylt.txt"
+  Delete "$INSTDIR\app\bible-nheb.txt"
+  Delete "$INSTDIR\app\bible-web.txt"
+  Delete "$INSTDIR\app\bible-asv.txt"
+  Delete "$INSTDIR\app\session.key"
+  Delete "$INSTDIR\app\youtube.ps1"
+  Delete "$INSTDIR\app\camera.html"
+  Delete "$INSTDIR\app\welcome-start.jpg"
+  Delete "$INSTDIR\Uninstall.exe"
+  RMDir "$INSTDIR\app"
+  RMDir "$INSTDIR\Slides"
+  RMDir "$INSTDIR\Songs"
+  RMDir "$INSTDIR\Apps"
+  RMDir "$INSTDIR"
+  Delete "$DESKTOP\Service Dashboard.lnk"
+  Delete "$SMPROGRAMS\George Street\Service Dashboard.lnk"
+  Delete "$SMPROGRAMS\George Street\George Street folder.lnk"
+  Delete "$SMPROGRAMS\George Street\Desk sheet.lnk"
+  RMDir "$SMPROGRAMS\George Street"
+  DeleteRegKey HKCU "${KEY}"
+  DeleteRegKey HKCU "Software\Blue Ridge Communications\George Street"
+  IfFileExists "$INSTDIR\*.*" 0 +2
+    MessageBox MB_OK "Your plans, settings, slides and pictures were left in:$\r$\n$INSTDIR$\r$\n$\r$\nDelete that folder if you no longer need them." /SD IDOK
+SectionEnd

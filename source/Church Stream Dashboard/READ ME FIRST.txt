@@ -1,0 +1,362 @@
+GEORGE STREET CHURCH OF CHRIST
+SERVICE DASHBOARD
+Version 1.18.0
+Built by Blue Ridge Communications
+
+SET UP ONCE (on the streaming PC, not during a service)
+ 1. Run "Service Dashboard Setup.exe". It adds a Service Dashboard icon to the desktop. It installs
+    for the Windows account you are signed in to, so use the one that runs services.
+    Windows may say it does not recognize the file, because it is new and not signed.
+    Choose More info, then Run anyway, only if you got the file from Blue Ridge
+    Communications.
+ 2. In vMix, open Settings > Web Controller and turn it on. Leave the port at 8088.
+ 3. In PowerPoint, on the Slide Show tab, set Monitor to the PROJECTOR, not Automatic.
+    With three displays, Automatic could pick the fellowship hall TV.
+ 4. Open Service Dashboard from the desktop and click Stream. A small black window also
+    opens, minimized on the taskbar. Leave it there. It closes by itself a few seconds
+    after you close Service Dashboard.
+ 5. Snap the dashboard to the right side of the screen, beside vMix.
+ 6. Press More controls, then Settings, and:
+      - enter the folder that holds your song PowerPoints. The A to Z folders inside it
+        are searched too, so nothing needs to be moved or renamed
+      - correct any camera names and tick the ones you want as picture buttons
+      - check which text boxes in the vMix title hold the name and role
+      - enter the Yamaha TF1 address, if it is on the network (see below)
+ 7. Rehearse a whole service with nobody watching before relying on it.
+
+SUNDAY AM, SUNDAY PM AND WEDNESDAY
+  Each service keeps its own order, songs, people and welcome slide. The dashboard opens
+  on the next one by the day and time; tap a different one to switch.
+  Wednesday is set to not stream, so Go live is turned off for it. Change that with "This
+  service is live streamed" on the Set up page.
+  Sunday PM goes live at the lesson. New songs land after the opening prayer; for the
+  songs after the lesson, choose "After the lesson" before adding them.
+  Wednesday shows a Bible Study slide for the class. Add songs only on the weeks you sing.
+
+THE HOME SCREEN
+  The light under the date is green when the welcome screen is on the projector and hall TV,
+  yellow when it is only on the projector, and gray when it is off. Show it puts it back.
+  Service Dashboard opens on a home screen of apps, with the date and time. Click Stream to run a service. The button
+  with four squares, at the top left of Stream, goes back.
+  Apps made for this PC go in the Apps folder and show up by themselves.
+
+UPDATING OR REMOVING
+  The version number is at the bottom of the home screen. "Version history.txt" lists
+  what changed in each one.
+  To update, run the new setup file on top of the old one. Do not remove the old one first.
+  Plans, settings, slides, songs, pamphlets and signs are kept, and a copy of the plans is
+  saved first. Never do it during a service. The first time it opens after an update, it
+  shows what is new. Settings, What's new shows it again.
+  To remove it, use Settings > Apps in Windows. Your own files are left in the folder.
+
+SIMPLE VIEW AND MORE CONTROLS
+  Stream opens in a simple view with only what a normal service needs. "More controls"
+  adds Settings, Sound, Cameras, recording, Fade to black, speaker notes and typed names.
+  "Simple view" puts it back. Anything below that you cannot see is under More controls.
+
+SYSTEM SETUP (ONCE, AT CHURCH)
+  The first time you open Stream, it asks you to set up the system. Have vMix open and the
+  projector, hall TV, cameras and mixer turned on. It goes through:
+      vMix      finds it by itself
+      Cameras   shows a picture of each vMix input; choose what each one is
+      Screens   puts a test picture on the projector and hall TV, then each camera, and
+                asks whether you see it
+      Sound     listens for someone talking into a mic
+      Songs     finds your songs folder
+      YouTube   optional
+  Anything skipped stays on the checklist until it is done. On a laptop, press "This is
+  not the church PC". To run it again: More controls > Settings > Run system setup again.
+
+LEARNING IT
+  Signs has a short tutorial of its own, on its tile.
+  Tutorial, on the Stream tile, walks a new person through a pretend service using the
+  real buttons. Practice is a sandbox. "Make something go wrong" causes a problem, such as
+  lost sound or closed slides, and times how fast you fix it. Neither one is connected to
+  anything.
+
+SECURITY
+  - The dashboard works only in the window that opens from the desktop icon. Typing its
+    address into a browser shows a page that says so.
+  - Macros never run in songs or sermons opened here.
+  - Do these on the church PC:
+      1. vMix > Settings > Web Controller: set a password, and tick "Allow software on this
+         computer access without login". Leave "Restrict access to LAN only" on.
+      2. Keep the PC, vMix and mixer off the guest Wi-Fi.
+      3. Use a Windows password and lock the PC (Windows + L) when nobody is at it.
+      4. Turn on 2-step verification for the church's Google account.
+
+CLOSING
+  - Closing Service Dashboard also closes the songs, slides and sermon it used, and
+    PowerPoint if nothing else is open in it.
+  - Left open: a file with unsaved changes, and any presentation the dashboard never used.
+  - While the stream is live, the slides stay up.
+
+BEFORE EACH SERVICE: CHECK EVERYTHING
+  Click "Check everything" on the Stream screen about 20 minutes before. It checks vMix, the
+  sermon, song files, sound, room volume, mics, internet and disk space, and shows a button
+  to fix most problems. Someone must speak into the pulpit mic, and you must look at the
+  projector and hall TV yourself.
+
+MICS AND BATTERIES
+  - The Audio-Technica 2000 Series receivers have no network connection, so the dashboard cannot
+    see batteries or whether a mic is on its charger. Check everything asks you to look.
+  - In Settings, under the mixer, choose which channels are the handheld mics. You then get a
+    warning if they are off for the bread, the cup or announcements.
+
+PAMPHLET
+  - Click Pamphlet on the home screen, then Start. It opens for the coming Sunday and begins
+    from the last one: dates move ahead, and names, sermon titles, scripture and the
+    devotional are blank for you to fill in. It saves by itself.
+  - Print: Letter, Landscape, Margins None, Scale 100%, both sides, flip on SHORT edge.
+    Print one and fold it before printing the rest. "One side at a time" is for a printer
+    that cannot print both sides. "Save as PDF" is in the printer list.
+  - When you set up that Sunday in Stream, the names, sermon and passage come from the
+    pamphlet. Anything already typed in Stream is left alone.
+  - Each one is kept in the Pamphlets folder. A total reset does not remove them.
+
+NOT A CHURCH SERVICE
+  - In Stream, choose "Other event" for VBS, a meeting or a wedding. Nothing has to be set up.
+    The cameras, hall TV, sound, recording, slides and Go live all work. It lasts until
+    midnight, then Stream goes back to church services.
+
+SIGNS
+  - Click Signs on the home screen for slides on the fellowship hall TV and the projector:
+    words, events, a schedule, a countdown, pictures and events from the pamphlet.
+  - Pick VBS, Announcements or a meal to start from, change the words, then Show.
+  - Slides marked Example must be changed or hidden before you show them.
+  - Signs cover what is on the screen. Stop signs brings it back. They stop by themselves
+    when a church service starts, and a PowerPoint takes the projector back.
+  - If the two screens are the wrong way round, press Show again, then Swap them.
+  - Keep Service Dashboard open while signs are up. vMix does not have to be open.
+
+CHANGING WHO IS SERVING DURING A SERVICE
+  - Press Names, beside the service order. Change the name and press Save. If the slide with
+    that name is on the screen, it changes too. It is for today only.
+
+SCRIPTURE READING AND COMMUNION SLIDES
+  - Type the passage in the pamphlet, or in Set up under Who is serving. The words fill in by
+    themselves, with no internet needed. A long passage makes more than one slide; press Next
+    slide to turn them.
+  - Choose the translation under the words: King James, American Standard, World English, New
+    Heart English, Berean Standard or Young's Literal. All six are kept on this PC. The NKJV,
+    NIV and ESV are copyrighted, so paste those words from your own Bible.
+  - If the reading is the pamphlet's Weekly Scripture, the pamphlet's own words are used.
+  - The Communion slide shows the speaker and who prays for the bread and the cup. It stays up
+    through both prayers.
+
+THE THREE SCREENS
+  - Screen 1 is this PC. Screen 2 is the projector, and the preacher's TV is wired to it, so
+    both always show the same thing. Screen 3 is the fellowship hall TV.
+  - This is already set. To check, open Stream, click Screens beside Set up, and press "Show
+    the numbers". If a number is on the wrong screen, change it there.
+  - The dashboard sets PowerPoint's Monitor to the projector by itself.
+
+SETTINGS
+  - The Settings button is beside the clock on the home screen. It has system setup, Stream
+    settings, Screens, About, backups, folders and Total reset.
+  - Save a backup before a big change, or to move the setup to another PC. It holds plans
+    and settings, not PowerPoints or the YouTube sign-in.
+  - Total reset erases every plan and setting. Songs in your songs folder stay. "Undo the
+    last reset" brings plans and settings back; YouTube and Stream Deck must be connected
+    again.
+
+ABOUT
+  Settings (beside the clock on the home screen), then About, shows the PC, the setup and the
+  version. "Copy for support" copies it so you can email it to Blue Ridge Communications.
+  It has no passwords or keys in it.
+
+TEST MODE
+  - In Stream, press Test mode, beside More controls. The projector, hall TV, cameras, sound and
+    PowerPoints are real, but nothing is streamed or recorded. Go live only pretends.
+  - A yellow bar shows the whole time. Press End test when you are done; the order starts over.
+    It also ends when the dashboard is closed, or after three hours.
+  - Practice is different: it is not connected to anything.
+
+THE SERMON POWERPOINT
+  - The minister can press "Add a sermon" on the home screen, choose the service and the file,
+    type the sermon name, and leave the dashboard open. Stream fills all of it in.
+  - Choose it in Set up. Each service remembers its own file and the slide it starts on, and
+    opens it again by itself on the day. Do not move or rename the file after choosing it.
+  - If it is missing at the sermon, the dashboard asks for it. "Go on without slides" shows a
+    plain sermon slide and still goes live.
+
+EACH SERVICE: SET IT UP FIRST
+  Stream will not run a service until that service is set up. It asks for the speaker and
+  sermon, who is serving, the songs, and the sermon PowerPoint. Press Set up to change
+  the answers later. A service already under way is never blocked.
+  If the songs are not known yet, say so. A yellow bar reminds you, and the song page
+  opens by itself when you go to the Welcome slide after Bible study.
+
+  For songs, choose the PowerPoint files (several at once is fine) or drop them on the box.
+  Copies are kept in an "Added" folder inside your songs folder, so next time you can find
+  the same song by typing its title. The sermon file is copied to the Slides folder;
+  changes made to the original after that will not show, so choose the finished version.
+
+THE WELCOME SCREEN
+  The first time the software opens, a plain welcome screen goes on the projector and the
+  hall TV. When you finish setting up on the day of the service, the full welcome slide
+  replaces it. It does not start if a slide show is already up or you are live.
+
+BAPTISM
+  Press "Baptism" to show the baptistry camera on the projector, the hall TV and the
+  stream. The first time, it asks which camera that is. Press "Baptism is over" to go
+  back; the slide that was up is still there. Pressing Next ends it too.
+  If Windows will not share that camera, the projector copies the hall TV instead. Leave the
+  hall TV on the baptism camera then.
+  The projector takes a few seconds, because the camera opens in its own window. If it
+  cannot open, a red bar says why, and the slides stay up. Try it before a service.
+
+ONE SCREEN
+  On a PC with one screen, such as a laptop, slides open in a small window so they do not
+  cover the dashboard. At church they fill the projector as usual.
+
+EACH WEEK: THE SET UP PAGE (UNDER MORE CONTROLS)
+  Do this once for each service.
+  - Press "Start next week". It clears last week's songs, names and sermon.
+  - Add the songs by title. Press Edit on a song to add its number for the board.
+    "New songs go after" sets where they land.
+  - Type who is serving, straight from the bulletin.
+  - Fill in the welcome slide: sermon name, scripture, preacher and start time. The date
+    fills in by itself. Each preacher's photo is saved, so you add it only once.
+  - Open the sermon in PowerPoint and enter the slide it starts at.
+  - Each part of the service has a projector choice and a camera choice. Press Edit to
+    change them. Up and Down change the order.
+
+  - Prayers, communion, the reading and announcements each get their own George Street
+    slide with the person's name, so the projector is never just dark. Press Edit on a
+    part to add words, such as a list of announcements, or to choose Blank instead.
+  - The Communion slide stays up through the prayers for the bread and cup.
+  - Drag parts by the dots to change the order, or use Up and Down.
+
+DURING THE SERVICE: THE SERVICE PAGE
+  - A finished part gets a check. Tap the check to mark it not done.
+  - If the song leader changes the order, just tap the song they start. The one you
+    passed over says "Not done" and you can still tap it later.
+  - Sunday morning begins with a Bible Study slide. Press START before 9:30 for that.
+  - Press Next when Bible study lets out. The welcome slide goes on the projector and the
+    hall TV, and stays up until you press Next. Nothing is live yet.
+  - The live stream starts at the SERMON. When you press Next for it, the button turns
+    red and asks. Press again to start the sermon, the stream and the recording.
+  - After the closing prayer, the same button ends the stream and the recording, again
+    with a second press.
+    To end it earlier, press Edit on a part and set Live stream to "End here".
+  - The checklist at the top says what still needs attention before you go live.
+  - You can also press Go live or End at the top at any time.
+  - The big NEXT button at the bottom moves to the next part. It changes the projector
+    and the cameras together. You can also tap any part in the list to jump to it.
+  - "Name on screen" offers the person for the part you are on. One tap shows it on the
+    stream, and it hides itself.
+  - Next slide and Back work the song or sermon that is up.
+  - The sermon resumes at the slide it was on if you leave it for a song.
+  - The picture buttons change the fellowship hall TV right away, and the stream too once
+    you are live.
+  - Blank hides the slides. "End slide show" is different: it leaves the projector
+    showing the Windows desktop.
+  - The wave under the header lights up with the sound going to the stream.
+
+IF THE PICTURE OR SOUND FAILS
+  Press "Technical difficulties". It covers the stream and the hall TV and turns the
+  stream sound off. The projector and the room sound are not touched. Press "Back to the
+  service" when it is fixed. The first time you use the dashboard, the checklist offers to
+  add the picture to vMix; press "Add it", then save your vMix preset. If your own picture
+  with "Tec Dif" in its name is already an input in vMix, that one is used.
+
+THE MINISTER'S CLICKER
+  It works while either the dashboard or the slide show is the active window. If someone
+  clicks on vMix, a yellow bar says so; click anywhere on the dashboard to fix it.
+  Clicking past the last slide holds that slide instead of going black.
+
+THE YOUTUBE NAME AND VIEWER COUNT
+  When you go live, the video is named from set up, such as
+      Keep the Faith - Danny Allen | Sunday Morning, January 3, 2027
+  To turn this on, open More controls > Settings > YouTube name and follow the four steps
+  once. Use the Google account that runs the church's channel for all of them.
+  The name can take a minute to change after you go live. If it cannot be set, a bar says
+  why; the stream is not affected. To use a different name, type it on the Speaker step.
+  The same connection shows how many are watching while you are live, plus the most at
+  once, likes, views and signal quality. The numbers update about every 15 seconds and can
+  take a minute to appear. A bar warns you if YouTube reports a poor signal.
+  If the stream stops by itself, a red bar says so. Press Go live again.
+  The sign-in is stored on this PC, encrypted for this Windows account. "Disconnect" in
+  the same place removes it.
+
+YOUTUBE AND FACEBOOK
+  The dashboard starts vMix's own streaming, so sign in there: YouTube as stream 1.
+  For Facebook later, set it up in vMix as stream 2, then tick Facebook in Settings.
+  "Sending" means vMix is sending. Use "Check YouTube" to confirm viewers can see it.
+
+WHERE THINGS GO
+  Projector and presenter TV      PowerPoint slide shows (songs and sermon)
+  Stream and fellowship hall TV   whatever vMix is putting out. Fade to black blacks
+                                  out the hall TV too.
+  Slides reach the stream through your existing Desktop Capture input. Do not switch
+  to vMix's own PowerPoint input: it will not follow along.
+
+THE MIXER APP
+  Click Mixer on the home screen, or Mixer at the top of Stream, where it opens in its own window.
+  - The first time, it walks you through connecting the TF1.
+  - Each mic has a big On and Off button, and - and + for louder and quieter, 2 dB at a time.
+  - Singing, Prayers, Sermon and Announcements turn on the right mics with one press and the
+    others off. Press one the first time to choose its mics. Levels do not change.
+  - When the sound is right, press "Save these levels as normal". Reset then brings a level
+    back, and nothing goes more than 6 dB over normal from here.
+  - "Names and rooms" gives a mic a plain name and chooses which mixer output feeds each room.
+  - EQ, gain and scenes stay on the mixer.
+
+YAMAHA TF1 (OPTIONAL)
+  1. Run a network cable from the TF1's NETWORK port to the same router or switch as
+     this PC.
+  2. On the TF1, open SETUP, then NETWORK, and choose DHCP. Turn the TF1 off and on. Then in
+     More controls > Settings > Yamaha TF1 and room volume, press "Find the mixer".
+     If it says the mixer is on a different network, the TF1 has an old fixed address.
+     Setting it to DHCP fixes that.
+  3. Channels 1 to 10 show at first. Open Settings again to change which ones.
+  4. In More controls > Settings > Yamaha TF1 and room volume:
+       - choose which mixer output feeds the auditorium and which feeds the fellowship hall
+       - set both rooms just right on the mixer, then press "Save the levels now as normal"
+       - pick the mics the minister uses, so you are warned if they are off in the sermon
+  ROOM VOLUME: the - and + buttons move that room 2 dB at a time. They stop at 6 dB over
+  normal, or at 0 dB if no normal is saved. Reset goes back to normal. Test these with
+  nobody in the room first. If the stream is fed from the same output, its sound changes
+  too. If the hall hears only the TV's own speakers, use the TV remote instead.
+  MICS: the dashboard switches them on and off, the same as the ON keys. Switching a
+  mic off cuts it in the room, and in the stream too if the stream is fed after the
+  channel's ON key. Try it with nobody speaking first.
+
+STREAM DECK (OPTIONAL)
+  Suggested layout for six buttons:
+      Back a slide     Next slide         Next part
+      Front camera     Camera + slides    Blank projector
+  1. In the Stream Deck app, drag a Website action onto a button.
+  2. In the dashboard, open Settings > Stream Deck and press "Copy link" for that button.
+     Paste it into the action's URL box.
+  3. Turn on the option that sends the request in the background, so no browser opens.
+  4. Set the button's picture from the "Stream Deck buttons" folder.
+  The dashboard must be open and visible for the buttons to work. Camera links follow the
+  order of the picture buttons, so copy them again if you change which cameras are ticked.
+  "Go live or end" needs two presses, like the button on screen.
+
+CAMERA PICTURES
+  The camera buttons use photos taken from the church's own cameras. They do not change by
+  themselves. Input 3 (SDI 00-2) is the baptistry camera.
+
+LOGO SCREEN
+  The Media folder has a full-screen George Street logo. On the Set up page, press
+  "Add to vMix" next to it once, then save your vMix preset.
+
+KEYBOARD (when the dashboard window is selected)
+  Right arrow / Page Down   next slide
+  Left arrow / Page Up      previous slide
+  N                         next part of the service
+  B                         blank the projector, or bring it back
+
+IF SOMETHING IS WRONG
+  It will not open          Open "Start Dashboard.bat" in the George Street folder. It
+                            does the same job and shows the reason.
+  "Can't reach vMix"        Is vMix open, and is its Web Controller on?
+  Slides not found          Start PowerPoint and this dashboard the same way. If one
+                            was "Run as administrator" and the other was not, they
+                            cannot see each other.
+  Dashboard closed          The stream keeps going; vMix does the streaming, and the
+                            slides stay up while it is live. Open Service Dashboard
+                            again, click Stream and tap the part you are on.
