@@ -4,7 +4,7 @@
 param([int]$Port = 8770, [switch]$NoBrowser)
 
 $ErrorActionPreference = 'Stop'
-$Version   = '1.19.1'
+$Version   = '1.20.0'
 $AppDir    = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root      = Split-Path -Parent $AppDir
 $SlidesDir = Join-Path $Root 'Slides'
@@ -55,14 +55,14 @@ $script:MixDownUntil = [DateTime]::MinValue
 
 function Read-Settings {
   $script:MixerHost = ''
-  $script:Rooms = @{ aud = @{ out = 'St/0'; normal = $null }; hall = @{ out = ''; normal = $null } }
+  $script:Rooms = @{ aud = @{ out = 'St/0'; normal = $null }; hall = @{ out = 'Mix/0'; normal = $null }; stream = @{ out = 'Mix/1'; normal = $null } } # as labeled on the church's mixer: AUX 1 is the hall, AUX 2 the stream
   $script:SongsDir = $DefaultSongs
   if (-not (Test-Path -LiteralPath $PlanFile)) { return }
   try {
     $p = [IO.File]::ReadAllText($PlanFile, $Utf8) | ConvertFrom-Json
     if ($p.settings.vmixHost -match '^[A-Za-z0-9.\-]+$') { $script:VmixHost = [string]$p.settings.vmixHost }
     if ($p.settings.mixerHost -match '^[A-Za-z0-9.\-]+$') { $script:MixerHost = [string]$p.settings.mixerHost }
-    foreach ($k in 'aud', 'hall') {
+    foreach ($k in 'aud', 'hall', 'stream') {
       $x = $p.settings.rooms.$k; if (-not $x) { continue }
       $script:Rooms[$k].out = ''; if ([string]$x.out -match '^(St/0|Mono/0|Mix/1?[0-9]|Mtrx/[0-3])$') { $script:Rooms[$k].out = [string]$x.out }
       if ($null -ne $x.normal -and [int]$x.normal -ge -6000 -and [int]$x.normal -le 1000) { $script:Rooms[$k].normal = [int]$x.normal }
@@ -1072,8 +1072,8 @@ function Send-MixerQueue([bool]$meters) {
 function Get-MixerBoard($q) {
   if (-not $script:MixerHost) { return '{"set":false}' }
   try {
-    Connect-Mixer; Read-Mixer
-    $m = $script:Mix; if ($m.q.Count -eq 0 -and ([DateTime]::UtcNow - $m.heard).TotalSeconds -gt 4) { $m.q.Enqueue('get MIXER:Current/St/Fader/On 0 0') }
+    Connect-Mixer; Read-Mixer; Update-MixerClock
+    $m = $script:Mix; if ($q['fresh'] -eq '1') { $m.views = @{} }; if ($m.q.Count -eq 0 -and ([DateTime]::UtcNow - $m.heard).TotalSeconds -gt 4) { $m.q.Enqueue('get MIXER:Current/St/Fader/On 0 0') }
     if (([DateTime]::UtcNow - $m.heard).TotalSeconds -gt 12) { throw 'silent' }
     foreach ($v in ([string]$q['view']).Split(',') | Select-Object -First 4) { if ($v) { Request-View $v } }
     Send-MixerQueue ($q['m'] -eq '1')
@@ -1125,7 +1125,7 @@ function Invoke-Scene($b) {
   if (-not $cmd) { throw 'There is no such scene.' }
   Connect-Mixer
   try { Send-Mixer ($cmd + "`n") } catch { Close-Mixer; throw 'The mixer connection dropped. Check the mixer, then try again.' }
-  if ($do -ne 'store') { $script:Mix.views = @{}; $script:Mix.q.Enqueue('sscurrent_ex scene_a'); $script:Mix.q.Enqueue('sscurrent_ex scene_b') }
+  if ($do -ne 'store') { $script:Mix.views = @{}; $script:Mix.again = [DateTime]::UtcNow.AddSeconds(1.5); $script:Mix.q.Enqueue('sscurrent_ex scene_a'); $script:Mix.q.Enqueue('sscurrent_ex scene_b') }
 }
 # ---------- Safe copy ----------
 # How everything is set when it works: the vMix preset and settings, the mixer and this dashboard.
@@ -1165,7 +1165,7 @@ function Save-Safe($b) {
   $a.config = $n; $a.paths = @($map); if (-not $n) { $a.notes += 'vMix settings were not found on this PC.' }
   if ($b.mixer -eq $true -and $script:Mix) {
     $v = @{}; foreach ($k in @($script:Mix.v.Keys)) { if ($MixSpec.ContainsKey($k.Split('|')[0])) { $v[$k] = $script:Mix.v[$k] } }
-    if ($v.Count -gt 200) { [IO.File]::WriteAllText((Join-Path $d 'mixer-values.json'), (ConvertTo-Json $v -Compress), $Utf8); $a.mixer = $v.Count } else { $a.notes += 'The mixer did not answer, so it was not copied.' }
+    if ($v.Count -gt 200) { [IO.File]::WriteAllText((Join-Path $d 'mixer-values.json'), (ConvertTo-Json $v -Compress), $Utf8); $a.mixer = $v.Count; if ($b.asked -and $v.Count -lt [int]$b.asked * .95) { $a.notes += "The mixer answered $($v.Count) of $([int]$b.asked) settings, so make the copy again." } } else { $a.notes += 'The mixer did not answer, so it was not copied.' }
   } else { $a.notes += 'The mixer was not connected, so it was not copied.' }
   [IO.File]::WriteAllText((Join-Path $d 'about.json'), (ConvertTo-Json $a -Depth 4), $Utf8)
   foreach ($o in @(Get-ChildItem -LiteralPath $SafeDir -Directory | Where-Object { $_.Name -match '^\d{4}-\d\d-\d\d \d{6}$' } | Sort-Object Name -Descending | Select-Object -Skip 10)) { Remove-Item -LiteralPath $o.FullName -Recurse -Force }
@@ -1186,7 +1186,7 @@ function Restore-Safe($b) {
     }
     'config' {
       if (-not [int]$a.config) { throw 'There are no vMix settings in that copy.' }
-      if ($x -or @(Get-Process -Name 'vMix*' -ErrorAction SilentlyContinue).Count) { throw 'Close vMix first, then try again.' }
+      if ($x -or @(Get-Process -Name 'vMix', 'vMix64' -ErrorAction SilentlyContinue).Count) { throw 'Close vMix first, then try again.' }
       $n = 0; foreach ($r in @($a.paths)) {
         if ([string]$r -notmatch '^StudioCoast[^:]*[\\/]user\.config$' -or [string]$r -match '\.\.') { continue }
         $to = Join-Path $env:LOCALAPPDATA ([string]$r); $td = Split-Path -Parent $to; if (-not (Test-Path -LiteralPath $td)) { [void](New-Item -ItemType Directory -Path $td -Force) }
@@ -1209,6 +1209,7 @@ function Restore-Safe($b) {
     }
     'dash' {
       if (-not $a.dash) { throw 'The dashboard is not in that copy.' }
+      Test-CanReset # another window would save over it
       foreach ($f in $PlanFile, $MixFile, $ScreenFile, $AppsFile) { $s = Join-Path $d (Split-Path -Leaf $f); if (Test-Path -LiteralPath $s) { Copy-Item -LiteralPath $s -Destination $f -Force } }
       $script:MixSet = $null; Read-ScreenSet; Use-NewPlan
       return 'The dashboard is back to the way it was.'
@@ -1265,7 +1266,7 @@ function Connect-Mixer {
   if (-not $ok) { try { $tcp.Close() } catch { }; $script:MixDownUntil = [DateTime]::UtcNow.AddSeconds(10); throw $msg }
   $tcp.NoDelay = $true; $tcp.SendTimeout = 800
   $ch = @{}
-  $script:Mix = @{ tcp = $tcp; stream = $tcp.GetStream(); buf = ''; heard = [DateTime]::UtcNow; asked = [DateTime]::MinValue; count = 0; ch = $ch; out = @{}; v = @{}; at = @{}; ver = 1; gen = (New-Code).Substring(0, 8); q = (New-Object Collections.Generic.Queue[string]); views = @{}; mtr = @{}; mtrAt = [DateTime]::MinValue; scene = ''; scenes = @{}; model = '' }
+  $script:Mix = @{ tcp = $tcp; stream = $tcp.GetStream(); buf = ''; heard = [DateTime]::UtcNow; asked = [DateTime]::MinValue; count = 0; ch = $ch; out = @{}; v = @{}; at = @{}; ver = 1; gen = (New-Code).Substring(0, 8); q = (New-Object Collections.Generic.Queue[string]); views = @{}; mtr = @{}; mtrAt = [DateTime]::MinValue; scene = ''; scenes = @{}; model = ''; polled = [DateTime]::UtcNow; again = [DateTime]::MaxValue }
   Request-Mixer $true
 }
 
@@ -1303,7 +1304,7 @@ function Read-Mixer {
       else { $m.ch[$n].level = [int]$num }
     }
     elseif ($l -match '^(OK|NOTIFY) ss(current|recall|update)_ex scene_([ab]) (\d+)') {
-      $m.scene = $Matches[3] + $Matches[4]
+      $id = $Matches[3] + $Matches[4]; if ($m.scene -and $m.scene -ne $id) { $m.again = [DateTime]::UtcNow.AddSeconds(1) }; $m.scene = $id
       if ($Matches[2] -eq 'recall') { $m.views = @{}; $m.asked = [DateTime]::MinValue; $m.count = 4 } # a scene changes everything, so it is all read again
       if ($Matches[2] -eq 'update') { $m.q.Enqueue("ssinfo_ex scene_$($Matches[3]) $($Matches[4])") }
     }
@@ -1312,11 +1313,20 @@ function Read-Mixer {
   }
 }
 
+# Nobody may have looked at the mixer for a while, so its silence until now means nothing. After a
+# scene, everything is read once more when the mixer has had time to finish changing.
+function Update-MixerClock {
+  $m = $script:Mix; $now = [DateTime]::UtcNow
+  if (($now - $m.polled).TotalSeconds -gt 6) { $m.heard = $now; $m.asked = [DateTime]::MinValue; $m.views = @{}; $m.q.Enqueue('get MIXER:Current/St/Fader/On 0 0') }
+  if ($now -gt $m.again) { $m.again = [DateTime]::MaxValue; $m.views = @{}; $m.asked = [DateTime]::MinValue; $m.count = 4 }
+  $m.polled = $now
+}
 function Get-MixerState {
   if (-not $script:MixerHost) { return @{ set = $false; ch = @() } }
   try {
     Connect-Mixer
     Read-Mixer
+    Update-MixerClock
     $now = [DateTime]::UtcNow
     if (($now - $script:Mix.heard).TotalSeconds -gt 12) { throw 'silent' }
     # The mixer reports changes itself; asking again catches scene changes.
@@ -1357,7 +1367,7 @@ function Get-RoomLimit($room, $level) { # never more than 6 dB over normal, or 0
 }
 function Get-RoomState {
   $list = @()
-  foreach ($k in 'aud', 'hall') {
+  foreach ($k in 'aud', 'hall', 'stream') {
     $r = $script:Rooms[$k]; if (-not $r.out) { continue }
     $o = $script:Mix.out[$r.out]; if (-not $o -or $null -eq $o.on -or $null -eq $o.level) { continue }
     $list += @{ id = $k; out = $r.out; on = $o.on; level = $o.level; normal = $r.normal; max = (Get-RoomLimit $r $o.level) }
@@ -1366,7 +1376,7 @@ function Get-RoomState {
 }
 function Set-Room($b) {
   $k = [string]$b.room; $do = [string]$b.do
-  if ('aud', 'hall' -notcontains $k) { throw 'There is no such room.' }
+  if ('aud', 'hall', 'stream' -notcontains $k) { throw 'There is no such room.' }
   $r = $script:Rooms[$k]; if (-not $script:MixerHost -or -not $r.out) { throw 'Choose the mixer output for this room in Settings.' }
   Connect-Mixer
   $o = $script:Mix.out[$r.out]

@@ -616,7 +616,7 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
   <details class="sec" name="sec"><summary>Stream Deck</summary><div><p class="soft">For each button, add a Website action in the Stream Deck app, paste its link, and turn on the background request option. Button pictures are in the Stream Deck buttons folder. Keep this dashboard open and visible.</p>
     <ul class="flist" id="o-deck"></ul></div></details>
   <details class="sec" name="sec"><summary>Keyboard</summary><div><p class="soft">Right arrow or Page Down: next slide. Left arrow or Page Up: back. N: next part. B: blank the projector.</p></div></details>
-  <div class="foot"><span id="ver">Version 1.19.1</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
+  <div class="foot"><span id="ver">Version 1.20.0</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
 </form></dialog>
 <dialog id="ckdlg" aria-labelledby="ck-h"><h2 id="ck-h"></h2><ul class="ytests" id="ck-l"></ul><div id="ck-cams"></div><div class="foot"><button id="ck-again">Check again</button><button class="key" id="ck-done">Done</button></div></dialog>
 <dialog id="testdlg" aria-labelledby="test-h"><h2 id="test-h">Start test mode?</h2><p>Run a whole service with the real projector, hall TV, cameras, sound and PowerPoints. <b>Nothing is streamed or recorded.</b> The Go live button only pretends.</p><p class="soft">When you end the test, the service order starts over. It also ends if you close the dashboard, or after three hours.</p><p id="test-err" role="alert" class="missing"></p><div class="foot"><button id="test-no">Cancel</button><button class="key" id="test-yes">Start test mode</button></div></dialog>
@@ -786,7 +786,7 @@ async function loadFiles() { try { files = { ...files, ...await call('GET', '/ap
 /* ---------- drawing ---------- */
 const byTitle = t => t ? vm?.inputs.find(i => i.title === t) : null;
 const cache = {};
-let pressed = null; addEventListener('pointerdown', e => { pressed = e.target; }, true); addEventListener('click', () => { pressed = null; }, true); for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => setTimeout(() => { pressed = null; }, 0), true);
+let pressed = null; addEventListener('pointerdown', e => { pressed = e.target; }, true); addEventListener('click', () => { pressed = null; }, true); addEventListener('pointermove', e => { if (pressed && !e.buttons) pressed = null; }, true); addEventListener('blur', () => { pressed = null; }); for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => setTimeout(() => { pressed = null; }, 0), true);
 const held = el => pressed && el !== pressed && el.contains(pressed); // redrawing under a finger would lose the tap
 function put(id, html) { if (held($(id))) return; if (cache[id] !== html) { cache[id] = html; $(id).innerHTML = html; } }
 const armed = {};
@@ -840,7 +840,7 @@ function drawTop() {
   if (inTech && !vmErr) a.push(['', 'Technical difficulties is up and the stream sound is off.', 'tech', 'Back to the service']);
   if (bap && !inTech) a.push(ppt?.cameraWhy ? ['bad', 'The camera is on the hall TV and stream, but not the projector. ' + ppt.cameraWhy, 'bap', 'Back to the service'] : ['', ppt?.camera === 'on' ? ppt.cameraNote ? 'The baptism camera is showing everywhere. The projector copies the hall TV, so leave the hall TV on this camera.' : 'The baptism camera is showing everywhere.' : 'Putting the baptism camera on the projector\u2026', 'bap', 'Back to the service']);
   if (plan.later && !wz) a.push(['', 'The songs still need to be added.', 'songs', 'Add songs']);
-  if (!live && !vmErr && vm && lostLive && cue >= 0) a.push(['bad', 'The live stream stopped by itself.', 'relive', 'Go live again']);
+  if (!live && !vmErr && vm && lostLive && cue >= 0) a.push(['bad', 'The live stream has stopped. If nobody ended it, start it again.', 'relive', 'Go live again']);
   else if (!live && !vmErr && vm && starting && !waitLive()) a.push(['bad', 'vMix did not start the stream. Check the internet, then try again.', 'relive', 'Try again']);
   badSince = ytFresh()?.health === 'bad' ? badSince || Date.now() : 0;
   if (live && badSince && Date.now() - badSince > 40000) a.push(['', 'YouTube says the signal is poor, so viewers may see buffering. ' + ytIssue(ytFresh().issue)]);
@@ -1497,7 +1497,7 @@ $('o-deck').onclick = async e => {
 
 /* ---------- room volume ---------- */
 const ROOMS = { aud: 'Auditorium', hall: 'Fellowship hall' };
-const roomCfg = k => ({ out: k === 'aud' ? 'St/0' : '', normal: null, ...(S().rooms?.[k] || {}) });
+const roomCfg = k => ({ out: k === 'aud' ? 'St/0' : 'Mix/0', normal: null, ...(S().rooms?.[k] || {}) });
 const roomNow = k => !mixErr && mix?.rooms?.find(r => r.id === k);
 const mics4 = () => S().sermonMics || [], hands = () => S().handMics || [];
 function roomText(r) {

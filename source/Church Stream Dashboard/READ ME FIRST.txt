@@ -1,6 +1,6 @@
 GEORGE STREET CHURCH OF CHRIST
 SERVICE DASHBOARD
-Version 1.19.1
+Version 1.20.0
 Built by Blue Ridge Communications
 
 SET UP ONCE (on the streaming PC, not during a service)
@@ -301,6 +301,9 @@ THE MIXER APP
   - When the sound is right, press "Save these levels as normal". Reset then brings a level
     back, and nothing goes more than 6 dB over normal from here.
   - "Names and rooms" gives a mic a plain name and chooses which mixer output feeds each room.
+    It starts with the labels on the church's mixer: AUX 1 is the hall and AUX 2 is the live
+    stream.
+  - Live stream volume changes only what people hear online, not the room.
   - Full mixer has every fader, pan, AUX, effect and matrix send, group, mute group, name and
     color. "These faders set what goes to" picks the main speakers or one AUX. It has no safety
     limit, so move slowly.

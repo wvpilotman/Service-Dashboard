@@ -79,7 +79,7 @@ nav{display:flex;gap:4px;background:#0c1316;border-radius:12px;padding:4px}nav b
     <section class="wide"><div class="hd"><h2>What is happening now?</h2><button class="quiet" id="b-sets">Choose the mics for each</button></div><div id="sets"></div></section>
     <section><div class="hd"><h2>Mics</h2></div><div id="mics"></div>
       <div class="tail"><button id="b-normal">Save these levels as normal</button><button id="b-back">Put everything back to normal</button><button class="quiet" id="b-edit">Names and rooms</button></div></section>
-    <section id="side"><div class="hd"><h2>Room volume</h2></div><div id="rooms"></div></section>
+    <section id="side"><div class="hd"><h2>Volume</h2></div><div id="rooms"></div></section>
   </div>
   <section id="full" hidden><div class="tools"><label>These faders set what goes to<select id="f-mix"></select></label><div class="banks" id="f-banks" role="group" aria-label="Which channels"></div></div>
     <div id="desk"><div id="strips"></div><div id="master" style="display:flex"></div></div><p class="note2" id="f-note"></p></section>
@@ -87,14 +87,14 @@ nav{display:flex;gap:4px;background:#0c1316;border-radius:12px;padding:4px}nav b
     <div class="banks" id="sc-b" style="margin-bottom:12px"></div><div id="scl"></div></section>
 </main>
 <dialog id="setdlg" aria-labelledby="sd-h"><h2 id="sd-h">Which mics should be on?</h2><p>One press turns these on and the other mics off. Levels do not change.</p><div class="seg" id="sd-k"></div><div class="pick" id="sd-l"></div><div class="foot"><button id="sd-no">Cancel</button><button class="key" id="sd-yes">Save</button></div></dialog>
-<dialog id="edlg" aria-labelledby="ed-h"><h2 id="ed-h">Names and rooms</h2><p>Tick the ones to show here. Type a name people will know, such as Danny’s lapel mic. The name on the mixer does not change.</p><h3>Mics</h3><div class="edit" id="ed-l"></div><h3>Which mixer output feeds each room?</h3><div class="out" id="ed-o"></div><div class="foot"><button id="ed-no">Cancel</button><button class="key" id="ed-yes">Save</button></div></dialog>
+<dialog id="edlg" aria-labelledby="ed-h"><h2 id="ed-h">Names and rooms</h2><p>Tick the ones to show here. Type a name people will know, such as Danny’s lapel mic. The name on the mixer does not change.</p><h3>Mics</h3><div class="edit" id="ed-l"></div><h3>Which mixer output feeds each one?</h3><div class="out" id="ed-o"></div><div class="foot"><button id="ed-no">Cancel</button><button class="key" id="ed-yes">Save</button></div></dialog>
 <dialog id="chdlg" aria-labelledby="ch-h"><div class="hd"><h2 id="ch-h"></h2></div><div id="ch-b"></div><div class="foot"><button class="key" id="ch-ok">Done</button></div></dialog>
 <dialog id="ydlg" aria-labelledby="y-h"><h2 id="y-h"></h2><p id="y-t"></p><div class="foot"><button id="y-no">Cancel</button><button class="key" id="y-yes"></button></div></dialog>
 <div id="toast" role="status"></div>
 <script>
 const DASHBOARD_LIVE = false; // the local helper switches this on when it serves the page
 const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const SETS = { songs: 'Singing', prayers: 'Prayers', sermon: 'Sermon', announce: 'Announcements' }, ROOMS = { aud: 'Auditorium', hall: 'Fellowship hall' };
+const SETS = { songs: 'Singing', prayers: 'Prayers', sermon: 'Sermon', announce: 'Announcements' }, ROOMS = { aud: 'Auditorium', hall: 'Fellowship hall', stream: 'Live stream' }, FEEDS = { aud: 'St/0', hall: 'Mix/0', stream: 'Mix/1' };
 let mix = null, own = { names: {}, shown: null, normal: {}, sets: {} }, set = {}, armT = 0, armed = '', toastT, kind = 'songs', picks = {}, failed = '';
 const toast = t => { $('toast').textContent = t; clearTimeout(toastT); toastT = setTimeout(() => { $('toast').textContent = ''; }, 4500); };
 async function call(m, p, b) {
@@ -114,7 +114,7 @@ function words(x) {
   const d = Math.round((x.level - x.normal) / 100); return !d ? 'Normal' : Math.abs(d) >= 20 ? d > 0 ? 'Much louder' : 'Way down' : `${Math.abs(d)} dB ${d > 0 ? 'louder' : 'quieter'}`;
 }
 const offNormal = x => x.normal != null && Math.abs(x.level - x.normal) >= 50;
-let pressed = null; addEventListener('pointerdown', e => { pressed = e.target; }, true); addEventListener('click', () => { pressed = null; }, true); for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => setTimeout(() => { pressed = null; }, 0), true);
+let pressed = null; addEventListener('pointerdown', e => { pressed = e.target; }, true); addEventListener('click', () => { pressed = null; }, true); addEventListener('pointermove', e => { if (pressed && !e.buttons) pressed = null; }, true); addEventListener('blur', () => { pressed = null; }); for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => setTimeout(() => { pressed = null; }, 0), true);
 const cache = {}; function put(id, h) { const el = $(id); if (cache[id] === h || (pressed && el !== pressed && el.contains(pressed))) return; cache[id] = h; const f = el.contains(document.activeElement) && document.activeElement.dataset.k; el.innerHTML = h; if (f) el.querySelector(`[data-k="${f}"]`)?.focus({ preventScroll: true }); }
 function draw() {
   const ok = !!mix?.set && !failed; $('state').className = ok ? 'ok' : ''; $('state').querySelector('span').textContent = ok ? 'Connected' : 'Not connected';
@@ -144,13 +144,15 @@ const toPos = v => { if (v == null || v <= -13800) return 0; const i = MARKS.fin
 const toVal = p => { if (p <= .004) return -32768; if (p >= 1) return 1000; const i = MARKS.findIndex(m => p <= m[1]), [a, x] = MARKS[i - 1], [b, y] = MARKS[i]; return Math.round((a + (p - x) / (y - x) * (b - a)) / 10) * 10; };
 const range = (n, f) => Array.from({ length: n }, (_, i) => f(i)), pair = (k, x) => /^(StInCh|FxRtnCh|St)$/.test(k) || (k === 'Mix' && x >= 8);
 const PLAIN = { InCh: x => `Channel ${x + 1}`, StInCh: x => `Stereo in ${x / 2 + 1}`, FxRtnCh: x => `Effect ${x / 2 + 1}`, DCA: x => `Group ${x + 1}`, Mix: x => x >= 8 ? `AUX ${x + 1}/${x + 2}` : `AUX ${x + 1}`, Mtrx: x => `Matrix ${x + 1}`, St: () => 'Main speakers', Mono: () => 'Sub' };
-const label = (k, x) => (k === 'InCh' && own.names[x]) || (k !== 'St' && k !== 'Mono' && val(k + '/Label/Name', x)?.trim()) || PLAIN[k](x);
+// AUX 1 and 2 go by the labels on the church's mixer unless someone has named them on it.
+const plainAux = t => !t?.trim() || /^(mx|aux|mix) ?\d+(l|r)?$/i.test(t.trim()), auxName = x => { const t = val('Mix/Label/Name', x); return plainAux(t) ? { 0: 'Hall', 1: 'Live stream' }[x] || t?.trim() : t.trim(); };
+const label = (k, x) => (k === 'InCh' && own.names[x]) || (k === 'Mix' ? auxName(x) : k !== 'St' && k !== 'Mono' && val(k + '/Label/Name', x)?.trim()) || PLAIN[k](x);
 const auxes = [...range(8, i => i), 8, 10, 12, 14, 16, 18], BANKS = { in1: ['Channels 1-16', range(16, i => ['InCh', i])], in2: ['Channels 17-32', range(16, i => ['InCh', i + 16])], more: ['Stereo and effects', [['StInCh', 0], ['StInCh', 2], ['FxRtnCh', 0], ['FxRtnCh', 2]]], dca: ['Groups and mutes', range(8, i => ['DCA', i])], out: ['Outputs', [...auxes.map(i => ['Mix', i]), ...range(4, i => ['Mtrx', i]), ['Mono', 0]]] };
-const TARGETS = () => [['main', 'Main speakers'], ...auxes.map(i => ['mix:' + i, PLAIN.Mix(i) + (val('Mix/Label/Name', i) ? ' \u00b7 ' + val('Mix/Label/Name', i) : '')]), ['fx:0', 'Effect 1'], ['fx:1', 'Effect 2'], ['mono:0', 'Sub']];
+const TARGETS = () => [['main', 'Main speakers'], ...auxes.map(i => ['mix:' + i, PLAIN.Mix(i) + (auxName(i) ? ' \u00b7 ' + auxName(i) : '')]), ['fx:0', 'Effect 1'], ['fx:1', 'Effect 2'], ['mono:0', 'Sub']];
 const SENDP = { mix: 'ToMix', fx: 'ToFx', mono: 'ToMono' };
 function paths(k, x) { const [t, n] = target.split(':'); return target === 'main' || !/InCh|FxRtn/.test(k) ? { l: k + '/Fader/Level', o: k + '/Fader/On', y: 0 } : t === 'fx' && k === 'FxRtnCh' ? null : { l: `${k}/${SENDP[t]}/Level`, o: `${k}/${SENDP[t]}/On`, p: t === 'mono' ? '' : `${k}/${SENDP[t]}/PrePost`, y: +n }; }
 const masterOf = () => { const [t, n] = target.split(':'); return t === 'main' ? ['St', 0] : t === 'mix' ? ['Mix', +n] : t === 'mono' ? ['Mono', 0] : ['FxRtnCh', +n * 2]; };
-let sendT = {}, sendQ = {};
+let sendT = {}, sendQ = {}, late = {};
 // Changes are shown at once and sent at most every 80 ms, always ending on the last one.
 function put_(p, x, y, v) {
   B.v[`${p}|${x}|${y}`] = v; if (pair(p.split('/')[0], x)) B.v[`${p}|${x + 1}|${y}`] = v;
@@ -175,7 +177,7 @@ function drawOne() {
   if (!one || !$('chdlg').open || $('ch-b').contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return; const [k, x] = one, src = /InCh|FxRtn/.test(k), v = val(k + '/Fader/Level', x);
   $('ch-h').textContent = `${label(k, x)}${label(k, x) === PLAIN[k](x) ? '' : ' \u00b7 ' + PLAIN[k](x)}`;
   const row = (nm, p, y, pp) => { const on = val(p + '/On', x, y); return `<div class="rw"><b title="${esc(nm)}">${esc(nm)}</b><button class="${on ? 'y' : ''}" data-tg="${p}/On|${x}|${y}" aria-pressed="${!!on}" aria-label="${esc(nm)} on">${on ? 'On' : 'Off'}</button><button data-st="${p}/Level|${x}|${y}|-1" aria-label="${esc(nm)} quieter">\u2212</button><span>${minus(val(p + '/Level', x, y))} dB</span><button data-st="${p}/Level|${x}|${y}|1" aria-label="${esc(nm)} louder">+</button>${pp ? `<button class="p5" data-tg="${p}/PrePost|${x}|${y}" style="font-size:13px">${val(p + '/PrePost', x, y) ? 'After fader' : 'Before fader'}</button>` : ''}</div>`; };
-  const panP = src && !pair(k, x) ? k + '/ToSt/Pan' : /^(Mix|St)$/.test(k) ? k + '/Out/Balance' : '', pan = val(panP, x), mix = i => PLAIN.Mix(i) + (val('Mix/Label/Name', i) ? ' \u00b7 ' + val('Mix/Label/Name', i) : '');
+  const panP = src && !pair(k, x) ? k + '/ToSt/Pan' : /^(Mix|St)$/.test(k) ? k + '/Out/Balance' : '', pan = val(panP, x), mix = i => PLAIN.Mix(i) + (auxName(i) ? ' \u00b7 ' + auxName(i) : '');
   put('ch-b', `<h3>Name and color on the mixer</h3><div class="pan" style="margin-bottom:10px"><input id="ch-n" maxlength="16" value="${esc(val(k + '/Label/Name', x) || '')}" aria-label="Name on the mixer"><button id="ch-s">Save</button></div><div class="cols">${Object.entries(HEX).map(([n, c]) => `<button style="--c:${c}" data-col="${n}" title="${n}" aria-label="${n}" aria-pressed="${val(k + '/Label/Color', x) === n}"></button>`).join('')}</div>
     <h3>Main level</h3><div class="rows">${row(k === 'St' || k === 'Mix' || k === 'Mtrx' || k === 'Mono' ? 'This output' : k === 'DCA' ? 'This group' : 'To the main speakers', k + '/Fader', 0)}</div>${panP ? `<h3>${src ? 'Pan' : 'Balance'}</h3><div class="pan"><button data-pan="-7" aria-label="Left">Left</button><span>${!pan ? 'Center' : pan < 0 ? `Left ${Math.round(-pan / .63)}%` : `Right ${Math.round(pan / .63)}%`}</span><button data-pan="7" aria-label="Right">Right</button><button data-pan="0">Center it</button></div>` : ''}
     ${src ? `<h3>Sent to each AUX</h3><div class="rows">${auxes.map(i => row(mix(i), k + '/ToMix', i, 1)).join('')}</div><h3>Sub${k === 'FxRtnCh' ? '' : ' and effects'}</h3><div class="rows">${row('Sub', k + '/ToMono', 0)}${k === 'FxRtnCh' ? '' : row('Effect 1', k + '/ToFx', 0, 1) + row('Effect 2', k + '/ToFx', 1, 1)}</div>` : /^(Mix|St|Mono)$/.test(k) ? `<h3>Sent to each matrix</h3><div class="rows">${range(4, i => row(PLAIN.Mtrx(i) + (val('Mtrx/Label/Name', i) ? ' \u00b7 ' + val('Mtrx/Label/Name', i) : ''), k + '/ToMtrx', i)).join('')}</div>` : ''}`); one.panP = panP;
@@ -191,8 +193,8 @@ async function board() {
   if (bBusy || failed || !mix?.set) return; bBusy = true;
   try {
     const view = [tab === 'full' ? 'main' : '', tab === 'full' && target !== 'main' ? target : '', tab === 'scenes' ? 'scenes' : '', one && $('chdlg').open ? `one:${one[0]}:${one[1]}` : ''].filter(Boolean).join(',');
-    const r = await call('GET', `/api/mixer/board?view=${view}&since=${B.ver}&gen=${encodeURIComponent(B.gen)}&m=1`); if (r.gen !== B.gen) B.v = {};
-    for (const k in r.v) if (!(k in sendQ) && !sendT[k] && k !== held) B.v[k] = r.v[k]; Object.assign(B, { gen: r.gen, ver: r.ver, wait: r.wait, mtr: r.mtr || {}, scene: r.scene, version: r.version }); if (r.scenes) B.scenes = r.scenes;
+    const r = await call('GET', `/api/mixer/board?view=${view}&since=${B.ver}&gen=${encodeURIComponent(B.gen)}&m=1`); if (r.gen !== B.gen) { B.v = {}; late = {}; }
+    Object.assign(late, r.v); for (const k in late) if (!(k in sendQ) && !sendT[k] && k !== held) { B.v[k] = late[k]; delete late[k]; } // a value that comes in during a drag waits until it ends Object.assign(B, { gen: r.gen, ver: r.ver, wait: r.wait, mtr: r.mtr || {}, scene: r.scene, version: r.version }); if (r.scenes) B.scenes = r.scenes;
     tab === 'full' ? drawFull() : tab === 'scenes' ? drawScenes() : 0; drawOne(); drawSig();
   } catch (e) { if (tab !== 'easy') { failed = e.message; draw(); poll(); } }
   bBusy = false;
@@ -249,9 +251,9 @@ $('sd-no').onclick = () => $('setdlg').close(); $('sd-yes').onclick = async () =
 async function keep(x) { try { own = tidy(await call('POST', '/api/mixer/setup', { ...own, ...x })); draw(); poll(); return true; } catch (e) { toast(e.message); return false; } }
 const tidy = o => ({ names: o?.names || {}, shown: Array.isArray(o?.shown) ? o.shown : null, normal: o?.normal || {}, sets: o?.sets || {} });
 /* ---------- names, rooms and normal levels ---------- */
-const outName = o => { const [k, n] = o.id.split('/'), i = +n; return (k === 'St' ? 'Main speakers' : k === 'Mono' ? 'Sub / mono' : k === 'Mtrx' ? 'Matrix ' + (i + 1) : i >= 8 ? `AUX ${i + 1}/${i + 2}` : 'AUX ' + (i + 1)) + (o.name && k !== 'St' ? ` \u00b7 ${o.name}` : ''); };
+const outName = o => { const [k, n] = o.id.split('/'), i = +n; return (k === 'St' ? 'Main speakers' : k === 'Mono' ? 'Sub / mono' : k === 'Mtrx' ? 'Matrix ' + (i + 1) : i >= 8 ? `AUX ${i + 1}/${i + 2}` : 'AUX ' + (i + 1)) + (k === 'Mix' && i < 2 && plainAux(o.name) ? [' \u00b7 Hall', ' \u00b7 Live stream'][i] : o.name && k !== 'St' ? ` \u00b7 ${o.name}` : ''); };
 const outs = () => (mix?.outs || []).filter(o => o.id !== 'St/1' && !(/^Mix/.test(o.id) && +o.id.slice(4) >= 8 && +o.id.slice(4) % 2)).sort((a, b) => 'SMoMiMt'.indexOf(a.id.slice(0, 2)) - 'SMoMiMt'.indexOf(b.id.slice(0, 2)) || a.id.split('/')[1] - b.id.split('/')[1]);
-const outOf = k => set.rooms?.[k]?.out ?? (k === 'aud' ? 'St/0' : '');
+const outOf = k => set.rooms?.[k]?.out ?? FEEDS[k];
 function openEdit() {
   const on = chans().map(c => c.n);
   $('ed-l').innerHTML = mix.ch.filter(c => c.n < 16 || on.includes(c.n)).map(c => `<div><input type="checkbox" data-c="${c.n}" ${on.includes(c.n) ? 'checked' : ''} aria-label="Show channel ${c.n + 1}"><span>Ch ${c.n + 1}</span><input data-name="${c.n}" maxlength="24" value="${esc(own.names[c.n] || '')}" placeholder="${esc(c.board.trim() || 'Channel ' + (c.n + 1))}" aria-label="Name for channel ${c.n + 1}"></div>`).join('');
@@ -294,7 +296,7 @@ const besideNow = beside(); if (besideNow) $('b-home').textContent = 'Close';
 addEventListener('keydown', e => { const k = { PageDown: 'next', PageUp: 'prev' }[e.key]; if (k && beside()) { e.preventDefault(); opener.postMessage({ clicker: k }, location.origin); } }); // the minister's clicker still reaches the slides
 $('b-home').onclick = () => besideNow ? close() : /^http/.test(location.protocol) ? location.href = '/' : parent !== window ? parent.postMessage('apps', '*') : 0;
 /* ---------- preview ---------- */
-const D = { v: {}, scene: 'a1', scenes: { a0: 'Initial', a1: 'Sunday AM', a2: 'Sunday PM', a3: 'Wednesday', b0: 'VBS' }, ch: ['W/L 1', 'W/L 2', 'LAV 1', 'LAV 2', 'W/L 5', 'W/L 6', 'W/L 7', 'PULPIT', 'STAGE', 'PC'].map((board, n) => ({ n, board, on: n === 7 || n === 9, level: [-500, -500, -300, -300, -600, -600, -600, -200, -900, -800][n] })), rooms: { aud: { out: 'St/0', on: true, level: -500 }, hall: { out: 'Mtrx/0', on: true, level: -1000 } }, set: { mixerHost: 'x', rooms: { aud: { out: 'St/0', normal: -500 }, hall: { out: 'Mtrx/0', normal: -1000 } }, sermonMics: [2], handMics: [0, 1] }, own: { names: {}, shown: null, normal: Object.fromEntries([-500, -500, -300, -300, -600, -600, -600, -200, -900, -800].map((l, n) => [n, l])), sets: { songs: [7], prayers: [0, 7] } } };
+const D = { v: {}, scene: 'a1', scenes: { a0: 'Initial', a1: 'Sunday AM', a2: 'Sunday PM', a3: 'Wednesday', b0: 'VBS' }, ch: ['W/L 1', 'W/L 2', 'LAV 1', 'LAV 2', 'W/L 5', 'W/L 6', 'W/L 7', 'PULPIT', 'STAGE', 'PC'].map((board, n) => ({ n, board, on: n === 7 || n === 9, level: [-500, -500, -300, -300, -600, -600, -600, -200, -900, -800][n] })), rooms: { aud: { out: 'St/0', on: true, level: -500 }, hall: { out: 'Mix/0', on: true, level: -1000 }, stream: { out: 'Mix/1', on: true, level: -300 } }, set: { mixerHost: 'x', rooms: { aud: { out: 'St/0', normal: -500 }, hall: { out: 'Mix/0', normal: -1000 }, stream: { out: 'Mix/1', normal: -300 } }, sermonMics: [2], handMics: [0, 1] }, own: { names: {}, shown: null, normal: Object.fromEntries([-500, -500, -300, -300, -600, -600, -600, -200, -900, -800].map((l, n) => [n, l])), sets: { songs: [7], prayers: [0, 7] } } };
 const top_ = n => n == null ? 0 : Math.min(1000, n + 600), step = (x, d, n) => { x.level = d === 'normal' ? n : d === 'up' ? Math.min(top_(n), Math.max(-4000, x.level + 200)) : Math.max(-6000, x.level - 200); };
 async function demo(m, p, b) {
   if (p === '/api/plan') { if (b) { D.set = b.settings; for (const k in D.rooms) if (D.set.rooms?.[k]) D.rooms[k].out = D.set.rooms[k].out; } return { v: 14, settings: D.set }; }
@@ -307,7 +309,7 @@ async function demo(m, p, b) {
   if (p === '/api/mixer/level') step(D.ch[b.n], b.do, D.own.normal[b.n]);
   if (p === '/api/mixer' && b) D.ch[b.n].on = b.on;
   if (p === '/api/room') { const r = D.rooms[b.room]; if (/^o/.test(b.do)) r.on = b.do === 'on'; else step(r, b.do, D.set.rooms?.[b.room]?.normal); }
-  return { set: true, ch: D.ch.map(c => ({ ...c, name: D.own.names[c.n] || c.board, normal: D.own.normal[c.n] ?? null, max: top_(D.own.normal[c.n]) })), rooms: Object.entries(D.rooms).filter(([, r]) => r.out).map(([id, r]) => ({ id, ...r, normal: D.set.rooms?.[id]?.normal ?? null, max: top_(D.set.rooms?.[id]?.normal) })), outs: [{ id: 'St/0', name: '' }, { id: 'Mix/0', name: 'STAGE' }, { id: 'Mtrx/0', name: 'HALL' }] };
+  return { set: true, ch: D.ch.map(c => ({ ...c, name: D.own.names[c.n] || c.board, normal: D.own.normal[c.n] ?? null, max: top_(D.own.normal[c.n]) })), rooms: Object.entries(D.rooms).filter(([, r]) => r.out).map(([id, r]) => ({ id, ...r, normal: D.set.rooms?.[id]?.normal ?? null, max: top_(D.set.rooms?.[id]?.normal) })), outs: [{ id: 'St/0', name: '' }, { id: 'Mix/0', name: '' }, { id: 'Mix/1', name: '' }, { id: 'Mtrx/0', name: '' }] };
 }
 (async () => {
   $('demo').hidden = DASHBOARD_LIVE;

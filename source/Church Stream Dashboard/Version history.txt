@@ -1,6 +1,15 @@
 SERVICE DASHBOARD - VERSION HISTORY
 Built by Blue Ridge Communications
 
+VERSION 1.20.0 - December 28, 2026
+  - Mixer: set for the church's labels. AUX 1 is the fellowship hall and AUX 2 is the live
+    stream.
+  - Live stream volume: a new control in the Mixer app. It changes only what people hear online.
+
+VERSION 1.19.2 - December 28, 2026
+  - A full check of everything. The mixer reconnects without a false warning, levels stay right
+    after a scene change or when two people move a fader, and the service order cannot freeze.
+
 VERSION 1.19.1 - December 28, 2026
   - Mixer: the TF Editor button is gone.
 
