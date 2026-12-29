@@ -4,7 +4,7 @@
 param([int]$Port = 8770, [switch]$NoBrowser, [switch]$Resume)
 
 $ErrorActionPreference = 'Stop'
-$Version   = '1.25.0'
+$Version   = '1.25.1'
 $AppDir    = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root      = Split-Path -Parent $AppDir
 $SlidesDir = Join-Path $Root 'Slides'
@@ -923,6 +923,7 @@ function Get-Verses([string]$version, [string]$ref) {
 $ScreenFile = Join-Path $AppDir 'screens.json'
 $StageExe = Join-Path $Root 'Service Dashboard.exe'
 $script:ScreenSet = @{ projector = ''; hall = ''; stage = ''; auto = $false; tv = @{} }
+$TvReady = $false # the preacher's own TV is written but not in use: this one switch turns all of it on
 $TvParts = [ordered]@{ live = $true; words = $true; mic = $true; serving = $false; list = $false; next = $false; peek = $false }
 $StageFile = Join-Path $AppDir 'stage.txt'
 $script:Tv = @{ proc = $null; key = ''; looked = [DateTime]::MinValue; opened = [DateTime]::MinValue; fails = 0; say = ''; until = [DateTime]::MaxValue; words = @{}; heard = [DateTime]::MinValue; wrote = ''; why = '' }
@@ -936,9 +937,11 @@ function Read-ScreenSet {
       $s.auto = ($p.auto -eq $true); foreach ($k in $TvParts.Keys) { if ($p.tv.$k -is [bool]) { $s.tv[$k] = $p.tv.$k } }
     }
   } catch { }
+  if (-not $TvReady) { $s.stage = '' }
   $script:ScreenSet = $s
 }
 function Save-ScreenSet($new) {
+  if (-not $TvReady) { Write-Whole $ScreenFile (ConvertTo-Json @{ projector = $new.projector; hall = $new.hall } -Compress); Read-ScreenSet; $script:HallAt = [DateTime]::MinValue; return }
   Write-Whole $ScreenFile (ConvertTo-Json @{ projector = $new.projector; hall = $new.hall; stage = [string]$new.stage; auto = ($new.auto -eq $true); tv = $(if ($new.tv) { $new.tv } else { $script:ScreenSet.tv }) } -Compress); Read-ScreenSet; $script:HallAt = [DateTime]::MinValue
 }
 # This desk is 1. The others follow Windows' own numbers.
@@ -951,6 +954,7 @@ function Get-ScreenList {
 function Get-Roles {
   $s = $script:ScreenSet; if (-not $s.auto -and ($s.projector -or $s.hall -or $s.stage)) { return $s }
   $x = @(Get-ScreenList | Where-Object { -not $_.main })
+  if (-not $TvReady) { if ($x.Count -eq 2) { return @{ projector = $x[0].id; hall = $x[1].id } }; return $s }
   if ($x.Count -eq 2 -and ($s.projector -ne $x[0].id -or $s.hall -ne $x[1].id)) {
     $s.projector = $x[0].id; $s.hall = $x[1].id; $s.auto = $true
     try { Save-ScreenSet $s; $s = $script:ScreenSet } catch { }
@@ -962,9 +966,10 @@ function Get-RoleScreen([string]$role) {
   foreach ($s in Get-Screens) { if ($s.id -eq $id) { return $s } }
   return $null
 }
-function Get-ScreenState { $r = Get-Roles; return @{ list = @(Get-ScreenList); projector = $r.projector; hall = $r.hall; stage = $r.stage; tv = $r.tv } }
+function Get-ScreenState { $r = Get-Roles; return @{ list = @(Get-ScreenList); projector = $r.projector; hall = $r.hall; stage = $r.stage; tv = $r.tv; ready = $TvReady } }
 function Set-Screens($b) {
   $ids = @(Get-Screens | Where-Object { -not $_.main } | ForEach-Object { $_.id }); $new = @{ projector = [string]$b.projector; hall = [string]$b.hall; stage = [string]$b.stage; tv = @{} }; $old = Get-Roles
+  if (-not $TvReady) { $new.stage = '' }
   foreach ($k in $TvParts.Keys) { $new.tv[$k] = $(if ($b.tv.$k -is [bool]) { $b.tv.$k } else { $old.tv[$k] }) }
   foreach ($k in 'projector', 'hall', 'stage') { if ($new[$k] -and $ids -notcontains $new[$k] -and $new[$k] -ne $old[$k]) { throw 'That screen is not connected now. Open this page again.' } }
   $used = @($new.projector, $new.hall, $new.stage | Where-Object { $_ }); if (@($used | Select-Object -Unique).Count -ne $used.Count) { throw 'Two of these are set to the same screen. Each one needs its own.' }
@@ -1001,7 +1006,7 @@ function Stop-Stage {
   foreach ($f in $StageFile, "$StageFile.bak") { if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue } }
 }
 function Update-Stage {
-  $t = $script:Tv; if (-not $script:ScreenSet.stage -and -not $t.proc) { return }
+  if (-not $TvReady) { return }; $t = $script:Tv; if (-not $script:ScreenSet.stage -and -not $t.proc) { return }
   if (([DateTime]::UtcNow - $t.looked).TotalSeconds -lt 2) { return }
   $t.looked = [DateTime]::UtcNow
   try {
@@ -2127,8 +2132,8 @@ function Invoke-Route($ctx) {
     'GET /stream'   { Send-Page $ctx 'index.html' }
     'GET /api/screens'  { Send-Json $ctx (Get-ScreenState) }
     'POST /api/screens' { Set-Screens (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx (Get-ScreenState) }
-    'POST /api/stage' { Set-StageWords (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx @{ ok = $true } }
-    'POST /api/stage/alert' { Send-StageAlert (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx @{ ok = $true } }
+    'POST /api/stage' { if (-not $TvReady) { Send-Json $ctx @{ error = 'Not found.' } 404; return }; Set-StageWords (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx @{ ok = $true } }
+    'POST /api/stage/alert' { if (-not $TvReady) { Send-Json $ctx @{ error = 'Not found.' } 404; return }; Send-StageAlert (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx @{ ok = $true } }
     'POST /api/screens/number' { Show-ScreenNumbers; Send-Json $ctx @{ ok = $true } }
     'GET /signs/tutorial' { Send-Page $ctx 'signs.html' $false 'signtour' }
     'GET /api/news'   { Send-Json $ctx (Get-News) }

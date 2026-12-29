@@ -18,4 +18,4 @@ Built by Blue Ridge Communications.
 | source | The program's files |
 | build-tools | What the installer and pages are built from |
 
-Version 1.25.0. What changed is in `source/Church Stream Dashboard/Version history.txt`.
+Version 1.25.1. What changed is in `source/Church Stream Dashboard/Version history.txt`.

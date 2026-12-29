@@ -121,7 +121,7 @@ main .tick{display:flex;gap:12px;align-items:center;min-height:46px;cursor:point
   <div class="row"><button class="key" id="ab-copy">Copy for support</button><button id="ab-folder">Open the program folder</button><span id="ab-msg" role="status"></span></div>
   <details id="ab-hist"><summary>What changed in each version</summary><pre></pre></details>
 </main>
-<footer><span id="ver">Version 1.25.0</span></footer>
+<footer><span id="ver">Version 1.25.1</span></footer>
 <dialog id="rdlg" aria-labelledby="r-h"><h2 id="r-h">Total reset</h2>
   <p><b>This erases:</b></p><ul><li>All three service plans, ministers and their photos</li><li>System setup and every Stream setting</li><li>The YouTube connection and the Stream Deck links</li><li>Mixer names, normal levels and buttons</li><li>Which screen is which</li></ul>
   <p><b>This stays:</b> your songs folder, pictures, pamphlets, signs, vMix and the Service Dashboard program. You can bring your plans and settings back with Undo in Settings.</p>
@@ -345,7 +345,7 @@ $('settings').onclick = async e => {
 };
 /* ---------- screens ---------- */
 const ROLE = { projector: 'Projector and preacher\u2019s TV', hall: 'Fellowship hall TV', stage: 'Preacher\u2019s TV' }; // the last one is offered only when a fourth screen is connected
-const scrName = k => k === 'projector' && scr.stage ? 'Projector' : ROLE[k] || '', roles = () => Object.keys(ROLE).filter(k => k !== 'stage' || scr.stage || scr.list.length > 3);
+const scrName = k => k === 'projector' && scr.stage ? 'Projector' : ROLE[k] || '', roles = () => Object.keys(ROLE).filter(k => k !== 'stage' || scr.stage || scr.ready && scr.list.length > 3);
 const TVP = { live: ['LIVE light', 'A red LIVE sign while the service is streaming.'], words: ['Scripture in large print', 'During the scripture reading.'], mic: ['Mic warning', 'Flashes if the minister\u2019s mic is off during the sermon.'], serving: ['Who is serving', 'Before the service starts.'], list: ['Announcements in large print', 'During the announcements.'], next: ['What comes next', 'The next part of the service, beside the clock.'], peek: ['The next slide', 'Beside the current one, during the sermon.'] };
 let scr = null; const scSay = t => { $('sc-msg').textContent = t || ''; };
 const demoScr = { list: [[1, 0, true], [2, 1920], [3, 3840]].map(([n, l, main]) => ({ n, id: 'd' + n, main: !!main, l, t: 0, w: 1920, h: 1080 })), projector: 'd2', hall: 'd3' };
@@ -354,7 +354,7 @@ function drawScreens() {
   const l = scr.list, x0 = Math.min(...l.map(s => s.l)), y0 = Math.min(...l.map(s => s.t)), W = Math.max(...l.map(s => s.l + s.w)) - x0, H = Math.max(...l.map(s => s.t + s.h)) - y0, pc = n => (n * 100).toFixed(2) + '%';
   $('sc-map').style.aspectRatio = `${W}/${H}`; $('sc-map').innerHTML = l.map(s => `<div style="left:${pc((s.l - x0) / W)};top:${pc((s.t - y0) / H)};width:${pc(s.w / W)};height:${pc(s.h / H)}"><i><b>${s.n}</b><span>${s.main ? 'This desk' : scrName(roleOf(s.id))}</span></i></div>`).join('');
   $('sc-rows').innerHTML = l.filter(s => !s.main).map(s => `<div class="srow"><div><b>Screen ${s.n}</b><p>${s.w} by ${s.h}</p></div><select data-sc="${esc(s.id)}" aria-label="Screen ${s.n}"><option value="">Not set</option>${roles().map(k => `<option value="${k}" ${roleOf(s.id) === k ? 'selected' : ''}>${scrName(k)}</option>`).join('')}</select></div>`).join('') || '<p class="lead2">Only this desk\u2019s screen is connected.</p>';
-  const free = l.filter(s => !s.main && !roleOf(s.id)); $('sc-new').hidden = !(l.length > 3 && free.length); $('sc-new').textContent = `Screen ${free.map(s => s.n).join(' and ')} is not set yet. If the preacher\u2019s TV has its own cable now, choose it below.`;
+  const free = l.filter(s => !s.main && !roleOf(s.id)); $('sc-new').hidden = !(scr.ready && l.length > 3 && free.length); $('sc-new').textContent = `Screen ${free.map(s => s.n).join(' and ')} is not set yet. If the preacher\u2019s TV has its own cable now, choose it below.`;
   $('sc-say').textContent = scr.stage ? '2 is the projector, 3 is the hall TV, and 4 is the preacher\u2019s TV' : '2 is the projector and the preacher\u2019s TV, and 3 is the hall TV'; $('sc-tv').hidden = !scr.stage; $('sc-tvl').innerHTML = Object.entries(TVP).map(([k, [t, x]]) => `<label><input type="checkbox" data-tv="${k}" ${scr.tv?.[k] ? 'checked' : ''}><b>${t}</b><small>${x}</small></label>`).join('');
 }
 async function openScreens() { view('screens'); scSay(''); $('sc-back').focus({ preventScroll: true }); try { scr = DASHBOARD_LIVE ? await call('GET', '/api/screens') : demoScr; drawScreens(); } catch (e) { scSay(e.message); } }
