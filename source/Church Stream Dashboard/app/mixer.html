@@ -194,7 +194,8 @@ async function board() {
   try {
     const view = [tab === 'full' ? 'main' : '', tab === 'full' && target !== 'main' ? target : '', tab === 'scenes' ? 'scenes' : '', one && $('chdlg').open ? `one:${one[0]}:${one[1]}` : ''].filter(Boolean).join(',');
     const r = await call('GET', `/api/mixer/board?view=${view}&since=${B.ver}&gen=${encodeURIComponent(B.gen)}&m=1`); if (r.gen !== B.gen) { B.v = {}; late = {}; }
-    Object.assign(late, r.v); for (const k in late) if (!(k in sendQ) && !sendT[k] && k !== held) { B.v[k] = late[k]; delete late[k]; } // a value that comes in during a drag waits until it ends Object.assign(B, { gen: r.gen, ver: r.ver, wait: r.wait, mtr: r.mtr || {}, scene: r.scene, version: r.version }); if (r.scenes) B.scenes = r.scenes;
+    Object.assign(late, r.v); for (const k in late) if (!(k in sendQ) && !sendT[k] && k !== held) { B.v[k] = late[k]; delete late[k]; } // a value that comes in during a drag waits until it ends
+    Object.assign(B, { gen: r.gen, ver: r.ver, wait: r.wait, mtr: r.mtr || {}, scene: r.scene, version: r.version }); if (r.scenes) B.scenes = r.scenes;
     tab === 'full' ? drawFull() : tab === 'scenes' ? drawScenes() : 0; drawOne(); drawSig();
   } catch (e) { if (tab !== 'easy') { failed = e.message; draw(); poll(); } }
   bBusy = false;
@@ -228,7 +229,7 @@ $('scl').onclick = async e => { const { rec, sto } = e.target.dataset, bk = scb;
 for (const [id, d, t] of [['sc-prev', 'prev', 'previous'], ['sc-next', 'next', 'next']]) $(id).onclick = async () => { if (await ask(`Go to the ${t} scene?`, 'Every fader, mic and send on the mixer changes right away. There is no undo.', 'Go to it')) scene({ do: d }, 'Scene recalled'); };
 
 async function act(p, b, quick) { quick?.(); draw(); try { await call('POST', p, b); } catch (e) { toast(e.message); } setTimeout(poll, 130); }
-const arm = (k, f) => { if (armed === k) { clearTimeout(armT); armed = ''; f(); return; } armed = k; clearTimeout(armT); armT = setTimeout(() => { armed = ''; draw(); }, 4000); draw(); };
+let armAt = 0; const arm = (k, f) => { if (armed === k && Date.now() - armAt < 450) return; armAt = Date.now(); if (armed === k) { clearTimeout(armT); armed = ''; f(); return; } armed = k; clearTimeout(armT); armT = setTimeout(() => { armed = ''; draw(); }, 4000); draw(); };
 const only = l => { const all = mics().map(c => c.n), on = l.filter(n => all.includes(n)); return act('/api/mixer/mics', { on, off: all.filter(n => !on.includes(n)) }, () => mics().forEach(c => { c.on = on.includes(c.n); })); };
 $('board').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
@@ -276,6 +277,7 @@ const beside = () => { try { return DASHBOARD_LIVE && opener && !opener.closed &
 async function settings(x) {
   try {
     if (beside()) { opener.postMessage({ mixer: x }, location.origin); await new Promise(ok => setTimeout(ok, 500)); }
+    else if (DASHBOARD_LIVE && (await navigator.locks?.query())?.held.some(l => l.name === 'stream')) { const c = new BroadcastChannel('gs'); c.postMessage({ mixer: x }); await new Promise(ok => setTimeout(ok, 500)); c.close(); } // Stream is open somewhere else, and saves it with its own
     else { const p = await call('GET', '/api/plan') || { v: 14 }; p.settings = { ...p.settings, ...x }; await call('POST', '/api/plan', p); }
     set = { ...set, ...x }; poll(); return true;
   } catch (e) { toast(e.message); return false; }

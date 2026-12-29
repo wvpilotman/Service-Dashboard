@@ -1,6 +1,27 @@
 SERVICE DASHBOARD - VERSION HISTORY
 Built by Blue Ridge Communications
 
+VERSION 1.22.0 - December 29, 2026
+  - Live picture: the Stream screen now shows what is on the hall TV and stream as it happens.
+  - Finish up: after the last part, one window ends the stream, turns off the mics, closes the
+    slides and closes the dashboard.
+  - Songs that will not open: the number and title go up by themselves, and a song that was moved
+    or renamed is found again.
+  - Tapped the wrong part: press Undo to go right back. A double click no longer goes live or ends
+    the stream.
+  - Open vMix: one button opens it with the church's preset, and another turns the hall TV back on.
+  - Keeps going: if the dashboard's helper ever stops, it restarts by itself in the same window.
+    Plans are saved more safely, and a damaged file is replaced with the one before it.
+  - Safe copy: one is made by itself each week when Check everything passes.
+  - Mics by themselves: Settings can switch the mics for each part of the service. It is off until
+    you turn it on.
+  - Mixer: sound meters and scene names update again.
+  - One window: opening Stream twice no longer causes trouble.
+
+VERSION 1.21.0 - December 29, 2026
+  - Songs without a PowerPoint: when a search finds few or no songs, press Skip PowerPoint. The
+    screen shows the song's number and title in large letters.
+
 VERSION 1.20.1 - December 28, 2026
   - Songs: ready for a folder numbered from the songbook. Type a number and that song comes first.
 

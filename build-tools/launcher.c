@@ -1,5 +1,5 @@
 // Service Dashboard.exe - starts the local helper, which opens the home screen.
-//   (nothing)   start, or reopen the window if it is already running
+//   (nothing)   start, or reopen the window if it is already running; stays to restart the helper if it crashes
 //   /running    exit 0 if it is running, 1 if not
 //   /stop       ask it to close, exit 0 once it has
 //   /stage and /number are in stage.h
@@ -10,8 +10,9 @@
 #include "stage.h"
 static wchar_t head[256] = L"X-Dashboard: 1\r\n";
 // The running helper only listens to someone who can read its key file.
+static wchar_t keyFile[MAX_PATH + 32];
 static void key(const wchar_t *dir) {
-  wchar_t f[MAX_PATH + 32]; char k[128]; DWORD n = 0; swprintf(f, MAX_PATH + 32, L"%.259ls\\app\\session.key", dir);
+  wchar_t *f = keyFile; char k[128]; DWORD n = 0; swprintf(f, MAX_PATH + 32, L"%.259ls\\app\\session.key", dir);
   HANDLE h = CreateFileW(f, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL); if (h == INVALID_HANDLE_VALUE) return;
   if (ReadFile(h, k, sizeof k - 1, &n, NULL) && n) { k[n] = 0; for (DWORD i = 0; i < n; i++) if (k[i] <= ' ' || k[i] == ';') { k[i] = 0; break; } swprintf(head, 256, L"X-Dashboard: 1\r\nCookie: gsdash=%hs\r\n", k); }
   CloseHandle(h);
@@ -35,9 +36,15 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE p, PWSTR args, int show) {
   const wchar_t *stop = wcsstr(args, L"/stop");
   if (stop) {
     const wchar_t *q = wcschr(stop, L'"'); // /stop "folder"
-    if (q) { wchar_t d[MAX_PATH]; wcsncpy(d, q + 1, MAX_PATH - 1); d[MAX_PATH - 1] = 0; wchar_t *e = wcschr(d, L'"'); if (e) *e = 0; key(d); }
+    const wchar_t *f = q ? q + 1 : stop + 5; while (!q && *f == L' ') f++;
+    if (*f) { wchar_t d[MAX_PATH]; wcsncpy(d, f, MAX_PATH - 1); d[MAX_PATH - 1] = 0; wchar_t *e = q ? wcschr(d, L'"') : NULL; if (e) *e = 0; key(d); }
+    // Its last act is to delete its key file, so that is watched; older copies are asked over the web.
+    int had = keyFile[0] && GetFileAttributesW(keyFile) != INVALID_FILE_ATTRIBUTES;
     ask(L"POST", L"/api/quit");
-    for (int i = 0; i < 20; i++) { if (!ask(L"GET", L"/api/apps")) { endStage(); return 0; } Sleep(250); }
+    for (int i = 0; i < 80; i++) {
+      if (had ? GetFileAttributesW(keyFile) == INVALID_FILE_ATTRIBUTES : !ask(L"GET", L"/api/apps")) { endStage(); return 0; }
+      Sleep(250); if (had && i % 20 == 19 && !ask(L"GET", L"/api/hello")) { endStage(); return 0; }
+    }
     return 1;
   }
   wchar_t dir[MAX_PATH], sys[MAX_PATH], script[MAX_PATH + 32], cmd[1400];
@@ -46,13 +53,17 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE p, PWSTR args, int show) {
   swprintf(script, MAX_PATH + 32, L"%ls\\app\\server.ps1", dir);
   if (GetFileAttributesW(script) == INVALID_FILE_ATTRIBUTES) return fail(L"Part of the software is missing. Run the Service Dashboard setup again.");
   GetSystemDirectoryW(sys, MAX_PATH);
-  swprintf(cmd, 1400, L"\"%ls\\WindowsPowerShell\\v1.0\\powershell.exe\" -NoProfile -ExecutionPolicy Bypass -STA -File \"%ls\"", sys, script);
-  STARTUPINFOW si = { sizeof si }; PROCESS_INFORMATION pi;
-  wchar_t title[] = L"Service Dashboard helper"; si.lpTitle = title; si.dwFlags = STARTF_USESHOWWINDOW; si.wShowWindow = SW_SHOWMINNOACTIVE;
-  if (!CreateProcessW(NULL, cmd, NULL, NULL, FALSE, CREATE_NEW_CONSOLE, NULL, dir, &si, &pi)) return fail(L"Windows could not start the software. Restart the PC and try again.");
-  DWORD code = 0; int ended = WaitForSingleObject(pi.hProcess, 12000) == WAIT_OBJECT_0;
-  if (ended) GetExitCodeProcess(pi.hProcess, &code);
-  CloseHandle(pi.hThread); CloseHandle(pi.hProcess);
-  if (ended && code) return fail(L"The software started and then stopped.\n\nTo see why, open \"Start Dashboard\" in the George Street folder and send a photo of the message to Blue Ridge Communications.");
-  return 0;
+  // Stays in the background while the helper runs. If the helper ever stops by itself, it is started
+  // again with the same key, so the window that is open carries on where it was.
+  for (int again = 0;; again++) {
+    swprintf(cmd, 1400, L"\"%ls\\WindowsPowerShell\\v1.0\\powershell.exe\" -NoProfile -ExecutionPolicy Bypass -STA -File \"%ls\"%ls", sys, script, again ? L" -Resume" : L"");
+    STARTUPINFOW si = { sizeof si }; PROCESS_INFORMATION pi; DWORD code = 0, began = GetTickCount();
+    wchar_t title[] = L"Service Dashboard helper"; si.lpTitle = title; si.dwFlags = STARTF_USESHOWWINDOW; si.wShowWindow = SW_SHOWMINNOACTIVE;
+    if (!CreateProcessW(NULL, cmd, NULL, NULL, FALSE, CREATE_NEW_CONSOLE, NULL, dir, &si, &pi)) return fail(L"Windows could not start the software. Restart the PC and try again.");
+    WaitForSingleObject(pi.hProcess, INFINITE); GetExitCodeProcess(pi.hProcess, &code);
+    CloseHandle(pi.hThread); CloseHandle(pi.hProcess);
+    if (!code) return 0;
+    if (GetTickCount() - began < 12000 || again >= 20) return fail(L"The software started and then stopped.\n\nTo see why, open \"Start Dashboard\" in the George Street folder and send a photo of the message to Blue Ridge Communications.");
+    Sleep(400);
+  }
 }

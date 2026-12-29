@@ -1,10 +1,10 @@
 # Church Stream Dashboard - local helper.
 # Serves the dashboard to this PC only and passes commands to vMix, PowerPoint and the mixer.
 # Works with the Windows PowerShell 5.1 that ships with Windows 10 and 11.
-param([int]$Port = 8770, [switch]$NoBrowser)
+param([int]$Port = 8770, [switch]$NoBrowser, [switch]$Resume)
 
 $ErrorActionPreference = 'Stop'
-$Version   = '1.20.1'
+$Version   = '1.22.0'
 $AppDir    = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root      = Split-Path -Parent $AppDir
 $SlidesDir = Join-Path $Root 'Slides'
@@ -28,12 +28,13 @@ $MediaTypes = @{ '.mp4'='Video'; '.mov'='Video'; '.wmv'='Video'; '.avi'='Video';
 # Only these vMix functions can be sent.
 $AllowedFn = 'PreviewInput','Fade','Cut','FadeToBlack','StartStreaming','StopStreaming',
   'StartRecording','StopRecording','AudioOn','AudioOff','SetVolume','SetMasterVolume',
-  'MasterAudioOn','MasterAudioOff','OverlayInput1In','OverlayInput1Out','SetText','Restart','Play','Pause'
+  'MasterAudioOn','MasterAudioOff','OverlayInput1In','OverlayInput1Out','SetText','Restart','Play','Pause','FullscreenOn'
 
 $script:VmixHost = '127.0.0.1'
 $script:VmixPort = 8088
 $script:VmixDownUntil = [DateTime]::MinValue
 $script:VmixLastError = ''
+$script:VmixGone = $false
 $script:ThumbGen = [Guid]::NewGuid().ToString('N')
 $script:GenDeck = ''
 $script:Booted = $false
@@ -41,6 +42,36 @@ $script:SongsDir = $DefaultSongs
 $script:SongList = @()
 $script:SongOpen = @{}      # presentation name as PowerPoint reports it -> song file
 $script:MessageName = ''    # the message presentation, so songs can hand back to it
+
+# ---------- Files that must not be lost ----------
+# Written beside the old one, then swapped in, and the one before is kept. If the power goes out
+# half way through, or Windows leaves the file blank, the one before is used.
+function Write-Whole([string]$file, [string]$text) {
+  $tmp = "$file.tmp"; $b = $Utf8.GetBytes($text); $s = New-Object IO.FileStream($tmp, [IO.FileMode]::Create); try { $s.Write($b, 0, $b.Length); $s.Flush($true) } finally { $s.Close() }
+  if (Test-Path -LiteralPath $file) { try { [IO.File]::Replace($tmp, $file, "$file.bak"); return } catch { } }
+  Move-Item -LiteralPath $tmp -Destination $file -Force
+}
+function Test-Whole([string]$file) { try { return $null -ne ([IO.File]::ReadAllText($file, $Utf8) | ConvertFrom-Json) } catch { return $false } }
+function Repair-Whole([string]$file) {
+  if ((Test-Whole $file) -or -not (Test-Whole "$file.bak")) { return }
+  if (Test-Path -LiteralPath $file) { Copy-Item -LiteralPath $file -Destination "$file.damaged" -Force } else { return } # removed on purpose, as by a reset
+  Copy-Item -LiteralPath "$file.bak" -Destination $file -Force; Write-Log "$(Split-Path -Leaf $file) was damaged, so the copy before it was used."
+}
+
+# ---------- Problem log ----------
+# What went wrong and when, for whoever looks after this. The same thing over and over is written once.
+$LogFile = Join-Path $AppDir 'problems.txt'
+$script:LogLast = ''; $script:LogSame = 0; $script:LogAt = [DateTime]::MinValue
+function Write-Log([string]$text) {
+  try {
+    $t = ($text -replace '[\x00-\x1f]+', ' ').Trim(); if ($t.Length -gt 400) { $t = $t.Substring(0, 400) }
+    if ($t -eq $script:LogLast -and ([DateTime]::UtcNow - $script:LogAt).TotalMinutes -lt 10) { return }
+    $script:LogLast = $t; $script:LogAt = [DateTime]::UtcNow
+    if ((Test-Path -LiteralPath $LogFile) -and (Get-Item -LiteralPath $LogFile).Length -gt 200KB) { $l = [IO.File]::ReadAllLines($LogFile, $Utf8); [IO.File]::WriteAllLines($LogFile, [string[]]@($l | Select-Object -Last 700), $Utf8) }
+    [IO.File]::AppendAllText($LogFile, (Get-Date).ToString('yyyy-MM-dd HH:mm:ss') + '  ' + $t + "`r`n", $Utf8)
+  } catch { }
+}
+function Get-LogTail { try { if (Test-Path -LiteralPath $LogFile) { return @([IO.File]::ReadAllLines($LogFile, $Utf8) | Select-Object -Last 25) } } catch { }; return @() }
 
 function Read-Songs {
   $base = $script:SongsDir.TrimEnd('\', '/')
@@ -52,6 +83,7 @@ function Read-Songs {
 $script:MixerHost = ''
 $script:Mix = $null
 $script:MixDownUntil = [DateTime]::MinValue
+$script:MixTry = $null
 
 function Read-Settings {
   $script:MixerHost = ''
@@ -74,8 +106,13 @@ function Read-Settings {
 }
 
 # ---------- vMix ----------
+function Test-Port([string]$name, [int]$port, [int]$ms) { $c = New-Object Net.Sockets.TcpClient; try { return [bool]($c.ConnectAsync($name, $port).Wait($ms) -and $c.Connected) } catch { return $false } finally { $c.Close() } }
 function Invoke-Vmix([string]$Query, [bool]$IsPoll) {
   if ($IsPoll -and [DateTime]::UtcNow -lt $script:VmixDownUntil) { throw $script:VmixLastError }
+  if ($script:VmixGone -and -not (Test-Port $script:VmixHost $script:VmixPort 200)) { # asked quickly first, because Windows takes a second or two to say no
+    $script:VmixDownUntil = [DateTime]::UtcNow.AddSeconds(2); $script:VmixLastError = "Can't reach vMix at $($script:VmixHost):$($script:VmixPort)."; throw $script:VmixLastError
+  }
+  $script:VmixGone = $false
   $url = 'http://{0}:{1}/api/{2}' -f $script:VmixHost, $script:VmixPort, $Query
   $req = [Net.HttpWebRequest][Net.WebRequest]::Create($url)
   $req.Timeout = 2500; $req.ReadWriteTimeout = 2500; $req.Proxy = $null; $req.AllowAutoRedirect = $false
@@ -97,12 +134,32 @@ function Invoke-Vmix([string]$Query, [bool]$IsPoll) {
       throw "vMix refused that command (error $code)."
     }
     # Wait a little between retries so PowerPoint controls stay quick while vMix is closed.
-    $script:VmixDownUntil = [DateTime]::UtcNow.AddSeconds(4)
+    $script:VmixDownUntil = [DateTime]::UtcNow.AddSeconds(3); $script:VmixGone = $true
     $script:VmixLastError = "Can't reach vMix at $($script:VmixHost):$($script:VmixPort)."
     throw $script:VmixLastError
   }
   if ($moved) { throw 'vMix is asking for a password. Keep the password, and in vMix Settings, Web Controller, tick Allow software on this computer access without login.' }
   return $text
+}
+
+# Opens vMix with the preset it had last time, so nobody has to go looking for it.
+$PresetFile = Join-Path $AppDir 'vmix-preset.txt'
+$script:Preset = ''; if (Test-Path -LiteralPath $PresetFile) { try { $script:Preset = [IO.File]::ReadAllText($PresetFile, $Utf8).Trim() } catch { } }
+function Save-Preset([string]$xml) {
+  if ($xml -notmatch '<preset>([^<]+)</preset>') { return }
+  $p = [Net.WebUtility]::HtmlDecode($Matches[1]).Trim(); if ($p -ceq $script:Preset -or $p -notmatch '^[A-Za-z]:\\.+\.vmix$') { return }
+  $script:Preset = $p; try { [IO.File]::WriteAllText($PresetFile, $p, $Utf8) } catch { }
+}
+function Get-VmixExe {
+  foreach ($r in ${env:ProgramFiles(x86)}, $env:ProgramFiles, $env:ProgramW6432) { foreach ($n in 'vMix64.exe', 'vMix.exe') { if ($r) { $f = Join-Path $r "vMix\$n"; if (Test-Path -LiteralPath $f) { return $f } } } }
+  return ''
+}
+function Open-Vmix {
+  if ('127.0.0.1', 'localhost' -notcontains $script:VmixHost) { throw 'vMix is on another PC, so open it there.' }
+  if (@(Get-Process -Name 'vMix', 'vMix64' -ErrorAction SilentlyContinue).Count) { throw 'vMix is already open. If it is still loading, give it a minute. If not, check that its Web Controller is on.' }
+  $exe = Get-VmixExe; if (-not $exe) { throw 'vMix was not found in its usual place. Open it from its own icon.' }
+  if ($script:Preset -and (Test-Path -LiteralPath $script:Preset -PathType Leaf)) { Start-Process -FilePath $exe -ArgumentList "`"$($script:Preset)`"" -WorkingDirectory (Split-Path -Parent $exe) } else { Start-Process -FilePath $exe -WorkingDirectory (Split-Path -Parent $exe) }
+  $script:VmixDownUntil = [DateTime]::MinValue
 }
 
 # ---------- Test mode ----------
@@ -155,6 +212,7 @@ function Get-Shot([string]$key) {
 }
 
 # ---------- PowerPoint ----------
+$PptBusy = '0x80010001|0x8001010A|busy|rejected'
 function Get-PptApp {
   try { return [Runtime.InteropServices.Marshal]::GetActiveObject('PowerPoint.Application') } catch { return $null }
 }
@@ -179,6 +237,7 @@ function Open-Deck($app, [string]$Path, [int]$ReadOnly, [int]$Window) {
   try { $was = [int]$app.AutomationSecurity; $app.AutomationSecurity = 3; $off = ([int]$app.AutomationSecurity -eq 3) } catch { }
   if (-not $off -and '.pptx', '.ppsx' -notcontains [IO.Path]::GetExtension($Path).ToLower()) { throw 'This older or macro file could not be opened safely. Save it as .pptx and try again.' }
   try { return $app.Presentations.Open($Path, $ReadOnly, 0, $Window) }
+  catch { if ($_.Exception.Message -match $PptBusy) { throw }; Write-Log "PowerPoint could not open $Path. $($_.Exception.Message)"; throw "PowerPoint could not open $([IO.Path]::GetFileName($Path)). Open it in PowerPoint yourself to see why." }
   finally { if ($null -ne $was) { try { $app.AutomationSecurity = $was } catch { } } }
 }
 
@@ -236,6 +295,10 @@ function Start-Welcome([string]$mode, [bool]$again) {
   return @{ show = $true }
 }
 
+# Songs are opened here with no editing window. One with a window was opened by a person, who may
+# have changes in it, so it is never closed without saving.
+function Test-Theirs($deck) { try { return ([int]$deck.Windows.Count -gt 0) } catch { return $false } }
+
 # Starts a slide show, then ends any other, so the projector never drops to the desktop in between.
 function Start-Show($app, $deck, [string]$mode, [int]$from) {
   $name = [string]$deck.FullName
@@ -270,7 +333,7 @@ function Start-Show($app, $deck, [string]$mode, [int]$from) {
   foreach ($k in @($script:SongOpen.Keys)) {
     if ($k -eq $name) { continue }
     $d = Find-Deck $app $k
-    if ($d) { $d.Saved = -1; [void]$d.Close() }
+    if ($d -and -not (Test-Theirs $d)) { $d.Saved = -1; [void]$d.Close() }
     $script:SongOpen.Remove($k)
   }
   $script:ThumbGen = [Guid]::NewGuid().ToString('N')
@@ -302,7 +365,7 @@ function Close-Slides {
     }
     foreach ($d in $ours) {
       try {
-        if ($script:SongOpen.ContainsKey([string]$d.FullName)) { $d.Saved = -1 }
+        if ($script:SongOpen.ContainsKey([string]$d.FullName) -and -not (Test-Theirs $d)) { $d.Saved = -1 }
         if ([int]$d.Saved -ne 0) { [void]$d.Close() }
       } catch { }
     }
@@ -342,9 +405,10 @@ function Test-LastClick($deck, $view) {
 function Clear-Black($show) { if ($show -and [int]$show.View.State -eq 3) { $show.View.State = 1 } }
 
 function Get-PptState {
-  Update-Camera
-  Update-Signs
-  $s = @{ signs = @($script:Sign.win.Keys); camera = $script:Cam.status; cameraWhy = $script:Cam.why; cameraNote = $script:Cam.note; test = (Test-Testing); open = $false; show = $false; slide = 0; total = 0; name = ''; title = ''; notes = '';
+  try { Update-Camera } catch { Write-Log "Camera window: $($_.Exception.Message)" }
+  try { Update-Signs } catch { Write-Log "Signs: $($_.Exception.Message)" }
+  Update-Hall
+  $s = @{ hall = $script:Hall.mode; signs = @($script:Sign.win.Keys); camera = $script:Cam.status; cameraWhy = $script:Cam.why; cameraNote = $script:Cam.note; test = (Test-Testing); open = $false; show = $false; slide = 0; total = 0; name = ''; title = ''; notes = '';
           nextTitle = ''; black = $false; ended = $false; last = $false; focus = $true; song = ''; card = $script:WelcomeCard; message = ''; gen = $script:ThumbGen }
   $app = Get-PptApp
   $deck = Get-PptDeck $app
@@ -689,6 +753,70 @@ function Update-Camera {
   elseif ($script:Cam.status -eq 'starting' -and $age -gt 15) { Use-Mirror 'The camera did not start in time.' }
 }
 
+# ---------- Live picture of the hall TV ----------
+# A small copy of the hall TV's screen for the dashboard, several times a second. It is taken on its
+# own thread, only while a page is asking, so it never holds up a slide. If that screen is not known
+# or cannot be copied, vMix is asked for a still of its output every couple of seconds instead.
+$HallScript = @'
+param($H)
+$ErrorActionPreference = 'Stop'
+$ok = $false; $enc = $null; $par = $null; $dark = 0; $useStill = [DateTime]::MinValue; $lastStill = [DateTime]::MinValue; $still = $null; $no = 0
+try { . ([scriptblock]::Create("Add-Type -AssemblyName System.Drawing; `$enc = [Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { `$_.MimeType -eq 'image/jpeg' } | Select-Object -First 1; `$par = New-Object Drawing.Imaging.EncoderParameters 1; `$par.Param[0] = New-Object Drawing.Imaging.EncoderParameter ([Drawing.Imaging.Encoder]::Quality), ([long]72)")); $ok = $true } catch { } # made here, so a PC without picture support still gets the stills
+function Get-Screenful($b) {
+  $w = $b.r - $b.l; $t = $b.b - $b.t; $big = New-Object Drawing.Bitmap $w, $t; $small = New-Object Drawing.Bitmap 640, ([int](640 * $t / $w))
+  try {
+    $g = [Drawing.Graphics]::FromImage($big); try { $g.CopyFromScreen($b.l, $b.t, 0, 0, $big.Size) } finally { $g.Dispose() }
+    $g = [Drawing.Graphics]::FromImage($small); try { $g.InterpolationMode = 'Bilinear'; $g.DrawImage($big, 0, 0, $small.Width, $small.Height) } finally { $g.Dispose() }
+    $lit = $false; foreach ($x in 60, 200, 320, 440, 580) { foreach ($y in 40, 120, 180, 240, 320) { if (-not $lit -and $y -lt $small.Height) { $c = $small.GetPixel($x, $y); if ($c.R + $c.G + $c.B -gt 36) { $lit = $true } } } }
+    $ms = New-Object IO.MemoryStream; $small.Save($ms, $enc, $par); return @{ jpg = $ms.ToArray(); lit = $lit }
+  } finally { $big.Dispose(); $small.Dispose() }
+}
+function Get-Still {
+  if (([DateTime]::UtcNow - $script:lastStill).TotalMilliseconds -lt 1800) { return $script:still }
+  $script:lastStill = [DateTime]::UtcNow; $script:no = 1 - $script:no; $f = "$($H.file)-$($script:no).jpg"
+  Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue
+  $r = [Net.HttpWebRequest][Net.WebRequest]::Create($H.vmix + '?Function=Snapshot&Value=' + [Uri]::EscapeDataString($f)); $r.Timeout = 1500; $r.Proxy = $null; $r.GetResponse().Close()
+  for ($i = 0; $i -lt 12; $i++) { # vMix writes the file a moment later; a whole one ends in FF D9
+    Start-Sleep -Milliseconds 120
+    try { $b = [IO.File]::ReadAllBytes($f); if ($b.Length -gt 200 -and $b[$b.Length - 2] -eq 0xFF -and $b[$b.Length - 1] -eq 0xD9) { $script:still = $b; return $b } } catch { }
+  }
+  return $script:still
+}
+while (-not $H.quit) {
+  if (([DateTime]::UtcNow - $H.want).TotalSeconds -gt 3) { $H.mode = ''; $H.jpg = $null; Start-Sleep -Milliseconds 120; continue }
+  $sw = [Diagnostics.Stopwatch]::StartNew(); $jpg = $null; $why = ''; $now = [DateTime]::UtcNow; $box = $H.box
+  if ($ok -and $box -and $now -gt $useStill) {
+    try {
+      $p = Get-Screenful $box; $jpg = $p.jpg; $H.mode = 'screen'
+      if ($p.lit) { $dark = 0 } elseif (-not $dark) { $dark = 1; $darkAt = $now }
+      elseif (($now - $darkAt).TotalSeconds -gt 3) { $dark = 0; try { $s = Get-Still; if ($s -and $s.Length -gt 14000) { $useStill = $now.AddSeconds(60); $jpg = $s } } catch { } } # a full screen window can copy as black
+    } catch { $why = $_.Exception.Message; $useStill = $now.AddSeconds(5) }
+  }
+  if (-not $jpg) { try { $jpg = Get-Still; if ($jpg) { $H.mode = 'vmix' } } catch { $why = $_.Exception.Message; $still = $null; $jpg = $null } }
+  $H.why = $why; $H.jpg = $jpg; if (-not $jpg) { $H.mode = 'none' }
+  Start-Sleep -Milliseconds ([int][Math]::Max(110, [Math]::Min(1000, 3 * $sw.ElapsedMilliseconds))) # a slow PC gets fewer pictures, not more work
+}
+'@
+$script:Hall = [hashtable]::Synchronized(@{ box = $null; vmix = ''; file = (Join-Path $ThumbDir 'hall'); mode = ''; why = ''; quit = $false; jpg = $null; want = [DateTime]::MinValue })
+$script:HallRun = $null; $script:HallAt = [DateTime]::MinValue
+function Update-Hall { # where the hall TV is can change, so it is looked up again now and then
+  if (([DateTime]::UtcNow - $script:HallAt).TotalSeconds -lt 10) { return }
+  $script:HallAt = [DateTime]::UtcNow; $b = $null; try { $b = Get-RoleScreen 'hall' } catch { }
+  $script:Hall.box = $(if ($b) { @{ l = $b.l; t = $b.t; r = $b.r; b = $b.b } } else { $null })
+  $script:Hall.vmix = 'http://{0}:{1}/api/' -f $script:VmixHost, $script:VmixPort
+}
+function Start-Hall {
+  Update-Hall
+  if (-not $script:HallRun -or [string]$script:HallRun.InvocationStateInfo.State -ne 'Running') {
+    $script:HallRun = [PowerShell]::Create(); [void]$script:HallRun.AddScript($HallScript).AddArgument($script:Hall); [void]$script:HallRun.BeginInvoke()
+  }
+}
+function Send-Hall($ctx) {
+  $script:Hall.want = [DateTime]::UtcNow; Start-Hall
+  for ($i = 0; $i -lt 6 -and -not $script:Hall.jpg; $i++) { Start-Sleep -Milliseconds 50 }
+  $b = $script:Hall.jpg; if ($b) { Send-Bytes $ctx 200 'image/jpeg' $b } else { Send-Json $ctx @{ error = 'No picture.' } 404 }
+}
+
 # ---------- What is new, once after an update ----------
 $SeenFile = Join-Path $AppDir 'seen.txt'
 function Set-Seen { [IO.File]::WriteAllText($SeenFile, $Version, $Utf8) }
@@ -766,8 +894,7 @@ function Read-ScreenSet {
   $script:ScreenSet = $s
 }
 function Save-ScreenSet($new) {
-  [IO.File]::WriteAllText("$ScreenFile.tmp", (ConvertTo-Json @{ projector = $new.projector; hall = $new.hall } -Compress), $Utf8)
-  Move-Item -LiteralPath "$ScreenFile.tmp" -Destination $ScreenFile -Force; Read-ScreenSet
+  Write-Whole $ScreenFile (ConvertTo-Json @{ projector = $new.projector; hall = $new.hall } -Compress); Read-ScreenSet; $script:HallAt = [DateTime]::MinValue
 }
 # This desk is 1. The others follow Windows' own numbers.
 function Get-ScreenList {
@@ -926,7 +1053,7 @@ function Get-SignState {
 function Save-Signs([string]$raw) {
   [void]($raw | ConvertFrom-Json)
   if (-not (Test-Path -LiteralPath $SignDir)) { [void](New-Item -ItemType Directory -Path $SignDir) }
-  [IO.File]::WriteAllText("$SignFile.tmp", $raw, $Utf8); Move-Item -LiteralPath "$SignFile.tmp" -Destination $SignFile -Force
+  Write-Whole $SignFile $raw
   # Pictures no longer on any slide go to the Recycle Bin after a week.
   foreach ($f in @(Get-ChildItem -LiteralPath $SignDir -Filter '*.jpg' -File)) { if (-not $raw.Contains($f.BaseName) -and ([DateTime]::UtcNow - $f.LastWriteTimeUtc).TotalDays -gt 7) { try { Send-ToBin $f.FullName } catch { } } }
 }
@@ -997,7 +1124,7 @@ function Convert-MixSet($b) { # keeps only what belongs there
 }
 function Save-MixSet($b) {
   $o = Convert-MixSet $b
-  [IO.File]::WriteAllText("$MixFile.tmp", (ConvertTo-Json $o -Depth 5 -Compress), $Utf8); Move-Item -LiteralPath "$MixFile.tmp" -Destination $MixFile -Force
+  Write-Whole $MixFile (ConvertTo-Json $o -Depth 5 -Compress)
   $script:MixSet = $o
 }
 function Test-MixerNumber($n) { if ("$n" -notmatch '^\d{1,2}$' -or [int]$n -ge $MixerChannels) { throw 'There is no such mixer channel.' }; return [int]$n }
@@ -1151,8 +1278,9 @@ function Get-SafeList {
   return @{ list = @($l); mixer = [bool]$script:MixerHost }
 }
 function Save-Safe($b) {
+  if ($b.auto -eq $true) { $last = @((Get-SafeList).list | Where-Object { $_.auto })[0]; if ($last -and ([DateTime]::UtcNow - ([DateTime]$last.at).ToUniversalTime()).TotalDays -lt 6) { return @{ id = '' } } }
   $id = (Get-Date).ToString('yyyy-MM-dd HHmmss'); $d = Join-Path $SafeDir $id; [void](New-Item -ItemType Directory -Path $d -Force)
-  $a = @{ id = $id; at = (Get-Date).ToString('o'); preset = ''; config = 0; mixer = 0; dash = $false; notes = @() }
+  $a = @{ id = $id; at = (Get-Date).ToString('o'); preset = ''; config = 0; mixer = 0; dash = $false; auto = ($b.auto -eq $true); notes = @() }
   foreach ($f in $PlanFile, $MixFile, $ScreenFile, $AppsFile) { if (Test-Path -LiteralPath $f) { Copy-Item -LiteralPath $f -Destination $d; $a.dash = $true } }
   $x = ''; try { $x = Invoke-Vmix '' $false } catch { }
   if ($x) {
@@ -1168,7 +1296,8 @@ function Save-Safe($b) {
     if ($v.Count -gt 200) { [IO.File]::WriteAllText((Join-Path $d 'mixer-values.json'), (ConvertTo-Json $v -Compress), $Utf8); $a.mixer = $v.Count; if ($b.asked -and $v.Count -lt [int]$b.asked * .95) { $a.notes += "The mixer answered $($v.Count) of $([int]$b.asked) settings, so make the copy again." } } else { $a.notes += 'The mixer did not answer, so it was not copied.' }
   } else { $a.notes += 'The mixer was not connected, so it was not copied.' }
   [IO.File]::WriteAllText((Join-Path $d 'about.json'), (ConvertTo-Json $a -Depth 4), $Utf8)
-  foreach ($o in @(Get-ChildItem -LiteralPath $SafeDir -Directory | Where-Object { $_.Name -match '^\d{4}-\d\d-\d\d \d{6}$' } | Sort-Object Name -Descending | Select-Object -Skip 10)) { Remove-Item -LiteralPath $o.FullName -Recurse -Force }
+  # The ten newest made by hand and the four newest automatic ones are kept, so neither pushes out the other.
+  $all = @((Get-SafeList).list); foreach ($o in @($all | Where-Object { -not $_.auto } | Select-Object -Skip 10) + @($all | Where-Object { $_.auto } | Select-Object -Skip 4)) { if ([string]$o.id -match '^\d{4}-\d\d-\d\d \d{6}$') { Remove-Item -LiteralPath (Join-Path $SafeDir ([string]$o.id)) -Recurse -Force } }
   return $a
 }
 function Restore-Safe($b) {
@@ -1260,10 +1389,16 @@ function Connect-Mixer {
   if ($script:Mix) { return }
   $msg = $(if ($script:MixMsgFor -eq $script:MixerHost) { $script:MixMsg } else { Get-MixerFail }); $script:MixMsg = $msg; $script:MixMsgFor = $script:MixerHost
   if ([DateTime]::UtcNow -lt $script:MixDownUntil) { throw $msg }
-  $tcp = New-Object Net.Sockets.TcpClient
-  $ok = $false
-  try { $ok = $tcp.ConnectAsync($script:MixerHost, 49280).Wait(800) } catch { }
-  if (-not $ok) { try { $tcp.Close() } catch { }; $script:MixDownUntil = [DateTime]::UtcNow.AddSeconds(10); throw $msg }
+  # The try carries on by itself between looks, so a mixer that is off never holds up the slides.
+  $try = $script:MixTry; $ok = $false
+  if ($try -and $try.to -ne $script:MixerHost) { try { $try.tcp.Close() } catch { }; $try = $null }
+  if (-not $try) { $tcp = New-Object Net.Sockets.TcpClient; $try = @{ to = $script:MixerHost; tcp = $tcp; at = [DateTime]::UtcNow; task = $null }; try { $try.task = $tcp.ConnectAsync($script:MixerHost, 49280) } catch { } }
+  try { $ok = $try.task.Wait(200) -and $try.tcp.Connected } catch { }
+  $script:MixTry = $null; $tcp = $try.tcp
+  if (-not $ok) {
+    if ($try.task -and -not $try.task.IsCompleted -and ([DateTime]::UtcNow - $try.at).TotalSeconds -lt 3) { $script:MixTry = $try } else { try { $tcp.Close() } catch { }; $script:MixDownUntil = [DateTime]::UtcNow.AddSeconds(8) }
+    throw $msg
+  }
   $tcp.NoDelay = $true; $tcp.SendTimeout = 800
   $ch = @{}
   $script:Mix = @{ tcp = $tcp; stream = $tcp.GetStream(); buf = ''; heard = [DateTime]::UtcNow; asked = [DateTime]::MinValue; count = 0; ch = $ch; out = @{}; v = @{}; at = @{}; ver = 1; gen = (New-Code).Substring(0, 8); q = (New-Object Collections.Generic.Queue[string]); views = @{}; mtr = @{}; mtrAt = [DateTime]::MinValue; scene = ''; scenes = @{}; model = ''; polled = [DateTime]::UtcNow; again = [DateTime]::MaxValue }
@@ -1428,7 +1563,7 @@ function Get-Pamphlets {
 function Save-Pamphlet([string]$raw) {
   $f = Get-PamFile ([string]($raw | ConvertFrom-Json).date)
   if (-not (Test-Path -LiteralPath $PamDir)) { [void](New-Item -ItemType Directory -Path $PamDir) }
-  [IO.File]::WriteAllText("$f.tmp", $raw, $Utf8); Move-Item -LiteralPath "$f.tmp" -Destination $f -Force
+  Write-Whole $f $raw
 }
 
 # ---------- Files ----------
@@ -1495,7 +1630,7 @@ function Save-Sermon($b) {
     $cut = { param($t, $n) $t = ([string]$t -replace '[\x00-\x1f]', ' ').Trim(); if ($t.Length -gt $n) { $t.Substring(0, $n) } else { $t } }
     $all[$k] = @{ date = [string]$b.date; path = $file.FullName; file = $file.Name; at = [Math]::Max(1, [Math]::Min(9999, [int]$b.at)); title = (& $cut $title 120); ref = (& $cut $b.ref 120); who = (& $cut $b.who 60); stamp = [Guid]::NewGuid().ToString('N') }
   }
-  [IO.File]::WriteAllText("$SermonFile.tmp", (ConvertTo-Json $all -Depth 4 -Compress), $Utf8); Move-Item -LiteralPath "$SermonFile.tmp" -Destination $SermonFile -Force
+  Write-Whole $SermonFile (ConvertTo-Json $all -Depth 4 -Compress)
   return Get-Sermons
 }
 
@@ -1583,6 +1718,7 @@ function Get-AppPath([string]$Exe) {
     $k = "$root\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\$Exe"
     if (Test-Path $k) { $f = ([string](Get-ItemProperty $k).'(default)').Trim('"'); if ($f -and (Test-Path -LiteralPath $f)) { return $f } }
   }
+  if ($Exe -eq 'msedge.exe') { foreach ($r in ${env:ProgramFiles(x86)}, $env:ProgramFiles) { if ($r) { $f = Join-Path $r 'Microsoft\Edge\Application\msedge.exe'; if (Test-Path -LiteralPath $f) { return $f } } } }
   return ''
 }
 function Get-PcFacts {
@@ -1619,7 +1755,7 @@ function Get-About {
   $pp = Get-Fact { Get-AppVersion 'powerpnt.exe' }
   $mx = 'Not set up'; if ($script:MixerHost) { $mx = $script:MixerHost; try { [void](Get-MixerState); $mx += ' (connected)' } catch { $mx += ' (not answering)' } }
   $yt = Get-YtState; $h = ''; $f = Join-Path $Root 'Version history.txt'; if (Test-Path -LiteralPath $f) { $h = [IO.File]::ReadAllText($f, $Utf8) }
-  return @{ version = $Version; pc = @($pc | ForEach-Object { , @($_[0], $_[1]) }); history = $h
+  return @{ version = $Version; pc = @($pc | ForEach-Object { , @($_[0], $_[1]) }); history = $h; problems = @(Get-LogTail)
     apps = @(@('vMix', $vm), @('PowerPoint', $pp), @('Microsoft Edge', (Get-Fact { Get-AppVersion 'msedge.exe' })), @('PowerShell', [string]$PSVersionTable.PSVersion))
     security = @(@('Macros in songs and sermons', 'Always off'), @('Who can control this', 'Only the Service Dashboard window'), @('Program folder', (Get-FolderSafety)), @('YouTube sign-in', $(if ($yt.connected) { 'Stored encrypted' } else { 'None stored' })), @('vMix from other PCs', 'Set a password in vMix, Settings, Web Controller'))
     config = @(@('Program folder', $Root), @('Songs folder', ('{0} ({1:N0} files)' -f $script:SongsDir, $script:SongList.Count)), @('vMix address', "$($script:VmixHost):$($script:VmixPort)"), @('Yamaha TF1', $mx), @('YouTube channel', $(if ($yt.connected) { $yt.channel } else { 'Not connected' }))) }
@@ -1639,6 +1775,18 @@ $script:QuitIn = -1
 $script:Quiet = 0
 $script:Shown = @{}      # presentations this has used
 $script:Tidy = $false   # closed on purpose, not a crash
+$script:ResumeBy = $null
+# Which open PowerPoint is which, so it is still known after a crash.
+$RunFile = Join-Path $ThumbDir 'run.json'
+function Save-Run { try { [IO.File]::WriteAllText($RunFile, (ConvertTo-Json @{ song = $script:SongOpen; sermon = $script:MessageName; shown = @($script:Shown.Keys); card = $script:WelcomeCard; pages = $script:WelcomePages; booted = $script:Booted } -Compress), $Utf8) } catch { } }
+function Read-Run {
+  try {
+    $j = [IO.File]::ReadAllText($RunFile, $Utf8) | ConvertFrom-Json
+    foreach ($q in $j.song.PSObject.Properties) { $script:SongOpen[$q.Name] = [string]$q.Value }
+    foreach ($q in @($j.shown)) { if ($q) { $script:Shown[[string]$q] = $true } }
+    $script:MessageName = [string]$j.sermon; $script:WelcomeCard = [bool]$j.card; $script:WelcomePages = [Math]::Max(1, [int]$j.pages); $script:Booted = [bool]$j.booted
+  } catch { }
+}
 
 function Set-Page($b) {
   $id = [string]$b.id
@@ -1656,6 +1804,7 @@ function Set-Page($b) {
 # Called four times a second while nothing is asking for anything. Counts turns, not time, so
 # a PC waking from sleep does not look like a closed window.
 function Test-Closed {
+  if ($script:ResumeBy -and [DateTime]::UtcNow -gt $script:ResumeBy) { if (-not $script:Pages.Count) { return $true }; $script:ResumeBy = $null } # nobody was using it any more
   if ($script:QuitIn -gt 0) { $script:QuitIn--; if ($script:QuitIn -eq 0) { $script:Tidy = $true; return $true } }
   $script:Quiet++
   # The window vanished without saying so. A minimized one may simply be asleep, so leave that.
@@ -1706,7 +1855,8 @@ function Read-Body($ctx) {
 function Open-Dashboard([string]$Address) {
   # Edge app mode gives a clean window that can snap beside vMix.
   $edge = Get-AppPath 'msedge.exe'
-  if ($edge) { Start-Process -FilePath $edge -ArgumentList "--app=$Address --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding" } # keeps working behind vMix else { Start-Process $Address }
+  if ($edge) { Start-Process -FilePath $edge -ArgumentList "--app=$Address --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding" } # keeps working behind vMix
+  else { Start-Process $Address }
 }
 
 function Save-Welcome($ctx) {
@@ -1726,6 +1876,8 @@ function Save-Welcome($ctx) {
 # this Windows user's own folder, for a second launch and for setup.
 $KeyFile = Join-Path $AppDir 'session.key'
 $script:Key = New-Code
+# Started again after a crash: the same key, so the window that is already open just carries on.
+if ($Resume -and (Test-Path -LiteralPath $KeyFile)) { $k = [IO.File]::ReadAllText($KeyFile, $Utf8).Trim(); if ($k -match '^[A-Za-z0-9_-]{60,70}$') { $script:Key = $k } }
 $script:Tickets = @{}
 function New-Ticket { $t = New-Code; $script:Tickets[$t] = [DateTime]::UtcNow.AddMinutes(3); return $t }
 function Test-Ticket([string]$t) {
@@ -1909,11 +2061,14 @@ function Invoke-Route($ctx) {
     'POST /api/camera' { Set-Camera (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx @{ ok = $true } }
     'GET /api/apps'  { Send-Json $ctx (Get-Apps) }
     'POST /api/apps' { Save-Apps (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx @{ ok = $true } }
-    'GET /api/vmix'  { Send-Text $ctx 200 'text/xml' (Invoke-Vmix '' $true) }
+    'GET /api/vmix'  { $x = Invoke-Vmix '' $true; Save-Preset $x; Send-Text $ctx 200 'text/xml' $x }
+    'POST /api/vmix/open' { Open-Vmix; Send-Json $ctx @{ ok = $true } }
+    'GET /api/hall'   { Send-Hall $ctx }
+    'POST /api/log'  { Write-Log ('Page: ' + [string](Read-Body $ctx | ConvertFrom-Json).text); Send-Json $ctx @{ ok = $true } }
     'POST /api/test'  { Set-Testing (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx @{ test = (Test-Testing) } }
     'POST /api/vmix' { Send-VmixCommand (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx @{ ok = $true } }
     'GET /api/ppt'   { Send-Json $ctx (Get-PptState) }
-    'POST /api/ppt'  { $ask = Read-Body $ctx | ConvertFrom-Json; if ('start', 'song', 'welcome', 'blank' -contains [string]$ask.action) { Stop-Signs 'projector' '' }; Invoke-Ppt $ask; Send-Json $ctx @{ ok = $true } }
+    'POST /api/ppt'  { $ask = Read-Body $ctx | ConvertFrom-Json; if ('start', 'song', 'welcome', 'blank' -contains [string]$ask.action) { Stop-Signs 'projector' '' }; Invoke-Ppt $ask; if ('next', 'prev', 'goto', 'black' -notcontains [string]$ask.action) { Save-Run }; Send-Json $ctx @{ ok = $true } }
     'POST /api/welcome' { Save-Welcome $ctx; Send-Json $ctx @{ ok = $true } }
     'GET /api/deck'   { Send-Json $ctx (Read-DeckQueue) }
     'GET /api/shots'  { Send-Json $ctx @{ keys = @($script:Shots.Keys) } }
@@ -1952,9 +2107,7 @@ function Invoke-Route($ctx) {
     'POST /api/plan' {
       $raw = Read-Body $ctx
       [void]($raw | ConvertFrom-Json)
-      $tmp = $PlanFile + '.tmp'
-      [IO.File]::WriteAllText($tmp, $raw, $Utf8)
-      Move-Item -LiteralPath $tmp -Destination $PlanFile -Force
+      Write-Whole $PlanFile $raw
       $before = $script:SongsDir; $oldMixer = $script:MixerHost
       Read-Settings
       if ($before -ne $script:SongsDir) { Read-Songs }
@@ -1966,10 +2119,11 @@ function Invoke-Route($ctx) {
   }
 }
 
+foreach ($f in $PlanFile, $MixFile, $ScreenFile, $SignFile, $SermonFile, $AppsFile) { Repair-Whole $f }
 Read-Settings
 Read-ScreenSet
 Read-Songs
-Get-ChildItem -LiteralPath $ThumbDir -File | Remove-Item -Force -ErrorAction SilentlyContinue
+Get-ChildItem -LiteralPath $ThumbDir -File | Where-Object { -not ($Resume -and $_.Name -eq 'run.json') } | Remove-Item -Force -ErrorAction SilentlyContinue
 $url = "http://localhost:$Port/"
 $script:Quit = $false
 $listener = New-Object Net.HttpListener
@@ -1994,26 +2148,36 @@ Write-Host "  Built by Blue Ridge Communications"
 Write-Host "  Running at $url"
 Write-Host '  Leave this window alone. It closes by itself when you close Service Dashboard.'
 Write-Host ''
-if (-not $NoBrowser) { Open-Dashboard ($url + 'open?t=' + (New-Ticket)) }
+if ($Resume) { Write-Log 'Service Dashboard stopped by itself and was started again.'; Read-Run; $script:ResumeBy = [DateTime]::UtcNow.AddSeconds(90) }
+elseif (-not $NoBrowser) { Open-Dashboard ($url + 'open?t=' + (New-Ticket)) }
 
 $count = 0
 try {
   while ($listener.IsListening -and -not $script:Quit) {
-    $task = $listener.GetContextAsync()
-    while (-not $task.AsyncWaitHandle.WaitOne(250)) { if (Test-Closed) { $script:Quit = $true; break } }
+    $ctx = $null
+    try { # a connection that drops part way must not stop everything
+      $task = $listener.GetContextAsync()
+      while (-not $task.AsyncWaitHandle.WaitOne(250)) { if (Test-Closed) { $script:Quit = $true; break } }
+      if (-not $script:Quit) { $ctx = $task.Result }
+    } catch { Write-Log "Connection: $($_.Exception.Message)"; Start-Sleep -Milliseconds 100; continue }
     if ($script:Quit) { break }
-    $ctx = $task.Result; $script:Quiet = 0
+    $script:Quiet = 0
+    $watch = [Diagnostics.Stopwatch]::StartNew(); $what = "$($ctx.Request.HttpMethod) $($ctx.Request.Url.AbsolutePath)"
     try { Invoke-Route $ctx }
     catch {
       $msg = $_.Exception.Message
-      if ($msg -match '0x80010001|0x8001010A|busy|rejected') { $msg = 'PowerPoint is busy. Close any window it is asking about and try again.' }
+      if ($msg -match $PptBusy) { $msg = 'PowerPoint is busy. Close any window it is asking about and try again.' }
+      elseif ($msg -match '0x80040154|0x80080005|class factory') { $msg = 'PowerPoint did not start. Open PowerPoint once by hand, close anything it asks about, then try again.' }
+      elseif ($msg -match '0x800706B[AE]|RPC server') { $msg = 'PowerPoint closed. Try again and it will open.' }
+      if ($msg -notmatch "^Can't reach|^No picture|different network") { Write-Log "$($ctx.Request.HttpMethod) $($ctx.Request.Url.AbsolutePath): $($_.Exception.Message)" }
       try { Send-Json $ctx @{ error = $msg } 502 } catch { try { $ctx.Response.Abort() } catch { } }
     }
+    if ($watch.ElapsedMilliseconds -gt 3000 -and $what -notmatch 'upload|precheck|about|find|safe') { Write-Log "Slow: $what took $([Math]::Round($watch.ElapsedMilliseconds / 1000, 1)) seconds" }
     # Let go of PowerPoint objects so it can close normally.
     $count++
     if ($count % 40 -eq 0) { [GC]::Collect(); [GC]::WaitForPendingFinalizers() }
   }
-} finally { $script:Yt.watch++; $script:Yt.job++; Stop-Camera ''; Stop-Signs '' ''; Close-Mixer
+} finally { $script:Hall.quit = $true; $script:Yt.watch++; $script:Yt.job++; Stop-Camera ''; Stop-Signs '' ''; Close-Mixer
   if ($script:Tidy) { Close-Slides }
   $listener.Close()
   Remove-Item -LiteralPath $KeyFile -Force -ErrorAction SilentlyContinue

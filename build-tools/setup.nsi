@@ -12,12 +12,12 @@ RequestExecutionLevel user
 SetCompressor /SOLID lzma
 ManifestDPIAware true
 BrandingText "Built by Blue Ridge Communications"
-VIProductVersion 1.20.1.0
+VIProductVersion 1.22.0.0
 VIAddVersionKey ProductName "Service Dashboard"
 VIAddVersionKey CompanyName "Blue Ridge Communications LLC"
 VIAddVersionKey LegalCopyright "Blue Ridge Communications LLC"
 VIAddVersionKey FileDescription "Service Dashboard Setup"
-VIAddVersionKey FileVersion "1.20.1.0"
+VIAddVersionKey FileVersion "1.22.0.0"
 !define MUI_ICON george.ico
 !define MUI_UNICON george.ico
 !define MUI_WELCOMEFINISHPAGE_BITMAP side.bmp
@@ -28,7 +28,7 @@ VIAddVersionKey FileVersion "1.20.1.0"
 Var Old
 Var What
 Var Done
-!define MUI_WELCOMEPAGE_TITLE "Service Dashboard 1.20.1"
+!define MUI_WELCOMEPAGE_TITLE "Service Dashboard 1.22.0"
 !define MUI_WELCOMEPAGE_TEXT "$What$\r$\n$\r$\nDo this when no service is running.$\r$\n$\r$\nBuilt by Blue Ridge Communications"
 !insertmacro MUI_PAGE_WELCOME
 ; No folder page: the Windows user's own folder is the one place other accounts cannot change.
@@ -63,6 +63,28 @@ Var Done
   ${EndIf}
 !macroend
 
+; The program can take a moment to let go of its own file after it closes.
+!macro FREEEXE
+  StrCpy $1 0
+  ${Do}
+    ${IfNot} ${FileExists} "$INSTDIR\Service Dashboard.exe"
+      ${ExitDo}
+    ${EndIf}
+    ClearErrors
+    Delete "$INSTDIR\Service Dashboard.exe"
+    ${IfNot} ${Errors}
+      ${ExitDo}
+    ${EndIf}
+    Sleep 300
+    IntOp $1 $1 + 1
+  ${LoopUntil} $1 > 40
+  ${If} ${FileExists} "$INSTDIR\Service Dashboard.exe"
+    Delete "$INSTDIR\old.exe"
+    Rename "$INSTDIR\Service Dashboard.exe" "$INSTDIR\old.exe"
+    Delete /REBOOTOK "$INSTDIR\old.exe"
+  ${EndIf}
+!macroend
+
 Function .onInit
   StrCpy $What "This installs Service Dashboard for George Street Church of Christ. Stream, the app that runs the service, is included."
   StrCpy $Done "installed"
@@ -86,6 +108,7 @@ Section
     ${EndIf}
   ${EndIf}
   SetOutPath "$INSTDIR"
+  !insertmacro FREEEXE
   File "${SRC}/Service Dashboard.exe"
   File "${SRC}/Start Dashboard.bat"
   File "${SRC}/READ ME FIRST.txt"
@@ -128,7 +151,7 @@ Section
   CreateShortcut "$SMPROGRAMS\George Street\Desk sheet.lnk" "$INSTDIR\Desk sheet.pdf"
   WriteRegStr HKCU "Software\Blue Ridge Communications\George Street" "Folder" "$INSTDIR"
   WriteRegStr HKCU "${KEY}" "DisplayName" "Service Dashboard"
-  WriteRegStr HKCU "${KEY}" "DisplayVersion" "1.20.1"
+  WriteRegStr HKCU "${KEY}" "DisplayVersion" "1.22.0"
   WriteRegStr HKCU "${KEY}" "Publisher" "Blue Ridge Communications LLC"
   WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\Service Dashboard.exe"
   WriteRegStr HKCU "${KEY}" "InstallLocation" "$INSTDIR"
@@ -140,7 +163,7 @@ SectionEnd
 ; Removes only the files setup put there. Plans, settings, slides, songs and added apps stay.
 Section Uninstall
   !insertmacro CLOSEAPP
-  Delete "$INSTDIR\Service Dashboard.exe"
+  !insertmacro FREEEXE
   Delete "$INSTDIR\Start Dashboard.bat"
   Delete "$INSTDIR\READ ME FIRST.txt"
   Delete "$INSTDIR\Version history.txt"

@@ -1,6 +1,6 @@
 GEORGE STREET CHURCH OF CHRIST
 SERVICE DASHBOARD
-Version 1.20.1
+Version 1.22.0
 Built by Blue Ridge Communications
 
 SET UP ONCE (on the streaming PC, not during a service)
@@ -86,6 +86,7 @@ SECURITY
       4. Turn on 2-step verification for the church's Google account.
 
 CLOSING
+  - If something goes wrong, Settings, About lists recent problems. Copy for support includes them.
   - Closing Service Dashboard also closes the songs, slides and sermon it used, and
     PowerPoint if nothing else is open in it.
   - Left open: a file with unsaved changes, and any presentation the dashboard never used.
@@ -191,6 +192,8 @@ EACH SERVICE: SET IT UP FIRST
   Copies are kept in an "Added" folder inside your songs folder, so next time you can find
   the same song by typing its title. The sermon file is copied to the Slides folder;
   changes made to the original after that will not show, so choose the finished version.
+  A song with no PowerPoint: search for it, press Skip PowerPoint, and type its number and
+  title. The screen shows just those, for singing from the book.
 
 THE WELCOME SCREEN
   The first time the software opens, a plain welcome screen goes on the projector and the

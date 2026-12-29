@@ -174,7 +174,7 @@ $('zoom').onclick = e => { const k = e.target.closest('[data-go]')?.dataset.go; 
 
 /* ---------- saving ---------- */
 function keep() { dirty = true; $('state').textContent = 'Saving\u2026'; clearTimeout(saveT); saveT = setTimeout(saveNow, 500); }
-async function saveNow() { clearTimeout(saveT); if (!P || !dirty) return true; dirty = false; try { await call('POST', '/api/pamphlet', P); if (!dirty) $('state').textContent = DASHBOARD_LIVE ? 'Saved' : ''; return true; } catch (e) { dirty = true; $('state').textContent = 'Not saved'; toast(e.message); return false; } }
+async function saveNow() { clearTimeout(saveT); if (!P || !dirty) return true; dirty = false; try { await call('POST', '/api/pamphlet', P); if (!dirty) $('state').textContent = DASHBOARD_LIVE ? 'Saved' : ''; return true; } catch (e) { dirty = true; $('state').textContent = 'Not saved'; toast(e.message); saveT = setTimeout(saveNow, 4000); return false; } }
 addEventListener('beforeunload', e => { if (dirty) { saveNow(); e.preventDefault(); } });
 
 /* ---------- start screen ---------- */

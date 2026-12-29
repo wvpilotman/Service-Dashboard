@@ -200,6 +200,10 @@ dialog .check{display:flex;gap:10px;align-items:center}
 #toast:empty{display:none}
 #toast button{background:none;border-color:currentColor;color:inherit;min-height:34px;padding:2px 12px}
 
+@media(min-width:1080px){body #toast{left:auto;right:190px;top:22px;bottom:auto;transform:none;max-width:min(430px,34vw);z-index:12}}
+@media(min-width:1080px) and (max-width:1299px){body #toast{right:22px}.simple .tvhead button{padding-left:8px;padding-right:8px;flex:1 1 auto;min-width:0}#looksec #b-tech,#looksec #b-bap{font-size:14px;padding:6px 7px}.simple .tvhead .row{gap:6px}}
+@media(max-width:1079px){#looksec #tv{width:min(100%,430px);margin-left:auto;margin-right:auto}}
+@media(min-width:1080px) and (max-height:820px){#alerts:not(:empty)~main #tv{width:72%;margin-left:auto;margin-right:auto}}
 @media(min-width:1080px){
   #stats{width:auto;margin-left:10px}.stat{min-width:168px}
   #clock{order:9}
@@ -424,7 +428,7 @@ dialog .sec>div:not(.two){display:grid;gap:12px;padding:2px 0 20px}
 .zserve{display:grid;grid-template-columns:1fr 1fr;gap:14px 28px}.zserve label{display:grid;gap:5px;font-size:15px}
 .intro{text-align:center;max-width:640px;margin:3vh auto 0}.intro .bang{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--warn);color:var(--on-warn);font-size:38px;font-weight:700;margin-bottom:16px}
 .intro h2{font-size:38px!important;line-height:1.12}.intro .lead{font-size:21px!important;font-weight:600}.kinds.big{margin-top:26px}.kinds.big button{min-height:60px;font-size:18px}
-.kinds.two2{grid-template-columns:1fr 1fr;margin-bottom:14px}#wz-hits{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto}#wz-hits button{width:100%;display:flex;gap:10px;text-align:left;min-height:50px;margin-bottom:4px;align-items:center}
+.kinds.two2{grid-template-columns:1fr 1fr;margin-bottom:14px}#wz-hits{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto}#hits .bare,#wz-hits .bare{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 4px}#wz-list ul{grid-template-columns:minmax(0,1fr)}#wz-list li{min-width:0}#wz-list li b{min-width:0}.bare span{min-width:200px}#hits .bare button,#wz-hits .bare button{width:auto;margin:0;border-color:var(--line)}.bare .bn{width:84px;flex:none}.bare .bt{flex:1;min-width:160px}#tv{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;margin-bottom:10px}#tv.air{box-shadow:0 0 0 3px var(--bad)}#tv img,#tv svg{width:100%;height:100%;object-fit:contain;display:block}#tvart{position:absolute;inset:0}#tvart .full{object-fit:cover}#tvart .pip{position:absolute;width:42%;height:auto;right:6%;bottom:8%;border:2px solid #fff}#tvsay{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:#a9b5bb;font-size:15px;pointer-events:none}#tvsay:empty,#tvart[hidden],#tvpic[hidden]{display:none!important}#tvair{position:absolute;left:10px;top:10px;background:#c8322b;color:#fff;font-weight:700;font-size:13px;letter-spacing:.05em;padding:3px 9px;border-radius:7px}#tvair[hidden]{display:none}#tv #look-h{position:absolute;left:0;bottom:0;margin:0;padding:5px 12px;font-size:15px;background:#000a;color:#fff;border-top-right-radius:10px}.tvhead .row{display:grid;grid-template-columns:3fr 2fr;gap:8px;width:100%}.simple .tvhead .row{width:100%}.tvhead .row button{min-height:48px;font-size:15px;padding:4px 8px}@media(min-width:1080px) and (max-height:860px){#tv{margin-bottom:8px}#looks .v{aspect-ratio:2/1}#looks{gap:6px 10px}#looks .look{font-size:14px}}.novm{grid-column:1/-1;display:grid;gap:8px;justify-items:start}.novm p{margin:0;color:var(--soft)}#overdlg,#onlydlg{width:min(620px,calc(100vw - 24px));padding:24px 26px}#overdlg h2,#onlydlg h2{font-size:26px;margin:0 0 14px}#overdlg .ytests li{min-height:58px;padding:8px 14px}#wz-hits button{width:100%;display:flex;gap:10px;text-align:left;min-height:50px;margin-bottom:4px;align-items:center}
 #wz-list ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}#wz-list li{display:flex;gap:8px;align-items:center;background:var(--panel);border-radius:12px;padding:8px 10px}#wz-list li input{width:74px;min-height:44px;flex:none}#wz-list li b{font-size:18px;min-width:0}
 #wz-msg{background:var(--panel);border-radius:14px;padding:18px 20px;margin-bottom:20px}#wz-msg p:last-child{margin:0}#wz-msg .good{color:var(--ink)}
 @media(max-width:760px){#wz-in{padding:16px 14px 20px}.pair2,.zserve{grid-template-columns:1fr;gap:14px}#wz-body h2{font-size:26px}.intro h2{font-size:29px!important}#wz-steps button{font-size:0;justify-content:center}#wz-foot{padding:10px 14px}#wz-foot button{padding:8px 14px;font-size:16px}#wz-foot .big{min-width:0;font-size:17px}#bapdlg .looks{grid-template-columns:1fr 1fr}}
@@ -519,7 +523,7 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
     </section>
   </div>
   <div class="col">
-    <section id="looksec"><div class="head tvhead"><h2 id="look-h">Hall TV</h2><div class="row"><button id="b-tech"></button><button id="b-bap"></button><button class="extra" id="b-ftb"></button></div></div><div class="looks" id="looks"></div><div id="dests"></div><div id="ytstats" hidden></div></section>
+    <section id="looksec"><div id="tv"><img id="tvpic" alt="Live picture of the hall TV" hidden><div id="tvart" hidden></div><p id="tvsay"></p><span id="tvair" hidden>LIVE</span><h2 id="look-h">Hall TV</h2></div><div class="head tvhead"><div class="row"><button id="b-tech"></button><button id="b-bap"></button><button class="extra" id="b-ftb"></button></div></div><div class="looks" id="looks"></div><div id="dests"></div><div id="ytstats" hidden></div></section>
     <section id="roomsec"><div class="head"><h2>Sound in the building</h2></div><div id="rooms" class="rooms"></div></section>
     <section id="namesec"><div class="head"><h2>Name on screen</h2><button class="quiet extra" id="lt-other">Someone else</button></div>
       <p class="soft small" id="lt-state"></p><div class="chips" id="people"></div>
@@ -534,7 +538,7 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
   <div class="kinds" id="kinds2" role="group" aria-label="Which service" style="margin-bottom:10px"></div>
   <label class="row extra" style="margin-bottom:18px"><input type="checkbox" id="k-stream">This service is live streamed</label>
   <div class="block"><div class="head"><h2>Service order</h2><button class="quiet" id="clear-songs"></button></div>
-    <input id="songq" type="search" placeholder="Add a song by title" aria-label="Add a song by title"><ul id="hits"></ul>
+    <input id="songq" type="search" placeholder="Add a song by title or number" aria-label="Add a song by title or number"><ul id="hits"></ul>
     <label class="row small" id="afterw" style="margin-top:8px"><span style="white-space:nowrap">New songs go after</span><select id="after-part"></select></label>
     <ol id="plan"></ol><button class="extra" id="add-part">Add another part</button></div>
   <div class="block"><div class="head"><h2>Who is serving</h2></div><div id="serving"></div><datalist id="roster"></datalist></div>
@@ -612,15 +616,17 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
     <div class="two"><label>Name goes in<select id="o-f1"></select></label><label>Role goes in<select id="o-f2"></select></label></div></div></details>
   <details class="sec" name="sec" id="o-tf"><summary>Yamaha TF1 and room volume</summary><div><p class="small" id="o-mstate"></p>
     <label>Address<input id="o-mix" placeholder="Such as 192.168.1.50. Leave empty if not used"></label><div><button type="button" data-findmix="o-mix">Find the mixer</button><p class="small soft" data-foundmix></p></div>
-    <div class="roomform"></div><div id="o-mics-w"><p style="margin-bottom:8px">Channels to show</p><div id="o-mics"></div></div></div></details>
+    <div class="roomform"></div><label class="check"><input type="checkbox" id="o-amics">Switch the mics by themselves for each part of the service</label><p class="small soft">Uses the mics chosen for Singing, Prayers, Sermon and Announcements in the Mixer app. Try it in Test mode first.</p><div id="o-mics-w"><p style="margin-bottom:8px">Channels to show</p><div id="o-mics"></div></div></div></details>
   <details class="sec" name="sec"><summary>Stream Deck</summary><div><p class="soft">For each button, add a Website action in the Stream Deck app, paste its link, and turn on the background request option. Button pictures are in the Stream Deck buttons folder. Keep this dashboard open and visible.</p>
     <ul class="flist" id="o-deck"></ul></div></details>
-  <details class="sec" name="sec"><summary>Keyboard</summary><div><p class="soft">Right arrow or Page Down: next slide. Left arrow or Page Up: back. N: next part. B: blank the projector.</p></div></details>
-  <div class="foot"><span id="ver">Version 1.20.1</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
+  <details class="sec" name="sec"><summary>Keyboard</summary><div><p class="soft">Space, right arrow or Page Down: next slide. Left arrow or Page Up: back. N: next part. B: blank the projector.</p></div></details>
+  <div class="foot"><span id="ver">Version 1.22.0</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
 </form></dialog>
 <dialog id="ckdlg" aria-labelledby="ck-h"><h2 id="ck-h"></h2><ul class="ytests" id="ck-l"></ul><div id="ck-cams"></div><div class="foot"><button id="ck-again">Check again</button><button class="key" id="ck-done">Done</button></div></dialog>
 <dialog id="testdlg" aria-labelledby="test-h"><h2 id="test-h">Start test mode?</h2><p>Run a whole service with the real projector, hall TV, cameras, sound and PowerPoints. <b>Nothing is streamed or recorded.</b> The Go live button only pretends.</p><p class="soft">When you end the test, the service order starts over. It also ends if you close the dashboard, or after three hours.</p><p id="test-err" role="alert" class="missing"></p><div class="foot"><button id="test-no">Cancel</button><button class="key" id="test-yes">Start test mode</button></div></dialog>
 <dialog id="whodlg" aria-labelledby="who-h"><h2 id="who-h">Change who is serving</h2><p class="soft">For today only. If the slide with that name is up, it changes too.</p><form id="who-form"><div id="who-l"></div><div class="foot"><button type="button" id="who-no">Cancel</button><button class="key">Save</button></div></form></dialog>
+<dialog id="overdlg" aria-labelledby="over-h"><h2 id="over-h"></h2><ul class="ytests" id="over-l"></ul><p class="soft">Then put the mics in their chargers and turn off the projector.</p><div class="foot"><button data-over="back">Back to the service</button><button data-over="again">Stay open</button><button class="key" data-over="close">Close the dashboard</button></div></dialog>
+<dialog id="onlydlg" aria-labelledby="only-h"><h2 id="only-h">Stream is open in another window</h2><p>Two at once would get in each other’s way, so only one works at a time.</p><div class="foot"><button class="key" id="only-here">Use this window</button></div></dialog>
 <dialog id="leave"><h2>Leave during the service?</h2><p id="leave-t"></p><div class="pair"><button class="key" id="leave-no" autofocus>Stay here</button><button id="leave-yes">Leave</button></div></dialog>
 <dialog id="bapdlg"><h2>Which camera shows the baptistry?</h2><p>It is remembered, so you only choose once.</p><div class="looks" id="bap-l"></div><button id="bap-no">Cancel</button></dialog>
 <dialog id="trouble"><h2>What should go wrong?</h2><p>You will be live at the sermon. Fix it as fast as you can.</p><div id="trouble-l"></div><button id="trouble-no">Cancel</button></dialog>
@@ -674,25 +680,27 @@ const tidy = t => /\s/.test(t.trim()) ? t.replace(/_/g, ' ').trim() : t.replace(
 const plain = t => t.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '');
 const liveOf = c => plan.stream ? c?.live || '' : '';
 // 'auto' uses the open PowerPoint if there is one, and the part's own slide if not
-const showOf = c => c.show === 'message' && plan.noDeck ? 'card' : c.show === 'auto' ? ppt?.message ? 'message' : 'card' : c.show;
-const isSong = c => c.show === 'song';
+const showOf = c => (c.show === 'message' && plan.noDeck) || isBare(c) ? 'card' : c.show === 'auto' ? ppt?.message ? 'message' : 'card' : c.show;
+const isSong = c => c.show === 'song', isBare = c => c.show === 'song' && !c.file; // a song with no PowerPoint shows only its number and title
 // The person for a part: typed in, or the preacher for the sermon, or the song leader for songs.
 const partWho = c => (isSong(c) ? plan.leader : c.who || (c.show === 'message' ? plan.preachers[plan.welcome.who]?.name : /^offering/i.test(c.title) ? plan.items.find(x => /^communion/i.test(x.title))?.who : '')) || ''; // the communion speaker prays for the offering
 const partRole = c => isSong(c) ? 'Song Leader' : c.title;
-const partName = c => c.show === 'song' ? { ...songName(c.file), ...(c.num ? { n: c.num } : {}) } : { n: '', t: c.title };
+const partName = c => isBare(c) ? { n: c.num || '', t: c.song || 'Song' } : c.show === 'song' ? { ...songName(c.file), ...(c.num ? { n: c.num } : {}) } : { n: '', t: c.title };
 
 /* ---------- connection ---------- */
 async function call(method, path, body) {
   if (!DASHBOARD_LIVE) return demo(method, path, body);
   const raw = body instanceof Blob;
   let r;
-  try { r = await fetch(path, { method, headers: body ? { 'X-Dashboard': '1', 'Content-Type': raw ? 'image/jpeg' : 'application/json' } : {}, body: raw ? body : body && JSON.stringify(body) }); }
-  catch { throw Error('The dashboard helper has stopped. Open Service Dashboard again.'); }
+  try { r = await fetch(path, { method, signal: AbortSignal.timeout(/upload/.test(path) ? 600000 : 25000), headers: body ? { 'X-Dashboard': '1', 'Content-Type': raw ? 'image/jpeg' : 'application/json' } : {}, body: raw ? body : body && JSON.stringify(body) }); lostSince = 0; }
+  catch (e) { lostSince ||= Date.now(); throw Error(e.name === 'TimeoutError' ? 'PowerPoint is not answering. Look for a window it has open, and close it.' : 'The dashboard helper has stopped. It should be back in a few seconds.'); }
   const t = await r.text();
   if (!r.ok) { let m = 'That did not work.'; try { m = JSON.parse(t).error || m } catch {} throw Error(m); }
   return (r.headers.get('content-type') || '').includes('json') ? JSON.parse(t) : t;
 }
-let toastT;
+let lostSince = 0, toastT; // when the helper stopped answering
+function report(t) { if (!DASHBOARD_LIVE || report.n > 20 || report.last === t) return; report.n = (report.n || 0) + 1; report.last = t; fetch('/api/log', { method: 'POST', headers: { 'X-Dashboard': '1' }, body: JSON.stringify({ text: t }) }).catch(() => {}); }
+addEventListener('error', e => report(`${e.message} at ${e.lineno}:${e.colno}`)); addEventListener('unhandledrejection', e => report(String(e.reason?.stack || e.reason).slice(0, 300)));
 function toast(m, undo) {
   $('toast').textContent = '';
   const s = document.createElement('span'); s.textContent = m; $('toast').append(s);
@@ -701,7 +709,7 @@ function toast(m, undo) {
 }
 async function send(path, body) {
   try { await call('POST', path, body); return true; }
-  catch (e) { toast(e.message); return false; }
+  catch (e) { lastBad = e.message; toast(e.message); return false; }
   finally { if (path === '/api/vmix' || path === '/api/media') pollV(); if (path === '/api/ppt') await pollP(); if (path === '/api/mixer') setTimeout(pollM, 120); }
 }
 // Test mode: the screens, cameras and sound are real, but going live is only pretend. The helper refuses to stream too.
@@ -721,9 +729,13 @@ async function endTest() {
 // Close to a streamed service, being left in test mode would mean no stream.
 const testLate = () => { const d = new Date(), h = d.getHours() + d.getMinutes() / 60; return testOn && d.getDay() === 0 && (h >= 9.5 && h < 12 || h >= 17.25 && h < 19.5); };
 const slide = (action, value, more) => send('/api/ppt', { action, value, mode: S().showMode, ...more });
-async function savePlan() {
+let saving = null, saveMore = false, saveRetry = 0;
+async function savePlan() { // one at a time, always ending with the newest, and tried again if it fails
   if (!planLoaded) { toast('Not saved: the saved service has not loaded yet.'); return; }
-  await send('/api/plan', plan);
+  if (saving) { saveMore = true; return saving; }
+  clearTimeout(saveRetry); let bad = '';
+  saving = (async () => { do { saveMore = false; bad = ''; try { await call('POST', '/api/plan', plan); } catch (e) { bad = e.message; } } while (saveMore && !bad); })();
+  await saving; saving = null; if (bad) { toast('Not saved yet. ' + bad); saveRetry = setTimeout(savePlan, 3000); }
 }
 function parse(xml) {
   const d = new DOMParser().parseFromString(xml, 'text/xml');
@@ -778,7 +790,7 @@ async function reopenSermon() { // on the day, before the service
   reopened = s.path; try { await call('POST', '/api/ppt', { action: 'sermon', ...sermonArgs() }); pollP(); } catch (e) { toast(e.message); }
 }
 async function openSermon(name) { if (await slide('open', name)) { choosing = true; await new Promise(ok => setTimeout(ok, 50)); await pollP(); } }
-const pollP = once('p', async () => { try { ppt = await call('GET', '/api/ppt'); pptErr = ''; if (DASHBOARD_LIVE) sawTest(!!ppt.test); if (ppt.show && !ppt.song) msgSlide = ppt.slide; keepSermon(); } catch (e) { pptErr = e.message; } drawSlides(); drawLooks(); drawOrder(); drawTop(); });
+const pollP = once('p', async () => { try { ppt = await call('GET', '/api/ppt'); pptErr = ''; if (DASHBOARD_LIVE) sawTest(!!ppt.test); if (ppt.show && !ppt.song) msgSlide = ppt.slide; keepSermon(); } catch (e) { pptErr = e.message; } drawSlides(); drawLooks(); drawOrder(); drawTop(); if ($('overdlg').open) drawOver(); });
 const pollM = once('m', async () => { try { mix = await call('GET', '/api/mixer'); mixErr = ''; } catch (e) { mixErr = e.message; } drawMics(); drawMics2(); drawRooms(); if (sy?.step === 'sound') drawRoomForms(); });
 async function loadSongs() { try { files = { ...files, ...await call('GET', '/api/songs') }; } catch {} }
 async function loadFiles() { try { files = { ...files, ...await call('GET', '/api/files') }; drawFiles(); } catch {} }
@@ -789,11 +801,13 @@ const cache = {};
 let pressed = null; addEventListener('pointerdown', e => { pressed = e.target; }, true); addEventListener('click', () => { pressed = null; }, true); addEventListener('pointermove', e => { if (pressed && !e.buttons) pressed = null; }, true); addEventListener('blur', () => { pressed = null; }); for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => setTimeout(() => { pressed = null; }, 0), true);
 const held = el => pressed && el !== pressed && el.contains(pressed); // redrawing under a finger would lose the tap
 function put(id, html) { if (held($(id))) return; if (cache[id] !== html) { cache[id] = html; $(id).innerHTML = html; } }
-const armed = {};
+const armed = {}; let armedAt = 0;
 function label(id, html, cls) { if (!armed[id]) { put(id, html); $(id).className = cls; } }
 function twice(id, ask, go, skip) {
   $(id).onclick = () => {
     if (skip?.()) return;
+    if (armed[id] && Date.now() - armedAt < 450) return; // a double click is not a yes
+    armedAt = Date.now();
     if (armed[id]) { clearTimeout(armed[id]); armed[id] = 0; cache[id] = null; go(); drawTop(); drawSlides(); drawPlan(); return; }
     const c = $(id).className; cache[id] = null; $(id).innerHTML = ask(); $(id).className = c.replace(/key|live|quiet/g, '') + ' arm';
     armed[id] = setTimeout(() => { armed[id] = 0; drawTop(); drawSlides(); drawPlan(); }, 4000);
@@ -807,13 +821,13 @@ function checks() {
   const miss = vm ? [...new Set(plan.items.map(i => i.input).filter(t => t && !byTitle(t)))] : [];
   return [
     ...(DASHBOARD_LIVE && S().sys !== 'done' ? [[false, '', 'System setup is not finished', 'sys', 'Finish it']] : []),
-    [!off, 'vMix is connected', 'vMix is not connected', 'set', 'Settings'],
+    [!off, 'vMix is connected', 'vMix is not open, or its Web Controller is off', 'vmix', 'Open vMix'],
     ...(!plan.items.some(c => c.show === 'message') ? [] : [[ppt?.message || plan.noDeck || plan.sermon, plan.noDeck ? 'No sermon slides today' : ppt?.message ? 'The sermon is open' : 'The sermon is chosen', pptErr || 'The sermon is not open in PowerPoint', 'msgstep', 'Open it']]),
     [heard && quiet < 30, 'Sound is reaching vMix', 'No sound heard in vMix yet. Test a mic', 'sound', 'Sound'],
     ...(vm?.master?.muted ? [[false, '', 'Main sound is muted', 'unmute', 'Turn on']] : []),
     ...(!off && !techInput() ? [[false, '', 'The technical difficulties picture is not in vMix', 'addtech', 'Add it']] : []),
     ...(S().mixerHost ? [[mix?.set && !mixErr, 'Mixer is connected', mixErr || 'The mixer is not connected', 'set', 'Settings']] : []),
-    ...(vm?.tv ? [[vm.tv === 'True', 'Hall TV is on', 'Hall TV is off. Turn on Fullscreen in vMix']] : []),
+    ...(vm?.tv ? [[vm.tv === 'True', 'Hall TV is on', 'The hall TV is off in vMix', 'tvon', 'Turn it on']] : []),
     ...(miss.length ? [[false, '', 'Not in vMix: ' + miss.map(nick).join(', '), 'setup', 'Fix']] : [])];
 }
 const TITLE = document.title;
@@ -836,7 +850,9 @@ function drawTop() {
   if (!plan.stream && !live || waitLive() && !live || ending && live) $('b-live').disabled = true;
 
   const a = []; if (testLate()) a.push(['bad', 'Test mode is still on. The real service will not stream until you end it.', 'endtest', 'End test mode']);
-  if (vmErr && (live || cue >= 0)) a.push(['bad', vmErr + (live ? ' The stream may still be running. Check vMix.' : '')]);
+  if (lostSince && Date.now() - lostSince > 3500) a.push(['bad', Date.now() - lostSince < 25000 ? 'The dashboard lost touch with its helper. What is on the screens and the stream keeps going. Reconnecting\u2026' : 'The dashboard helper did not come back. Close this window and open Service Dashboard again. Your place is saved, and the stream keeps going.']);
+  else if (vmErr && (live || cue >= 0)) a.push(['bad', vmErr + (live ? ' The stream may still be running. Check vMix.' : ''), 'vmix', 'Open vMix']);
+  if (!vmErr && vm?.tv === 'False' && cue >= 0) a.push(['', 'The hall TV is off in vMix.', 'tvon', 'Turn it on']);
   if (inTech && !vmErr) a.push(['', 'Technical difficulties is up and the stream sound is off.', 'tech', 'Back to the service']);
   if (bap && !inTech) a.push(ppt?.cameraWhy ? ['bad', 'The camera is on the hall TV and stream, but not the projector. ' + ppt.cameraWhy, 'bap', 'Back to the service'] : ['', ppt?.camera === 'on' ? ppt.cameraNote ? 'The baptism camera is showing everywhere. The projector copies the hall TV, so leave the hall TV on this camera.' : 'The baptism camera is showing everywhere.' : 'Putting the baptism camera on the projector\u2026', 'bap', 'Back to the service']);
   if (plan.later && !wz) a.push(['', 'The songs still need to be added.', 'songs', 'Add songs']);
@@ -902,8 +918,29 @@ function lookArt(name, key) {
 function drawLooks() {
   const on = vm && !vmErr;
   $('look-h').textContent = vm?.live ? 'Stream and hall TV' : 'Hall TV';
-  put('looks', on ? (S().looks || []).map(byTitle).filter(Boolean).map(i => `<button data-k="${esc(i.key)}" class="look ${i.n === vm.pg ? 'a' : ''}" aria-pressed="${i.n === vm.pg}"><span class="v">${lookArt(nick(i.title), i.key)}${i.n === vm.pg ? '<span class="onair">Showing</span>' : ''}</span>${esc(nick(i.title))}</button>`).join('') || '<p class="soft" style="grid-column:1/-1">Choose picture buttons in Settings.</p>' : '<p class="soft" style="grid-column:1/-1">Open vMix and turn on its Web Controller to see your cameras here.</p>');
+  put('looks', on ? (S().looks || []).map(byTitle).filter(Boolean).map(i => `<button data-k="${esc(i.key)}" class="look ${i.n === vm.pg ? 'a' : ''}" aria-pressed="${i.n === vm.pg}"><span class="v">${lookArt(nick(i.title), i.key)}${i.n === vm.pg ? '<span class="onair">Showing</span>' : ''}</span>${esc(nick(i.title))}</button>`).join('') || '<p class="soft" style="grid-column:1/-1">Choose picture buttons in Settings.</p>' : `<div class="novm">${Date.now() - vmOpening < 90000 ? '<p>vMix is opening. The cameras show here once it is ready.</p>' : '<p>vMix is not connected, so there are no cameras.</p><button data-fix="vmix">Open vMix</button>'}</div>`);
 }
+
+// ---------- the hall TV, live ----------
+// The helper takes small pictures of that screen, and they are shown one after another.
+let tvOn = false, tvBad = 0;
+function drawTv() {
+  const live = !!vm?.live && !vmErr; $('tvair').hidden = !live; $('tvair').textContent = testOn ? 'TEST' : 'LIVE'; $('tv').classList.toggle('air', live);
+  if (!DASHBOARD_LIVE) { const i = vm && !vmErr && !vm.ftb ? vm.inputs.find(x => x.n === vm.pg) : null; $('tvart').hidden = !i; if (i) put('tvart', lookArt(nick(i.title), i.key)); $('tvsay').textContent = i ? '' : vm?.ftb ? 'Black' : 'No picture'; return; }
+  $('tvpic').hidden = !tvOn; $('tvsay').textContent = tvOn ? '' : tvBad > 3 ? 'No picture from the hall TV' : 'Getting the picture\u2026';
+}
+async function tvLoop() {
+  for (;;) {
+    const t = Date.now(), seen = document.visibilityState === 'visible' && $('tv').offsetParent !== null;
+    if (seen) try {
+      const r = await fetch('/api/hall', { signal: AbortSignal.timeout(8000) }); if (!r.ok) throw 0;
+      const u = URL.createObjectURL(await r.blob()), i = new Image(); i.src = u; await i.decode(); const old = $('tvpic').src; $('tvpic').src = u; if (/^blob:/.test(old)) URL.revokeObjectURL(old);
+      if (!tvOn) { tvOn = true; drawTv(); } tvBad = 0;
+    } catch { if (++tvBad > 3 && tvOn) { tvOn = false; drawTv(); } }
+    await new Promise(k => setTimeout(k, seen ? tvBad ? 1500 : Math.max(70, 170 - (Date.now() - t)) : 700));
+  }
+}
+setInterval(drawTv, 1000); if (DASHBOARD_LIVE) setTimeout(tvLoop, 1500);
 
 // Whether one destination is receiving; older vMix versions only report streaming as a whole.
 const destOn = i => vm?.ch[i] ?? vm?.live;
@@ -922,7 +959,7 @@ const freshOrder = () => plan.items.forEach(c => { delete c.done; });
 function describe(c) {
   const a = [];
   if (c.show === 'auto') a.push(ppt?.message ? `${ppt.message.replace(/\.[^.]+$/, '')} on projector` : 'own slide on projector');
-  if (c.show === 'card') a.push('own slide on projector'); if (c.show === 'welcome') a.push('welcome slide on projector'); if (c.show === 'song') a.push('song on projector'); if (c.show === 'message') a.push('sermon on projector'); if (c.show === 'blank') a.push('projector blank');
+  if (c.show === 'card') a.push('own slide on projector'); if (c.show === 'welcome') a.push('welcome slide on projector'); if (c.show === 'song') a.push(isBare(c) ? 'number and title on projector' : 'song on projector'); if (c.show === 'message') a.push('sermon on projector'); if (c.show === 'blank') a.push('projector blank');
   if (c.input) a.push(nick(c.input) + (vm && !byTitle(c.input) ? ' (not in vMix)' : ''));
   if (liveOf(c) === 'start') a.push('starts the live stream'); if (liveOf(c) === 'end') a.push('ends the live stream');
   const s = a.join(', '); return s ? s[0].toUpperCase() + s.slice(1) : 'No change';
@@ -968,7 +1005,7 @@ function drawOrder() {
   const n = plan.items[nextIdx()], s = n && partName(n), end = p => p?.last || (p?.show && p.slide >= p.total && p.ended);
   const ask = armPart !== null && (armPart >= plan.items.length ? 'End the live stream?' : flips(plan.items[armPart]) === 'start' ? testOn ? 'Go live, just pretend?' : 'Go live on ' + S().dests.filter(d => d.on).map(d => d.name).join(' and ') + '?' : 'End the live stream?');
   $('next').className = ask ? 'arm' : 'key';
-  put('next', moving ? '<span><b>Changing\u2026</b></span>' : ask ? `<span><b>${ask}</b><span class="sub">Press again to start ${esc(plan.items[armPart] ? partName(plan.items[armPart]).t : 'the end of the service')}</span></span>` : n ? `<span class="lab">${cue < 0 ? 'Start' : 'Next'}</span><span class="grow"><b class="nm">${esc((s.n + ' ' + s.t).trim())}</b><span class="sub cut">${esc(S().simple === false ? describe(n) : flips(n) === 'start' ? 'Starts the live stream' : [partWho(n), n.note].filter(Boolean).join(' \u00b7 '))}</span></span>` : vm?.live ? '<span><b>End the live stream</b><span class="sub">The service order is finished</span></span>' : `<span><b>End of the service</b><span class="sub">Press to reset the order</span></span>`);
+  put('next', moving ? '<span><b>Changing\u2026</b></span>' : ask ? `<span><b>${ask}</b><span class="sub">Press again to start ${esc(plan.items[armPart] ? partName(plan.items[armPart]).t : 'the end of the service')}</span></span>` : n ? `<span class="lab">${cue < 0 ? 'Start' : 'Next'}</span><span class="grow"><b class="nm">${esc((s.n + ' ' + s.t).trim())}</b><span class="sub cut">${esc(S().simple === false ? describe(n) : flips(n) === 'start' ? 'Starts the live stream' : [partWho(n), n.note].filter(Boolean).join(' \u00b7 '))}</span></span>` : vm?.live ? '<span><b>End the live stream</b><span class="sub">The service order is finished</span></span>' : `<span><b>Finish up</b><span class="sub">Mics, slides and closing the dashboard</span></span>`);
   $('next').disabled = moving || !plan.items.length;
 }
 
@@ -978,7 +1015,7 @@ let lastPic = null, picTry = 0;
 for (const id of ['cur', 'nxt']) { $(id).onload = () => { picTry = 0; }; $(id).onerror = () => { if (picTry++ < 8) setTimeout(() => { lastPic = null; drawSlides(); }, 700); }; } // PowerPoint can be busy for a moment
 function drawSlides() {
   const p = ppt || {}, on = !!p.show, song = p.song ? songName(p.song) : null;
-  $('deck').textContent = !p.open ? 'Projector' : on ? (p.song === WEL && /card|auto/.test(onScreen()?.show) ? onScreen().title : song ? (song.n + ' ' + song.t).trim() : p.name.replace(/\.[^.]+$/, '')) : 'Projector is off';
+  $('deck').textContent = !p.open ? 'Projector' : on ? (p.song === WEL && onScreen() && (p.card || showOf(onScreen()) === 'card') ? Object.values(partName(onScreen())).join(' ').trim() : song ? (song.n + ' ' + song.t).trim() : p.name.replace(/\.[^.]+$/, '')) : 'Projector is off';
   $('count').textContent = p.open ? on ? `Slide ${p.slide} of ${p.total}` : `Sermon ready at slide ${p.slide}` : '';
   const sig = p.open ? `${p.gen}|${p.name}|${p.song}|${p.slide}|${p.total}` : '';
   if (sig !== lastPic) {
@@ -1038,7 +1075,7 @@ function drawNames() {
 }
 
 /* ---------- running the service ---------- */
-let armPart = null, armT;
+let armPart = null, armT, armAt = 0;
 const flips = c => liveOf(c) === 'start' && !vm?.live ? 'start' : liveOf(c) === 'end' && vm?.live ? 'end' : '';
 // The YouTube name comes from set up, unless someone typed their own.
 let yt = null;
@@ -1089,29 +1126,48 @@ async function goLive() {
 async function endStream() { const ok = await v('StopStreaming'); if (ok && S().autoRec && vm?.rec) await v('StopRecording'); return ok; }
 // Starting or ending the public stream always takes a second press.
 let msgSlide = 0; // where the message was, in case its slides close unexpectedly
+let stuck = -1, lastBad = '';
+// The song's own file, or the same song somewhere else in the songs folder if it was moved or renamed.
+function songFile(c) {
+  const flat = f => f.replace(/\\/g, '/').toLowerCase(), l = files.songs; if (!l.length || l.includes(c.file)) return c.file;
+  const same = l.find(f => flat(f) === flat(c.file)); if (same) return same;
+  const base = f => flat(f).split('/').pop(), me = songName(c.file), t = plain(me.t), hit = l.filter(f => base(f) === base(c.file)), by = hit.length ? hit : l.filter(f => { const s = songName(f); return plain(s.t) === t && (!me.n || !s.n || s.n === me.n); });
+  return by[0] || '';
+}
+// Shows a song. If its PowerPoint is missing or will not open, its number and title go up instead.
+async function showSong(c) {
+  let f = songFile(c); if (!f) { await loadSongs(); f = songFile(c); }
+  if (f) { try { await call('POST', '/api/ppt', { action: 'song', value: f, mode: S().showMode }); if (f !== c.file) { c.file = f; savePlan(); } await pollP(); return true; } catch (e) { lastBad = e.message; report(`Song ${f}: ${e.message}`); } }
+  return await sendWelcome({ ...c, file: '', song: partName(c).t, num: partName(c).n }) && await slide('welcome') ? 'plain' : false;
+}
 async function putBack() { // the projector lost its slides; bring back whatever belongs there
   const c = onScreen(); if (!c) return; const w = showOf(c);
-  if (w === 'song') return slide('song', c.file); if (w === 'message') { if (msgSlide > 1 && ppt?.message) await slide('goto', msgSlide); return slide('start', undefined, { ...sermonArgs(), ...(msgSlide > 1 ? { at: msgSlide } : {}) }); }
+  if (w === 'song') return showSong(c); if (w === 'message') { if (msgSlide > 1 && ppt?.message) await slide('goto', msgSlide); return slide('start', undefined, { ...sermonArgs(), ...(msgSlide > 1 ? { at: msgSlide } : {}) }); }
   if (w === 'welcome' || w === 'card') return await sendWelcome(w === 'card' ? c : undefined) && slide('welcome');
 }
 async function goPart(i) {
   if (moving) return;
   const end = i >= plan.items.length;
   if (!end && plan.items[i].show === 'message' && showOf(plan.items[i]) === 'message' && !ppt?.message && !plan.sermon && !pptErr) return openWiz({ step: 'slides', only: true, need: i });
-  if (armPart !== i && (end ? vm?.live : flips(plan.items[i]))) { armPart = i; clearTimeout(armT); armT = setTimeout(() => { armPart = null; drawOrder(); }, 5000); return drawOrder(); }
+  if (armPart === i && Date.now() - armAt < 450) return; // a double click is not a yes
+  if (armPart !== i && (end ? vm?.live : flips(plan.items[i]))) { armPart = i; armAt = Date.now(); clearTimeout(armT); armT = setTimeout(() => { armPart = null; drawOrder(); }, 5000); return drawOrder(); }
   clearTimeout(armT); armPart = null;
-  if (end) { if (vm?.live) { await endStream(); return drawOrder(); } cue = -1; lostLive = 0; freshOrder(); savePlan(); saveCue(); return; }
+  if (end) { if (vm?.live) { await endStream(); drawOrder(); return showOver(); } return showOver(); }
   if (ppt?.signs?.length && !isEvent()) await send('/api/signs/stop', {});
   if (i && helloUp()) plan.items[0].done = true;
-  const c = plan.items[i]; moving = true; drawOrder(); if (techOn()) await tech(!c.input); store.set('boot', null);
-  let ok = true;
-  if (c.show === 'song') ok = await slide('song', c.file);
+  const c = plan.items[i], from = cue, jumped = from >= 0 && i !== nextIdx() && i !== from, had = !!c.done; moving = true; drawOrder(); if (techOn()) await tech(!c.input); store.set('boot', null);
+  let ok = true, plainOnly = false;
+  if (showOf(c) === 'song') { const r = await showSong(c); ok = !!r; plainOnly = r === 'plain'; }
   else if (c.show === 'welcome') ok = await sendWelcome() && await slide('welcome');
   else if (showOf(c) === 'card') ok = await sendWelcome(c) && await slide('welcome');
   else if (showOf(c) === 'message') ok = await slide('start', undefined, sermonArgs());
   else if (c.show === 'blank') ok = await slide('blank');
   if (bapOn()) endBap(); // the new slide is already up underneath
+  // The second press goes on without the slide, so one bad file or a stuck PowerPoint never stops the service.
+  if (!ok && showOf(c) !== 'message') { if (stuck === i) { ok = true; stuck = -1; toast('Went on without the slide. The projector did not change.'); } else { stuck = i; toast(`${lastBad || 'The slide did not open.'} Press again to go on without it.`); } } else stuck = -1;
   if (ok) {
+    if (plainOnly) toast('That PowerPoint would not open, so the number and title are up.');
+    micsFor(c); if (jumped && !plainOnly) toast(`${partName(c).t} is up`, () => { if (!had) delete c.done; goPart(from); }); // tapped by mistake: one press goes back
     cue = i; cueStart = Date.now(); c.done = true; savePlan();
     const inp = byTitle(c.input);
     if (inp && !vmErr && inp.n !== vm.pg) await fadeTo(inp.key); else if (c.input && !inp) toast(`${nick(c.input)} is not available in vMix, so the stream did not change.`);
@@ -1122,6 +1178,32 @@ async function goPart(i) {
   saveCue();
   if (ok && c.show === 'welcome' && plan.items[i + 1]?.title !== 'Bible Study' && plan.later && !vm?.live) openWiz({ step: 'songs', only: true }); // Bible study is over, so the songs are known now
 }
+// If it is turned on in Settings: the same mics as the buttons in the Mixer app, by the kind of part.
+const micKind = c => isSong(c) || /children/i.test(c.title) ? 'songs' : c.show === 'message' ? 'sermon' : /announce/i.test(c.title) ? 'announce' : /prayer|communion|offering|scripture/i.test(c.title) ? 'prayers' : '';
+async function micsFor(c) {
+  const k = micKind(c); if (!S().autoMics || !k || !S().mixerHost || mixErr || !mix?.set) return;
+  try {
+    const own = DASHBOARD_LIVE ? await call('GET', '/api/mixer/setup') : { sets: {} }, want = own.sets?.[k] || (k === 'sermon' ? mics4() : k === 'announce' ? hands() : null); if (!want?.length) return;
+    const l = mix.ch.filter(x => (own.shown ? own.shown.includes(x.n) : micShown(x)) && !/\bpc\b|computer|laptop|music|\bcd\b|phone|\baux\b/i.test(x.board + ' ' + x.name)).map(x => x.n), on = want.filter(n => l.includes(n)); if (!on.length) return;
+    await call('POST', '/api/mixer/mics', { on, off: l.filter(n => !on.includes(n)) }); pollM();
+  } catch (e) { toast('The mics did not change. ' + e.message + ' Use the mixer.'); }
+}
+// When the last part is over: the few things left to do, in one place.
+function showOver() { if (!plan.items.length || PAGE === 'tutorial') return; drawOver(); if (!$('overdlg').open) $('overdlg').showModal(); }
+function drawOver() {
+  const live = !!vm?.live, rec = !!vm?.rec, on = mix?.set && !mixErr ? (mix.ch || []).filter(c => c.on && micShown(c) && !/\bpc\b|computer|music/i.test(c.name)).length : 0, row = (ok, t, f, b) => `<li class="${ok ? 'yes' : 'no'}"><i>${ok ? '\u2713' : '!'}</i><span class="grow">${t}</span>${f && !ok ? `<button data-over="${f}">${b}</button>` : ''}</li>`;
+  put2($('over-l'), (plan.stream ? row(!live, live ? ending ? 'Ending the stream\u2026' : 'The stream is still running' : 'The stream has ended', ending ? '' : 'end', 'End it') : '') + row(!rec, rec ? ending ? 'Finishing the recording\u2026' : 'vMix is still recording' : 'Nothing is recording', ending ? '' : 'rec', 'Stop it') + (mix?.set && !mixErr ? row(!on, on ? `${on} ${on === 1 ? 'mic is' : 'mics are'} still on` : 'The mics are off', 'mics', 'Turn them off') : '') + row(!ppt?.show, ppt?.show ? 'A slide is still on the projector' : 'The slides are closed', 'slides', 'Close it'));
+  $('over-h').textContent = live ? 'Finishing up' : 'The service is over';
+}
+$('overdlg').onclick = async e => {
+  const f = e.target.dataset?.over; if (!f) return; const d = Date.now(); if (d - (showOver.at || 0) < 450) return; showOver.at = d;
+  if (f === 'end') await endStream(); if (f === 'rec') await v('StopRecording'); if (f === 'slides') await slide('stop');
+  if (f === 'mics') { for (const c of mix.ch.filter(c => c.on && micShown(c) && !/\bpc\b|computer|music/i.test(c.name))) await send('/api/mixer', { n: c.n, on: false }); await pollM(); }
+  if (f === 'back') return $('overdlg').close();
+  if (f === 'again' || f === 'close') { cue = -1; lostLive = 0; armPart = null; freshOrder(); await savePlan(); saveCue(); $('overdlg').close(); }
+  if (f === 'close') { if (!DASHBOARD_LIVE) return toast('At church, this closes Service Dashboard and its PowerPoints.'); if (vm?.live) return toast('End the stream first.'); leaving = true; await call('POST', '/api/quit', {}).catch(() => {}); window.close(); }
+  drawOver();
+};
 function saveCue() { store.set('cue', JSON.stringify([cue, cueStart])); drawOrder(); drawNames(); }
 const fadeTo = key => v('Fade', { Duration: S().fade, ...(key ? { Input: key } : {}) });
 const pressNext = () => goPart(armPart ?? nextIdx()); // when it says Press again, the second press does what it says
@@ -1169,8 +1251,11 @@ function pickBap() {
 $('bap-l').onclick = async e => { const b = e.target.closest('[data-t]'); if (!b) return; plan.settings.baptism = b.dataset.t; $('bapdlg').close(); savePlan(); baptism(); };
 $('bap-no').onclick = () => $('bapdlg').close();
 $('b-bap').onclick = baptism;
+async function openVmix() { if (!DASHBOARD_LIVE) return toast('At church, this opens vMix with its preset.'); toast('Opening vMix. It takes a minute to load.'); if (await send('/api/vmix/open', {})) vmOpening = Date.now(); drawLooks(); }
+let vmOpening = 0;
 function fix(f) {
   const rm = f.match(/^(aud|hall)-(on|normal)$/); if (rm) return room_(rm[1], rm[2]);
+  if (f === 'vmix') return openVmix(); if (f === 'tvon') return v('FullscreenOn');
   if (f === 'signs-stop') return send('/api/signs/stop', {}).then(pollP);
   if (f === 'line') return lineIn() && v('AudioOn', { Input: lineIn().key });
   if (f === 'relive') return goLive();
@@ -1218,7 +1303,7 @@ function drawPlan() {
   if (!document.activeElement?.closest('#serving')) drawServing();
   $('plan').innerHTML = plan.items.map((c, i) => { const s = partName(c);
     return `<li data-i="${i}"><div class="line"><span class="grip" draggable="true" title="Drag to move" aria-hidden="true"></span><div class="grow"><div class="cut"><b>${esc((s.n + ' ' + s.t).trim())}</b></div><div class="small soft cut">${esc((S().simple === false ? [partWho(c), describe(c)] : [partWho(c), c.note]).filter(Boolean).join(" \u00b7 "))}</div></div><button class="quiet extra" data-m="-1" aria-label="Move ${esc(s.t)} up" ${i ? '' : 'disabled'}>Up</button><button class="quiet extra" data-m="1" aria-label="Move ${esc(s.t)} down" ${i < plan.items.length - 1 ? '' : 'disabled'}>Down</button><button data-e="1" aria-expanded="${i === openPart}">${i === openPart ? 'Done' : 'Edit'}</button></div>` +
-      (i === openPart ? `<div class="fields">${isSong(c) ? `<label>Song number<input data-f="num" value="${esc(c.num || '')}" placeholder="Optional, for the board"></label>` : `<label class="full">Name<input data-f="title" value="${esc(c.title)}"></label><label>Projector<select data-f="show">${[['card', 'Slide with this part and name'], ['', 'Leave as it is'], ['welcome', 'Welcome slide'], ['message', 'Sermon slides'], ['auto', 'PowerPoint if one is open, or its own slide'], ['blank', 'Blank']].map(([k, t]) => `<option value="${k}" ${c.show === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`}<label>Hall TV and stream<select data-f="input">${inputOptions(c.input, 'Leave as it is')}</select></label>${!plan.stream ? '' : `<label>Live stream<select data-f="live">${[['', 'No change'], ['start', 'Start here'], ['end', 'End here']].map(([k, t]) => `<option value="${k}" ${(c.live || '') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`}<label>Planned minutes<input data-f="mins" type="number" min="0" value="${+c.mins || ''}" placeholder="Optional"></label><label class="full">Reminder<input data-f="note" value="${esc(c.note)}" placeholder="Shown in the service order"></label>${isSong(c) ? '' : `<label class="full">Who<input data-f="who" list="roster" value="${esc(c.who || '')}"></label>`}${/card|auto/.test(c.show) ? `<label class="full">Words for the slide<textarea data-f="text" rows="3" placeholder="Optional. One per line, such as announcements">${esc(c.text || '')}</textarea></label><canvas class="full" id="cardpic" width="960" height="540" role="img" aria-label="Slide for this part"></canvas>` : ''}<div class="full"><button data-m="x">Remove from service</button></div></div>` : '') + '</li>'; }).join('');
+      (i === openPart ? `<div class="fields">${isSong(c) ? `${isBare(c) ? `<label class="full">Song title<input data-f="song" value="${esc(c.song || '')}"></label>` : ''}<label>Song number<input data-f="num" value="${esc(c.num || '')}" placeholder="Optional, for the board"></label>` : `<label class="full">Name<input data-f="title" value="${esc(c.title)}"></label><label>Projector<select data-f="show">${[['card', 'Slide with this part and name'], ['', 'Leave as it is'], ['welcome', 'Welcome slide'], ['message', 'Sermon slides'], ['auto', 'PowerPoint if one is open, or its own slide'], ['blank', 'Blank']].map(([k, t]) => `<option value="${k}" ${c.show === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`}<label>Hall TV and stream<select data-f="input">${inputOptions(c.input, 'Leave as it is')}</select></label>${!plan.stream ? '' : `<label>Live stream<select data-f="live">${[['', 'No change'], ['start', 'Start here'], ['end', 'End here']].map(([k, t]) => `<option value="${k}" ${(c.live || '') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`}<label>Planned minutes<input data-f="mins" type="number" min="0" value="${+c.mins || ''}" placeholder="Optional"></label><label class="full">Reminder<input data-f="note" value="${esc(c.note)}" placeholder="Shown in the service order"></label>${isSong(c) ? '' : `<label class="full">Who<input data-f="who" list="roster" value="${esc(c.who || '')}"></label>`}${/card|auto/.test(c.show) ? `<label class="full">Words for the slide<textarea data-f="text" rows="3" placeholder="Optional. One per line, such as announcements">${esc(c.text || '')}</textarea></label><canvas class="full" id="cardpic" width="960" height="540" role="img" aria-label="Slide for this part"></canvas>` : ''}<div class="full"><button data-m="x">Remove from service</button></div></div>` : '') + '</li>'; }).join('');
   if ($('cardpic')) paintPart($('cardpic'), plan.items[openPart]);
 }
 let songAfter = null;
@@ -1251,8 +1336,10 @@ addEventListener('pagehide', () => mixWin?.close());
 addEventListener('message', e => {
   if (e.origin !== location.origin || !DASHBOARD_LIVE || e.source !== mixWin) return; const d = e.data || {};
   if (d.clicker === 'next' && ppt?.show && !ppt.last) slide('next'); if (d.clicker === 'prev' && ppt?.show) slide('prev');
-  if (d.mixer) { for (const k of ['mixerHost', 'rooms']) if (d.mixer[k] !== undefined) plan.settings[k] = d.mixer[k]; savePlan().then(pollM); }
+  if (d.mixer) fromMixer(d.mixer);
 });
+const fromMixer = x => { for (const k of ['mixerHost', 'rooms']) if (x[k] !== undefined) plan.settings[k] = x[k]; savePlan().then(pollM); };
+if (DASHBOARD_LIVE && window.BroadcastChannel) new BroadcastChannel('gs').onmessage = e => { if (e.data?.mixer && planLoaded) fromMixer(e.data.mixer); };
 const askTest = () => { $('test-err').textContent = vm?.live && !testOn ? 'You are live now. End the stream before testing.' : ''; $('test-yes').disabled = !!vm?.live; $('testdlg').showModal(); };
 $('b-test').onclick = () => testOn ? endTest() : askTest(); $('b-endtest').onclick = () => endTest(); $('test-no').onclick = () => $('testdlg').close(); $('test-yes').onclick = startTest; drawTest();
 if (!DASHBOARD_LIVE && PAGE !== 'practice') $('b-test').hidden = true;
@@ -1314,16 +1401,33 @@ function hitsFor(text) {
   const words = text.split(/\s+/).map(plain).filter(Boolean), q = words.join(''), qn = (words[0] || '').replace(/^0+(?=\d)/, ''), num = x => { const n = x.s.n.toLowerCase(); return !/^\d/.test(qn) || !n ? 0 : n === qn ? 2 : n.replace(/[a-z]$/, '') === qn ? 1 : 0; }; // the song with that number comes first
   const hits = !q ? [] : files.songs.map(f => { const s = songName(f), h = plain(f.split(/[\\/]/).pop().replace(/\.[^.]+$/, '')); return { f, s, h }; }).filter(x => words.every(w => x.h.includes(w)))
     .sort((a, b) => num(b) - num(a) || plain(b.s.t).startsWith(q) - plain(a.s.t).startsWith(q) || a.s.t.localeCompare(b.s.t)).slice(0, 40);
-  return hits.map(({ f, s }) => { const dir = f.split(/[\\/]/).slice(0, -1).filter(d => d.length > 1).join(' / '); return `<li><button data-f="${esc(f)}">${s.n ? `<b>${esc(s.n)}</b>` : ''}<span class="grow">${esc(s.t)}</span>${dir ? `<span class="soft small">${esc(dir)}</span>` : ''}</button></li>`; }).join('') || `<li class="soft small" style="padding:6px 0">${q ? 'No song matches that.' : files.songs.length ? files.songs.length + ' songs available' : 'No song files found. Choose your songs folder in Settings.'}</li>`;
+  return (hits.map(({ f, s }) => { const dir = f.split(/[\\/]/).slice(0, -1).filter(d => d.length > 1).join(' / '); return `<li><button data-f="${esc(f)}">${s.n ? `<b>${esc(s.n)}</b>` : ''}<span class="grow">${esc(s.t)}</span>${dir ? `<span class="soft small">${esc(dir)}</span>` : ''}</button></li>`; }).join('') || `<li class="soft small" style="padding:6px 0">${q ? 'No song matches that.' : files.songs.length ? files.songs.length + ' songs available' : 'No song files found. Choose your songs folder in Settings.'}</li>`) + (q.length > 1 && hits.length < 4 ? `<li class="bare"><span class="grow">${hits.length ? 'Not the right song?' : 'Skip the PowerPoint?'} The screen can show just the number and title.</span><button data-bare="${esc(text.trim())}">Skip PowerPoint</button></li>` : '');
 }
+// Few or no matches: the song can go in with only its number and title.
+function bareClick(b, add) {
+  const li = b.closest('.bare'); if (!li) return false;
+  if (b.dataset.bare !== undefined) {
+    const m = b.dataset.bare.match(/^#?0*(\d+[a-z]?)(?:\s+(.*))?$/i), t = (m ? m[2] || '' : b.dataset.bare).replace(/^[-.\s]+/, '');
+    li.innerHTML = `<input class="bn" value="${m ? esc(m[1]) : ''}" placeholder="No." aria-label="Song number" autocomplete="off"><input class="bt" value="${esc(t && t === t.toLowerCase() ? t.replace(/(^|\s)[a-z]/g, x => x.toUpperCase()) : t)}" placeholder="Song title" aria-label="Song title" autocomplete="off"><button class="key" data-bareadd="1">Add song</button>`;
+    li.querySelector(m && !t ? '.bt' : '.bn').focus(); return true;
+  }
+  const num = li.querySelector('.bn').value.trim().replace(/^#/, ''), song = li.querySelector('.bt').value.trim();
+  if (!song) { toast('Type the song title.'); li.querySelector('.bt').focus(); return true; }
+  add({ file: '', song, num }); return true;
+}
+const bareKey = e => { const li = e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.closest('.bare'); if (!li) return false; e.preventDefault(); const t = li.querySelector('.bt'); e.target.classList.contains('bn') && !t.value.trim() ? t.focus() : li.querySelector('[data-bareadd]').click(); return true; };
+$('hits').onkeydown = bareKey;
 $('songq').oninput = drawHits;
 $('songq').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('hits').querySelector('button')?.click(); } };
 $('hits').onclick = e => {
-  const b = e.target.closest('button[data-f]'); if (!b) return; const a = plan.items, at = Math.min(a.length, (+$('after-part').value || 0) + 1), last = a.findLast(isSong);
-  const put = { title: '', show: 'song', file: b.dataset.f, input: last ? last.input : (byTitle(BOTH) || !vm ? BOTH : ''), mins: 0, note: '' };
+  const b = e.target.closest('button'); if (!b) return; if (b.dataset.f === undefined) return void bareClick(b, putSong); putSong({ file: b.dataset.f });
+};
+function putSong(x) {
+  const a = plan.items, at = Math.min(a.length, (+$('after-part').value || 0) + 1), last = a.findLast(isSong);
+  const put = { title: '', show: 'song', ...x, input: last ? last.input : (byTitle(BOTH) || !vm ? BOTH : ''), mins: 0, note: '' };
   a.splice(a.length ? at : 0, 0, put); songAfter = songAfter ? put : null; // follows the usual order until someone picks a place
   if (cue >= at) cue++; openPart = -1; $('songq').value = ''; drawHits(); changed(); $('songq').focus();
-};
+}
 $('p-setup').addEventListener('click', async e => {
   const d = e.target.dataset;
   if (d.folder) send('/api/folder', { which: d.folder });
@@ -1370,6 +1474,10 @@ async function paintSlide(cv, o) { // o: title, ref, name, lines, photo, x, left
     const by = [name, read.more].filter(Boolean).join('   \u00b7   '); if (by) { x.font = F(40); x.fillStyle = ink; x.textAlign = 'right'; x.fillText(by, W - L - 170, 142); x.textAlign = 'left'; }
     let y = 232 + (640 - read.l.length * read.px * 1.28) * .3 + read.px * .85;
     for (const row of read.l) { for (const t of row) { x.font = F(t.num ? read.px * .6 : read.px); x.fillStyle = t.num ? deep : ink; x.fillText(t.w, L + t.at, y - (t.num ? read.px * .28 : 0)); } y += read.px * 1.28; }
+  } else if (o.song) { // the number, as large as it will go, for people singing from the book
+    one(o.song, 1060, 400); x.fillStyle = deep; x.fillText(o.song, L - 14, 430);
+    let px = 150, rows; do { px -= 4; rows = wrap(title, px, 1080); } while (px > 54 && (rows.length * px * 1.05 > 400 || wide(rows, 1080)));
+    let y = 490 + px * .8; x.fillStyle = ink; for (const l of rows) { x.fillText(l, L, y); y += px * 1.05; }
   } else if (o.people) { // who is serving, as on the Communion slide
     one(title, 1080, 150); x.fillStyle = ink; x.fillText(title, L, 250); let y = 345;
     for (const [role, who] of o.people) { x.font = F(44); x.fillStyle = deep; x.fillText(role, L, y); one(who, 1080, 74); x.fillStyle = ink; x.fillText(who, L, y + 76); y += 180; }
@@ -1399,6 +1507,7 @@ const isReading = c => /scripture/i.test(c?.title || ''), BIBLES = { kjv: 'King 
 const serverOf = re => plan.items.find(c => re.test(c.title))?.who?.trim() || '';
 async function paintPart(cv, c, page = 0) {
   if (isReading(c) && c.text?.trim()) return paintReading(cv, c, page);
+  if (isBare(c)) return paintSlide(cv, { song: c.num || '', title: partName(c).t });
   const o = { title: c.title, ref: /scripture|study/i.test(c.title) ? c.note : '', name: partWho(c), lines: c.text, left: longDate() };
   if (/^communion/i.test(c.title)) { const l = [['Speaker', partWho(c)], ['Prayer for the Bread', serverOf(/prayer for the bread/i)], ['Prayer for the Cup', serverOf(/prayer for the cup/i)]].filter(x => x[1]); if (o.lines?.trim()) o.lines += '\n' + l.map(x => x.join(': ')).join('\n'); else if (l.length) o.people = l; }
   return paintSlide(cv, o);
@@ -1577,13 +1686,13 @@ const camSound = () => (vm?.inputs || []).filter(i => isCam(i) && i.audio && !i.
 let facts = null, seenBats = false, seenScreens = false, checking = false, shotsTried = false;
 const soon = () => !vm?.live && cue < 0;
 function fullChecks() {
-  const f = facts, r = roomNow('aud'), h = roomNow('hall'), gone = plan.items.filter(c => isSong(c) && c.file && files.songs.length && !files.songs.some(s => s.replace(/\\/g, '/') === c.file.replace(/\\/g, '/'))), low = f?.disks?.filter(d => d.free < 15) || [];
+  const f = facts, r = roomNow('aud'), h = roomNow('hall'), gone = plan.items.filter(c => isSong(c) && c.file && files.songs.length && !songFile(c)), low = f?.disks?.filter(d => d.free < 15) || [];
   const x = checks().map(c => c[3] === 'sound' ? [c[0], c[1], 'Say something into the pulpit mic. This turns green when the stream hears it'] : c);
   const w = plan.stream && !yt?.connected;
   return [...(testOn ? [[false, '', 'Test mode is on, so nothing will stream', 'endtest', 'End test mode']] : []), ...x,
     [seenScreens, 'The projector and hall TV look right', 'Look at the projector and the hall TV. Do both have a picture?', 'seen', 'Yes, both'],
     [seenBats, 'The mic batteries are good', 'Turn on each lav and handheld and look at its battery light. The mics cannot report it to this PC', 'bats', 'All good', 1],
-    ...(plan.later ? [[false, '', 'The songs still need to be added', 'songs', 'Add songs', 1]] : [[!gone.length, plan.items.some(isSong) ? 'Every song file was found' : 'No songs are planned', 'Not found: ' + gone.map(c => partName(c).t).join(', '), 'songs', 'Songs']]),
+    ...(plan.later ? [[false, '', 'The songs still need to be added', 'songs', 'Add songs', 1]] : [[!gone.length, plan.items.some(isSong) ? 'Every song file was found' : 'No songs are planned', 'No PowerPoint found for ' + gone.map(c => partName(c).t).join(', ') + '. The number and title will show instead', 'songs', 'Songs', 1]]),
     ...(S().mixerHost && !mixErr && mix?.set ? [
       ...(r ? [[r.on && r.level > -6000, 'Auditorium sound is on', 'Auditorium sound is ' + (r.on ? 'all the way down' : 'muted'), r.on ? 'aud-normal' : 'aud-on', r.on ? 'Back to normal' : 'Turn on']] : []),
       ...(h ? [[h.on && h.level > -6000, 'Fellowship hall sound is on', 'Fellowship hall sound is ' + (h.on ? 'all the way down' : 'muted'), h.on ? 'hall-normal' : 'hall-on', h.on ? 'Back to normal' : 'Turn on', 1]] : []),
@@ -1604,6 +1713,7 @@ function drawCheck() {
   put('b-check', mine ? `<b>\u2713 Checked at ${esc(c.t)}</b><span>${n ? `${n} ${n === 1 ? 'thing has' : 'things have'} changed since` : 'Tap to check again'}</span>` : `<b>Check everything</b><span>${n ? `${n} ${n === 1 ? 'thing needs' : 'things need'} attention` : 'About 20 minutes before the service'}</span>`); $('b-check').className = mine ? '' : 'pale';
   if (!$('ckdlg').open) return;
   const l = fullChecks(), wait = l.some(x => x[0] === null), bad = l.filter(x => x[0] === false && !x[5]), note = l.filter(x => x[0] === false && x[5]), all = !wait && !bad.length;
+  if (all && !mine && DASHBOARD_LIVE && !testOn) call('POST', '/api/safe', { auto: true }).catch(() => {}); // at most once a week
   if (all && !mine) store.set('checked', JSON.stringify({ d: today(), s: plan.current, t: new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) }));
   $('ck-h').textContent = all ? 'Ready for the service' : wait ? 'Checking\u2026' : `${bad.length} ${bad.length === 1 ? 'thing' : 'things'} to fix`; $('ckdlg').className = all ? 'good' : '';
   const row = (x, k) => `<li class="${k}"><i>${k === 'yes' ? '\u2713' : k === 'wait' ? '\u2026' : '!'}</i><span class="grow">${esc(x[0] ? x[1] : x[2])}</span>${x[0] === false && x[3] ? `<button data-ck="${x[3]}">${x[4]}</button>` : ''}</li>`;
@@ -1642,9 +1752,16 @@ async function fromPamphlet(again) {
 const today = () => { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`; };
 const isReady = () => !!plan.ready && plan.ready >= today();
 const msgPart = () => plan.items.find(c => c.show === 'message'), msgWord = () => (msgPart()?.title || 'Lesson').toLowerCase();
-const STEP = { speak: 'Speaker', serve: 'Who is serving', songs: 'Songs', slides: 'PowerPoint' }, steps = () => ['speak', 'serve', 'songs', ...(msgPart() ? ['slides'] : [])];
+const STEP = { speak: 'Speaker', serve: 'Who is serving', songs: 'Songs', slides: 'PowerPoint' }, steps = () => ['speak', 'serve', 'songs', ...(msgPart() && !(wz?.gate && plan.sermon && plan.dropSeen) ? ['slides'] : [])]; // nothing to choose when the minister already added it
 // Nothing else can be used until the coming service is set up. A service already under way is never blocked.
+let kindAt = '';
+function nextKind() { // left open since the last service: move on to the coming one
+  const k = today() + kindNow(); if (!kindAt) { kindAt = k; return; } if (k === kindAt) return;
+  if (wz || sy || testOn || !planLoaded || vm?.live || cue >= 0 || document.querySelector('dialog[open]') || (isEvent() && isReady())) return;
+  kindAt = k; if (kindNow() === plan.current) return; useKind(kindNow()); cue = -1; freshOrder(); saveCue(); fillWelcome(); drawPlan(); drawOrder(); drawNames(); savePlan(); if (isReady()) toast(`Ready for ${KINDS[plan.current]}`);
+}
 function gate() {
+  if (DASHBOARD_LIVE) nextKind();
   if (sy) return; if (sysNeeded()) return openSys(); if (testOn) return;
   if (wz || !planLoaded || vm?.live || cue >= 0 || isReady()) return;
   if (isEvent()) { useKind(kindNow()); fillWelcome(); drawPlan(); drawOrder(); if (isReady()) return; } // yesterday's event is over
@@ -1660,7 +1777,7 @@ function wzHits() { const h = $('wz-hits'); if (h) h.innerHTML = wz.q ? hitsFor(
 function wzChosen() {
   const m = plan.items.indexOf(msgPart()), l = plan.items.map((c, i) => [c, i]).filter(([c]) => isSong(c));
   const after = i => { const p = plan.items.slice(0, i).findLast(x => !isSong(x)); return plan.current === 'am' && p && p.show !== 'welcome' && p.show !== 'message' ? `<span class="soft small">after ${esc(p.title)}</span>` : ''; };
-  const li = ([c, i], k, a) => `<li><input data-sn="${i}" value="${esc(c.num || '')}" placeholder="No." aria-label="Song number for ${esc(partName(c).t)}"><b class="grow cut">${esc(songName(c.file).t)}</b>${after(i)}<button data-sm="${i}" data-to="${a[k - 1]?.[1] ?? ''}" ${k ? '' : 'disabled'} aria-label="Move up">\u2191</button><button data-sm="${i}" data-to="${a[k + 1]?.[1] ?? ''}" ${k < a.length - 1 ? '' : 'disabled'} aria-label="Move down">\u2193</button><button data-sx="${i}">Remove</button></li>`;
+  const li = ([c, i], k, a) => `<li><input data-sn="${i}" value="${esc(c.num || '')}" placeholder="No." aria-label="Song number for ${esc(partName(c).t)}"><b class="grow cut">${esc(partName(c).t)}</b>${isBare(c) ? '<span class="soft small">Number and title only</span>' : after(i)}<button data-sm="${i}" data-to="${a[k - 1]?.[1] ?? ''}" ${k ? '' : 'disabled'} aria-label="Move up">\u2191</button><button data-sm="${i}" data-to="${a[k + 1]?.[1] ?? ''}" ${k < a.length - 1 ? '' : 'disabled'} aria-label="Move down">\u2193</button><button data-sx="${i}">Remove</button></li>`;
   const grp = (t, a) => a.length ? `${m >= 0 ? `<h3>${t}</h3>` : ''}<ul>${a.map(li).join('')}</ul>` : '';
   $('wz-list').innerHTML = m < 0 ? grp('', l) : grp('Before the ' + msgWord(), l.filter(x => x[1] < m)) + grp('After the ' + msgWord(), l.filter(x => x[1] > m)); wzFoot();
 }
@@ -1671,9 +1788,9 @@ function songSpot(after) {
   if (plan.current === 'am' && !after && open > lead) { const first = mine.filter(i => i < open); if (first.length < 2) return (first.at(-1) ?? lead) + 1; if (!mine.some(i => i > open)) return open + 1; }
   return mine.length ? mine.at(-1) + 1 : (after && m >= 0 ? m : lead) + 1;
 }
-function addSong(f) { // in its usual place, after the songs already chosen
+function addSong(f, more) { // in its usual place, after the songs already chosen
   const a = plan.items, at = Math.max(cue + 1, songSpot(wz.where === 'after'));
-  a.splice(at, 0, { title: '', show: 'song', file: f, input: BOTH, mins: 0, note: '' }); plan.later = false; changed(); if ($('wz-list')) wzChosen();
+  a.splice(at, 0, { title: '', show: 'song', file: f, ...more, input: BOTH, mins: 0, note: '' }); plan.later = false; changed(); if ($('wz-list')) wzChosen();
 }
 async function eventFile(f) {
   if (!/\.(pptx|ppsx|ppt)$/i.test(f.name)) return toast('Choose a PowerPoint file.');
@@ -1709,7 +1826,7 @@ function drawWiz() {
       <label>${cap} name<input id="wz-title" value="${esc(w.title)}" autocomplete="off"></label><label>Scripture, if there is one<input id="wz-ref" value="${esc(w.ref)}" placeholder="Such as 1 Timothy 6:11-21" autocomplete="off"></label>
       ${plan.preachers[w.who] ? `<button class="quiet" id="wz-photo">${plan.preachers[w.who].photo ? 'Change photo' : 'Add a photo'}</button>` : ''}${plan.stream ? `<label>YouTube name<input id="wz-yt" maxlength="100" value="${esc(plan.ytName || '')}" placeholder="${esc(ytAuto())}" autocomplete="off"></label><p class="small soft" id="wz-ytn">${yt?.connected ? 'Set by itself when you go live. Type here only to change it.' : '<button class="quiet" id="wz-ytc">Copy the name</button> or connect YouTube in Settings to set it by itself.'}</p>` : ''}<p id="wz-err" role="alert"></p></div><div><canvas id="wz-pic" width="960" height="540" role="img" aria-label="Welcome slide"></canvas><p class="small soft">This is the welcome slide.</p></div></div>`,
     serve: () => `<h2>Who is serving?</h2><p class="soft">Copy these from the pamphlet. Leave a name blank if you do not know it yet.</p>${plan.current === 'am' && DASHBOARD_LIVE ? '<p><button id="wz-pam">Fill the blanks from the Pamphlet app</button></p>' : ''}<div class="zserve">${servingRows(true)}</div>`,
-    songs: () => `<h2>Which songs?</h2>${msgPart() ? `<div class="kinds two2">${[['before', 'Before the ' + word], ['after', 'After the ' + word]].map(([k, t]) => `<button data-where="${k}" aria-pressed="${k === wz.where}">${t}</button>`).join('')}</div>` : ''}<button class="drop" data-pick="song"><b>Choose the song PowerPoints</b><span>Pick several at once, or drop them here</span></button><input type="file" id="wz-file" data-kind2="song" accept=".pptx,.ppsx,.ppt" multiple hidden><div id="wz-find"><p class="or">Or find a song already on this PC</p><input id="wz-q" type="search" placeholder="Type part of a song title" aria-label="Find a song" autocomplete="off"><p class="small soft" id="wz-n"></p><ul id="wz-hits"></ul></div><div id="wz-list"></div>`,
+    songs: () => `<h2>Which songs?</h2>${msgPart() ? `<div class="kinds two2">${[['before', 'Before the ' + word], ['after', 'After the ' + word]].map(([k, t]) => `<button data-where="${k}" aria-pressed="${k === wz.where}">${t}</button>`).join('')}</div>` : ''}<button class="drop" data-pick="song"><b>Choose the song PowerPoints</b><span>Pick several at once, or drop them here</span></button><input type="file" id="wz-file" data-kind2="song" accept=".pptx,.ppsx,.ppt" multiple hidden><div id="wz-find"><p class="or">Or find a song already on this PC</p><input id="wz-q" type="search" placeholder="Type a song title or number" aria-label="Find a song" autocomplete="off"><p class="small soft" id="wz-n"></p><ul id="wz-hits"></ul></div><div id="wz-list"></div>`,
     slides: () => `<h2>${wz.need !== undefined ? `Choose the ${word} PowerPoint` : `Open the ${word} PowerPoint`}</h2>${wz.need !== undefined ? `<p class="soft">It is not open${plan.sermon ? `, and ${esc(sermonName())} was not found` : ''}. Choose it here, press Done, then press the big button again.</p>` : ''}<div id="wz-msg"></div><button class="drop" data-pick="sermon"><b>Choose the ${word} PowerPoint</b><span>Or drop it here. You can also open it in PowerPoint yourself</span></button><input type="file" id="wz-file" data-kind2="sermon" accept=".pptx,.ppsx,.ppt"  hidden>${files.slides.length ? `<p>Or choose one from the Slides folder:</p><ul class="flist">${files.slides.slice(0, 6).map(f => `<li><span class="grow cut">${esc(f.name)}</span><button data-open="${esc(f.name)}">Open</button></li>`).join('')}</ul>` : ''}<button class="quiet" data-folder="slides">Open the Slides folder</button><p class="soft">Not here yet? Press Finish. You will be reminded before the service.</p>`
   }[wz.step];
   $('wz-body').innerHTML = body(); $('wiz').scrollTop = 0; wzFoot();
@@ -1748,7 +1865,7 @@ $('wz-body').addEventListener('change', e => {
   if (d.sn) { plan.items[+d.sn].num = t.value.trim(); changed(); }
   if (t.id === 'startat' && t.value) { slide('goto', +t.value); t.blur(); }
 });
-$('wz-body').onkeydown = e => { if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return; e.preventDefault(); if (e.target.id === 'wz-q') $('wz-hits').querySelector('button')?.click(); else { const l = [...$('wz-body').querySelectorAll('input:not([hidden])')].filter(x => x.offsetParent), n = l[l.indexOf(e.target) + 1]; n ? n.focus() : e.target.blur(); } };
+$('wz-body').onkeydown = e => { if (bareKey(e)) return; if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return; e.preventDefault(); if (e.target.id === 'wz-q') $('wz-hits').querySelector('button')?.click(); else { const l = [...$('wz-body').querySelectorAll('input:not([hidden])')].filter(x => x.offsetParent), n = l[l.indexOf(e.target) + 1]; n ? n.focus() : e.target.blur(); } };
 $('wz-body').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset, a = plan.items;
   if (d.pw) { plan.welcome.who = +d.pw; keepWelcome(); return drawWiz(); }
@@ -1757,7 +1874,8 @@ $('wz-body').onclick = e => {
   if (d.where) { wz.where = d.where; return drawWiz(); }
   if (b.id === 'wz-ytc') { navigator.clipboard.writeText(ytName()).then(() => toast('Copied'), () => toast('Could not copy')); return; }
   if (d.pick) return $('wz-file').click();
-  if (d.f) { addSong(d.f); wz.q = $('wz-q').value = ''; wzHits(); return $('wz-q').focus(); }
+  const picked = (f, more) => { addSong(f, more); wz.q = $('wz-q').value = ''; wzHits(); $('wz-q').focus(); };
+  if (d.f) return picked(d.f); if (bareClick(b, x => picked('', x))) return;
   if (d.sm) { const i = +d.sm, j = +d.to; [a[i], a[j]] = [a[j], a[i]]; changed(); return wzChosen(); }
   if (d.sx) { const [c] = a.splice(+d.sx, 1); if (+d.sx <= cue) cue--; saveCue(); changed(); wzChosen(); return toast(partName(c).t + ' removed'); }
   if (d.open) { toast('Opening ' + d.open); return openSermon(d.open); }
@@ -2003,7 +2121,7 @@ function openSettings(at) {
   const s = S();
   s.dests.forEach((d, i) => { $('o-d' + i).checked = d.on; $('o-u' + i).value = d.url; });
   $('o-yt').innerHTML = ['d', 'a', 'b', 'c'].map(k => `<option value="${k}" ${k === (s.ytFormat || 'd') ? 'selected' : ''}>${esc({ d: 'SUNDAY AM SERVICE: Keep the Faith', a: 'Keep the Faith - Danny Allen | Sunday Morning, January 3, 2027', b: 'Sunday Morning Service, January 3, 2027: Keep the Faith', c: 'January 3, 2027 | Keep the Faith | Danny Allen' }[k])}</option>`).join(''); $('yt-msg').textContent = ''; setTimeout(pollYt);
-  $('o-theme').value = s.theme; $('o-rec').checked = s.autoRec; $('o-hide').value = s.hide; $('o-lt').innerHTML = inputOptions(s.ltInput, 'Not chosen'); $('o-bap').innerHTML = inputOptions(s.baptism, 'Ask me the first time');
+  $('o-amics').checked = !!s.autoMics; $('o-theme').value = s.theme; $('o-rec').checked = s.autoRec; $('o-hide').value = s.hide; $('o-lt').innerHTML = inputOptions(s.ltInput, 'Not chosen'); $('o-bap').innerHTML = inputOptions(s.baptism, 'Ask me the first time');
   $('o-mode').value = s.showMode; $('o-songs').value = s.songsDir; $('o-songs-n').textContent = `${files.songs.length} song files found in ${files.songsDir}`;
   $('o-fade').value = s.fade; $('o-host').value = s.vmixHost; $('o-port').value = s.vmixPort; $('o-mix').value = s.mixerHost; fillFields();
   $('o-vstate').textContent = vm && !vmErr ? 'Connected.' : (vmErr || 'Not connected.') + ' In vMix, turn on Settings > Web Controller.'; $('o-vstate').className = 'small ' + (vm && !vmErr ? 'soft' : 'missing');
@@ -2015,6 +2133,7 @@ function openSettings(at) {
   drawRoomForms(); $('dlg').returnValue = ''; $('dlg').showModal(); $('dlg').scrollTop = 0; if (at === 'mixer') { $('o-tf').open = true; $('o-mix').focus(); }
 }
 $('b-set').onclick = () => openSettings();
+$('dlg').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); $('dlg').querySelector('button[value=yes]').click(); } });
 // Leaving stops the clicker, the Stream Deck and the warnings, so ask first during a service.
 const goHome = () => /^http/.test(location.protocol) ? location.href = '/' : parent !== window ? parent.postMessage('apps', '*') : toast('Opens the George Street home screen on the streaming PC.');
 $('home').onclick = () => {
@@ -2033,18 +2152,21 @@ $('dlg').onclose = async () => {
   const names = { ...S().names }; let looks = [...(S().looks || [])];
   $('o-names').querySelectorAll('[data-t]').forEach(e => { const t = e.dataset.t, on = e.nextElementSibling.checked; names[t] = e.value.trim() || t; if (!on) looks = looks.filter(x => x !== t); else if (!looks.includes(t)) looks.push(t); });
   const boxes = [...$('o-mics').querySelectorAll('input')], dir = $('o-songs').value.trim().replace(/^"|"$/g, '');
-  plan.settings = { ...S(), names, looks, dests: S().dests.map((d, i) => ({ ...d, on: $('o-d' + i).checked, url: safeUrl($('o-u' + i).value.trim()) })), ytFormat: $('o-yt').value, theme: $('o-theme').value, autoRec: $('o-rec').checked, hide: +$('o-hide').value, showMode: $('o-mode').value, songsDir: dir, ltInput: $('o-lt').value, baptism: $('o-bap').value, f1: $('o-f1').value, f2: $('o-f2').value, fade: +$('o-fade').value,
+  plan.settings = { ...S(), names, looks, dests: S().dests.map((d, i) => ({ ...d, on: $('o-d' + i).checked, url: safeUrl($('o-u' + i).value.trim()) })), ytFormat: $('o-yt').value, autoMics: $('o-amics').checked, theme: $('o-theme').value, autoRec: $('o-rec').checked, hide: +$('o-hide').value, showMode: $('o-mode').value, songsDir: dir, ltInput: $('o-lt').value, baptism: $('o-bap').value, f1: $('o-f1').value, f2: $('o-f2').value, fade: +$('o-fade').value,
     mixerHost: $('o-mix').value.trim(), mics: boxes.length ? boxes.filter(b => b.checked).map(b => +b.dataset.n) : S().mics, vmixHost: $('o-host').value.trim() || '127.0.0.1', vmixPort: +$('o-port').value || 8088 };
   theme(); await savePlan(); pollV(); pollM(); await loadSongs(); drawPlan(); drawHits();
   const bare = s => s.replace(/[\\/]+$/, '').toLowerCase(); if (DASHBOARD_LIVE && dir && bare(files.songsDir) !== bare(dir)) toast('That songs folder was not found.'); else backToSettings();
 };
+// After a click the button lets go of the keyboard, so the space bar or Enter cannot press it again by accident.
+document.addEventListener('click', e => { const b = e.detail && e.target.closest?.('button'); if (b && document.activeElement === b && !b.closest('dialog,#wiz,#sys')) b.blur(); });
 document.addEventListener('keydown', e => {
   const k = e.key;
   if (k === 'F5' && ppt?.show) return e.preventDefault(); // some clickers send F5; do not reload mid-service
   if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
   const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName);
   if ((typing || $('dlg').open || wz || sy) && !/^Page(Up|Down)$/.test(k)) return; // Page Up and Down are the clicker, even while typing
-  if (k === 'ArrowRight' || k === 'PageDown') { e.preventDefault(); if (ppt?.show && !ppt.last) slide('next'); }
+  if (k === ' ' && document.activeElement !== document.body) return; // on a button, the space bar presses it
+  if (k === 'ArrowRight' || k === 'PageDown' || k === ' ') { e.preventDefault(); if (ppt?.show && !ppt.last) slide('next'); }
   else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); if (ppt?.show) slide('prev'); }
   else if (/^n$/i.test(k) && (armPart !== null || nextIdx() < plan.items.length)) pressNext();
   else if (/^[b.]$/i.test(k) && ppt?.show) slide('black');
@@ -2164,7 +2286,12 @@ async function loadPlan() {
   try { const p = await call('GET', '/api/plan'); if (p) { const u = upgrade(p); plan = { ...plan, ...u, settings: { ...DEFAULT.settings, ...u.settings } }; } for (const x of [plan, ...Object.values(plan.saved || {})]) x.items?.forEach(c => { delete c.off; }); applyMap(); planLoaded = true; theme(); drawOrder(); fillWelcome(); drawPlan(); drawNames(); }
   catch (e) { toast(e.message); setTimeout(loadPlan, 3000); }
 }
+// Only one Stream window works at a time. The other waits until it is asked to take over.
+let mine = null;
+const holdOne = steal => new Promise(ok => { if (!DASHBOARD_LIVE || !navigator.locks) return ok(true);
+  navigator.locks.request('stream', steal ? { steal: true } : { ifAvailable: true }, l => { ok(!!l); return l && new Promise(() => {}); }).catch(() => { leaving = true; location.reload(); }); }); // taken by another window, so this one starts over and waits
 (async () => {
+  if (!await holdOne()) { await new Promise(r => setTimeout(r, 700)); if (!await holdOne()) { $('onlydlg').addEventListener('cancel', e => e.preventDefault()); $('onlydlg').showModal(); await new Promise(ok => { $('only-here').onclick = ok; }); await holdOne(true); $('onlydlg').close(); } }
   if (!DASHBOARD_LIVE) {
     $('demo').hidden = false; plan.settings.mixerHost = '192.168.1.50'; plan.settings.sermonMics = [7]; plan.settings.rooms = { aud: { out: 'St/0', normal: -500 }, hall: { out: 'Mtrx/0', normal: -1000 } };
     demoSongs.slice(0, 3).forEach((file, i) => plan.items.splice(songSpot(), 0, { title: '', show: 'song', file, num: ['77', '548', '337'][i], input: BOTH, mins: 0, note: '' }));
@@ -2176,7 +2303,7 @@ async function loadPlan() {
   if (DASHBOARD_LIVE) try { const [c, t] = JSON.parse(store.get('cue')); if (c < plan.items.length && Date.now() - t < 3 * 3600e3) { cue = c; cueStart = t; } } catch {}
   if (DASHBOARD_LIVE && planLoaded && cue < 0) { if (!(isEvent() && isReady())) useKind(kindNow()); freshOrder(); drawOrder(); fillWelcome(); drawPlan(); drawNames(); }
   await Promise.all([pollV(), pollP(), pollM(), loadFiles(), loadSongs(), DASHBOARD_LIVE && loadShots()]);
-  const loop = (f, ms) => { const g = async () => { await f(); setTimeout(g, ms) }; setTimeout(g, ms); };
+  const loop = (f, ms) => { const g = async () => { try { await f(); } catch (e) { report(e.stack || e); } setTimeout(g, ms); }; setTimeout(g, ms); };
   if (bapMem() && !ppt?.camera && bapInput()?.n !== vm?.pg) store.set('bap', null);
   gate(); setInterval(gate, 20000); takeSermon().then(reopenSermon); setInterval(() => takeSermon().then(reopenSermon), 5000);
   if (DASHBOARD_LIVE && store.get('boot') && isReady() && !isEvent() && cue < 0 && !vm?.live && serviceDate() === today()) showWelcome();

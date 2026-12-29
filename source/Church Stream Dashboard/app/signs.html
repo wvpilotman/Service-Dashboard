@@ -150,7 +150,7 @@ async function display() {
 let data = { v: 1, sets: [] }, S = null, cur = 0, state = { on: [], set: '', why: '', screens: 3 }, dirty = false, saveT;
 const names = l => l.map(k => k === 'hall' ? 'the fellowship hall TV' : 'the projector').join(' and ');
 function keep() { dirty = true; $('state').textContent = 'Saving\u2026'; clearTimeout(saveT); saveT = setTimeout(saveNow, 600); }
-async function saveNow() { clearTimeout(saveT); if (!dirty) return true; dirty = false; try { await call('POST', '/api/signs', data); if (!dirty) $('state').textContent = DASHBOARD_LIVE ? 'Saved' : ''; return true; } catch (e) { dirty = true; $('state').textContent = 'Not saved'; toast(e.message); return false; } }
+async function saveNow() { clearTimeout(saveT); if (!dirty) return true; dirty = false; try { await call('POST', '/api/signs', data); if (!dirty) $('state').textContent = DASHBOARD_LIVE ? 'Saved' : ''; return true; } catch (e) { dirty = true; $('state').textContent = 'Not saved'; toast(e.message); saveT = setTimeout(saveNow, 4000); return false; } }
 addEventListener('beforeunload', e => { if (dirty) { saveNow(); e.preventDefault(); } });
 function drawOn() { const n = data.sets.find(s => s.id === state.set); $('on').hidden = !state.on.length; $('on-t').textContent = n ? `${n.name} is showing` : 'Signs are showing'; $('on-w').textContent = 'On ' + names(state.on); $('b-show').textContent = state.on.length && S?.id === state.set ? 'Change screens' : 'Show on the screens'; }
 let lastWhy = ''; async function poll() { try { state = await call('GET', '/api/signs'); if (state.why && state.why !== lastWhy) toast(state.why); lastWhy = state.why; drawOn(); } catch {} setTimeout(poll, 2000); }

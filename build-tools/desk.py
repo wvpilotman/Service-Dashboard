@@ -19,7 +19,7 @@ a=side('Running a service','George Street Church of Christ','''<div class="min">
 <h2>During the service</h2><ol><li>Press the <b>big button at the bottom</b> for each new part. It changes the projector and the cameras.</li><li>Press <b>Next slide</b> to move through a song. The minister’s clicker moves the sermon.</li><li class="live"><b>At the sermon</b>, the button turns red. <b>Press it again to go live.</b></li><li class="live"><b>After the closing prayer</b>, press it twice to <b>end the live stream</b>.</li></ol>
 <p style="margin-top:.12in">Sunday morning and evening are streamed. Wednesday is not.</p>''','Side 1 of 2')
 b=side('Changes and problems','George Street Church of Christ','<h2>Changes</h2>'+rows([
-('Different song order','Tap the song in the service order.'),('A part is not finished','Tap its check to clear it.'),('Someone else is serving','Press <b>Names</b>, beside the service order.'),
+('A song has no PowerPoint','Search for it, then press <b>Skip PowerPoint</b>.'),('Different song order','Tap the song in the service order.'),('A part is not finished','Tap its check to clear it.'),('Someone else is serving','Press <b>Names</b>, beside the service order.'),
 ('Baptism','Press <b>Baptism</b>. When it is done, press <b>Baptism is over</b>.')])+'<h2>Problems</h2>'+rows([
 ('Picture or sound fails','Press <b>Technical difficulties</b>. Fix it, then press <b>Back to the service</b>.'),
 ('A red or yellow bar','Read it, then press the button in the bar.'),
