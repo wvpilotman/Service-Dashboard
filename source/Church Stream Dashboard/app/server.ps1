@@ -4,7 +4,7 @@
 param([int]$Port = 8770, [switch]$NoBrowser, [switch]$Resume)
 
 $ErrorActionPreference = 'Stop'
-$Version   = '1.26.1'
+$Version   = '1.27.0'
 $AppDir    = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root      = Split-Path -Parent $AppDir
 $SlidesDir = Join-Path $Root 'Slides'
@@ -866,6 +866,126 @@ function Get-News {
   $new = (-not $seen -and -not (Test-Path -LiteralPath $PlanFile)); if ($new) { Set-Seen; $seen = $Version }
   $h = ''; $f = Join-Path $Root 'Version history.txt'; if (Test-Path -LiteralPath $f) { $h = [IO.File]::ReadAllText($f, $Utf8) }
   return @{ version = $Version; seen = $seen; history = $h }
+}
+
+# ---------- Updates ----------
+# Looks for a newer version on the project's GitHub page and installs it when someone presses Update.
+# The details are signed with a private key that is not on GitHub, and the setup file must match
+# them exactly, so a file put there by someone else is refused.
+$UpdateDir  = Join-Path $Root 'Updates'
+$UpdateFeed = 'https://raw.githubusercontent.com/wvpilotman/Service-Dashboard/'
+$UpdateKey  = '<RSAKeyValue><Modulus>iRIg2oDMSD862PnoOZcodz5UaO1NsgzClNHkj1ZMJGyMiLvfVEDAjxbZCP3maNDjYU00bqO6hTkaITU0b4G2UADuhtCJJpJQd+JRtZDb6xMmtbA9c9XMvuEUWq0H1nhkJojJCS9XbbZ2RPvyhHtnZgNZfOBJ5uwRR7JVNVPtrEvQCBGRUFvYO3Xpb/hfYHcRh83ObshwlO4wpqhp7be8Dn59cuKvTWv7VGZoWuZRZCPjJRnehXRl/DwqeGInK9KbKpoIiFvhb6F72Y37TUFjRUC9JSdRkk4Y6VdDKyZOyMTzFpnlluHVJJDKb/wrKlmc9luExSroApUJTNwUfHsoFdmz7GS8HOmSLISNhBv06IKkY4uXNYnHugjs4JCRz4HkjL+zyMU3WY8SGQoQX/ghruLIwUhRfiFzbZXUK8llVH3YKGOf6O0s9E6Mvuq0QxMnto6C2I3wqz04VWKIubtJmag2cSW2MWunhK2Uayy3QRUGf9S0XB7FybaT4v2dPnNX</Modulus><Exponent>AQAB</Exponent></RSAKeyValue>'
+$UpdateTry  = Join-Path $UpdateDir 'trying.txt'
+$UpdateSkip = Join-Path $UpdateDir 'skip.txt'
+$script:Up = [hashtable]::Synchronized(@{ state = 'idle'; why = ''; at = [DateTime]::MinValue; version = ''; notes = ''; size = 0; sha = ''; url = ''; got = 0; dir = $UpdateDir; feed = $UpdateFeed; key = $UpdateKey; mine = $Version })
+$script:UpRun = $null; $script:UpFailed = ''
+$UpdateScript = @'
+param($U, [string]$Do)
+$ErrorActionPreference = 'Stop'
+function Open-Url([string]$url) {
+  $r = [Net.HttpWebRequest][Net.WebRequest]::Create($url); $r.Timeout = 20000; $r.ReadWriteTimeout = 20000; $r.UserAgent = 'Service-Dashboard'; $r.AllowAutoRedirect = $false
+  $a = $r.GetResponse(); if ([int]$a.StatusCode -ne 200) { $a.Close(); throw 'moved' }; return $a
+}
+function Get-Sum([string]$file) { $h = [Security.Cryptography.SHA256]::Create(); $s = [IO.File]::OpenRead($file); try { return [BitConverter]::ToString($h.ComputeHash($s)).Replace('-', '').ToLower() } finally { $s.Close() } }
+try {
+  [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+  if ($Do -eq 'check') {
+    $a = Open-Url ($U.feed + 'main/update.json'); $b = New-Object IO.MemoryStream
+    try { $s = $a.GetResponseStream(); $buf = New-Object byte[] 8192; while (($n = $s.Read($buf, 0, $buf.Length)) -gt 0) { $b.Write($buf, 0, $n); if ($b.Length -gt 200000) { throw 'too big' } } } finally { $a.Close() }
+    $o = [Text.Encoding]::UTF8.GetString($b.ToArray()) | ConvertFrom-Json; $data = [Convert]::FromBase64String([string]$o.data)
+    $rsa = New-Object Security.Cryptography.RSACryptoServiceProvider; $rsa.PersistKeyInCsp = $false; $rsa.FromXmlString($U.key)
+    if (-not $rsa.VerifyData($data, 'SHA256', [Convert]::FromBase64String([string]$o.sig))) { $U.version = ''; $U.why = 'The update on GitHub is not signed by Blue Ridge Communications, so it was refused.'; $U.state = 'refused'; $U.at = [DateTime]::UtcNow; return }
+    $i = [Text.Encoding]::UTF8.GetString($data) | ConvertFrom-Json
+    if ([string]$i.version -notmatch '^\d{1,4}\.\d{1,4}\.\d{1,4}$' -or [string]$i.sha256 -notmatch '^[0-9a-f]{64}$' -or -not ([string]$i.url).StartsWith($U.feed) -or [long]$i.size -lt 100000 -or [long]$i.size -gt 300000000) { throw 'unclear' }
+    $U.at = [DateTime]::UtcNow; $U.why = ''
+    if ([version][string]$i.version -gt [version]$U.mine) { $U.notes = [string]$i.notes; $U.size = [long]$i.size; $U.sha = [string]$i.sha256; $U.url = [string]$i.url; $U.version = [string]$i.version; $U.state = 'new' }
+    else { $U.version = ''; $U.state = 'idle' }
+    return
+  }
+  $file = Join-Path $U.dir "Service Dashboard Setup $($U.version).exe"
+  if (-not ((Test-Path -LiteralPath $file) -and (Get-Sum $file) -eq $U.sha)) {
+    $part = "$file.part"; $a = Open-Url $U.url; $w = $null
+    try { $s = $a.GetResponseStream(); $w = [IO.File]::Create($part); $buf = New-Object byte[] 65536
+      while (($n = $s.Read($buf, 0, $buf.Length)) -gt 0) { $w.Write($buf, 0, $n); $U.got += $n; if ($U.got -gt $U.size) { break } }
+    } finally { if ($w) { $w.Close() }; $a.Close() }
+    if ((Get-Item -LiteralPath $part).Length -ne $U.size -or (Get-Sum $part) -ne $U.sha) { Remove-Item -LiteralPath $part -Force; $U.why = 'The download did not arrive whole, so it was not used. Try again.'; $U.state = 'new'; return }
+    Move-Item -LiteralPath $part -Destination $file -Force
+  }
+  $U.state = 'ready'
+} catch {
+  if ($Do -eq 'check') { $U.state = $(if ($U.version) { 'new' } else { 'idle' }); $U.why = 'GitHub did not answer. Check the internet, then try again.' }
+  else { $U.state = 'new'; $U.why = 'The download stopped. Check the internet, then try again.' }
+}
+'@
+function Start-UpdateThread([string]$do) { $ps = [PowerShell]::Create(); [void]$ps.AddScript($UpdateScript).AddArgument($script:Up).AddArgument($do); $script:UpRun = $ps; [void]$ps.BeginInvoke() }
+function Get-SetupFile([string]$v) { return Join-Path $UpdateDir "Service Dashboard Setup $v.exe" }
+function Get-Setups { # versions kept here, newest first
+  if (-not (Test-Path -LiteralPath $UpdateDir)) { return }
+  Get-ChildItem -LiteralPath $UpdateDir -Filter 'Service Dashboard Setup *.exe' -File | ForEach-Object { if ($_.Name -match '^Service Dashboard Setup (\d+\.\d+\.\d+)\.exe$') { $Matches[1] } } | Sort-Object { [version]$_ } -Descending
+}
+# Run once at the start: says if an update did not finish, and keeps only the last three setup files.
+function Initialize-Updates {
+  if (-not (Test-Path -LiteralPath $UpdateDir)) { return }
+  try {
+    if (Test-Path -LiteralPath $UpdateTry) {
+      $v = [IO.File]::ReadAllText($UpdateTry, $Utf8).Trim(); Remove-Item -LiteralPath $UpdateTry -Force
+      if ($v -ne $Version) { $script:UpFailed = "Version $v did not install, so this is still version $Version. Try again, or run the setup file by hand."; Write-Log $script:UpFailed } else { Write-Log "Changed to version $v." }
+      Close-OldWindows
+    }
+    Get-ChildItem -LiteralPath $UpdateDir -Filter '*.part' -File | Remove-Item -Force -ErrorAction SilentlyContinue
+    Get-Setups | Select-Object -Skip 3 | ForEach-Object { Remove-Item -LiteralPath (Get-SetupFile $_) -Force -ErrorAction SilentlyContinue }
+  } catch { Write-Log "Updates: $($_.Exception.Message)" }
+}
+function Close-OldWindows { # the window that said Updating
+  Add-WindowTools
+  for ($i = 0; $i -lt 4; $i++) { $h = Get-DashWindow; if ($h -eq [IntPtr]::Zero) { return }; [void][Gs.Win]::PostMessage($h, 0x10, [IntPtr]::Zero, [IntPtr]::Zero); Start-Sleep -Milliseconds 250 }
+}
+function Get-ServiceNear([DateTime]$now) { # from an hour before a service until it is over
+  $h = $now.TimeOfDay.TotalHours; $d = [int]$now.DayOfWeek
+  if ($d -eq 0 -and $h -ge 8.5 -and $h -lt 12.25) { return 'the Sunday morning service' }
+  if ($d -eq 0 -and $h -ge 17 -and $h -lt 19.5) { return 'the Sunday evening service' }
+  if ($d -eq 3 -and $h -ge 17 -and $h -lt 19.5) { return 'the Wednesday Bible study' }
+  return ''
+}
+function Test-CanUpdate {
+  $n = Get-ServiceNear (Get-Date); if ($n) { throw "It is too close to $n. Do this afterward." }
+  try { Test-CanReset } catch { throw ($_.Exception.Message) }
+  if ($script:Cam.on) { throw 'The baptism camera is on. Turn it off first.' }
+  $p = $null; try { $p = Get-PptState } catch { }
+  if ($p -and $p.show -and $p.song -ne $WelcomeId) { throw 'Something is showing on the projector. Finish it in Stream first.' }
+}
+function Get-Back { return @(Get-Setups | Where-Object { [version]$_ -lt [version]$Version })[0] }
+function Get-UpdateState {
+  $u = $script:Up; $skip = ''; if (Test-Path -LiteralPath $UpdateSkip) { $skip = [IO.File]::ReadAllText($UpdateSkip, $Utf8).Trim() }
+  $pc = 0; if ($u.size) { $pc = [Math]::Min(100, [int](100 * $u.got / $u.size)) }
+  return @{ version = $Version; state = $u.state; why = $u.why; next = $u.version; notes = $u.notes; percent = $pc; checked = ($u.at -ne [DateTime]::MinValue); quiet = ($u.version -and $u.version -eq $skip); back = [string](Get-Back); failed = $script:UpFailed; mb = [Math]::Round($u.size / 1MB) }
+}
+function Start-Setup([string]$v, [string]$skip) {
+  $f = Get-SetupFile $v; [IO.File]::WriteAllText($UpdateTry, $v, $Utf8)
+  if ($skip) { [IO.File]::WriteAllText($UpdateSkip, $skip, $Utf8) } elseif (Test-Path -LiteralPath $UpdateSkip) { Remove-Item -LiteralPath $UpdateSkip -Force }
+  try { Open-Setup $f "/S /OPEN /D=$Root" } catch { Remove-Item -LiteralPath $UpdateTry -Force; Write-Log "Update: $($_.Exception.Message)"; throw 'Windows did not let the setup file run. Norton may have stopped it.' }
+  $script:Up.state = 'installing'; $script:UpAt = [DateTime]::UtcNow; Write-Log "Changing from version $Version to $v."
+}
+function Open-Setup([string]$file, [string]$line) { [void](Start-Process -FilePath $file -ArgumentList $line -PassThru) }
+function Invoke-Update($b) {
+  $u = $script:Up
+  if ($u.state -eq 'installing' -and ([DateTime]::UtcNow - $script:UpAt).TotalSeconds -gt 90) { $u.state = 'new'; if (-not $u.version) { $u.state = 'idle' } }
+  if ('checking', 'getting', 'installing' -contains $u.state) { return }
+  switch ([string]$b.do) {
+    'check' { if ($b.auto -eq $true -and ([DateTime]::UtcNow - $u.at).TotalHours -lt 6) { return }; $u.why = ''; $u.state = 'checking'; Start-UpdateThread 'check' }
+    'get' {
+      if (-not $u.version) { throw 'There is no newer version.' }; Test-CanUpdate
+      if (-not (Test-Path -LiteralPath $UpdateDir)) { [void](New-Item -ItemType Directory -Path $UpdateDir) }
+      $script:UpFailed = ''; $u.why = ''; $u.got = 0; $u.state = 'getting'; Start-UpdateThread 'get'
+    }
+    'install' {
+      if ($u.state -ne 'ready') { throw 'The update is not here yet.' }; Test-CanUpdate; $f = Get-SetupFile $u.version
+      if ((Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash.ToLower() -ne $u.sha) { $u.state = 'new'; throw 'The setup file was changed after it arrived, so it was not used. Try again.' }
+      Start-Setup $u.version ''
+    }
+    'back' { $v = Get-Back; if (-not $v) { throw 'There is no earlier version here.' }; Test-CanUpdate; Start-Setup $v $Version }
+    default { throw 'Unknown update button.' }
+  }
 }
 
 # ---------- Bible verses for the Scripture Reading slide ----------
@@ -1899,7 +2019,7 @@ $PageScript = @'
 <script>{
 const id = Math.random().toString(36).slice(2), say = s => fetch('/api/page', { method: 'POST', keepalive: true, headers: { 'X-Dashboard': '1' }, body: JSON.stringify({ id, s }) }).catch(() => {});
 let gone = false; const now = () => gone || say(document.hidden ? 'hidden' : 'open');
-now(); addEventListener('pageshow', e => { if (e.persisted) { gone = false; now(); } }); addEventListener('visibilitychange', now); setInterval(now, 10000); addEventListener('pagehide', () => { gone = true; say('closed'); }); // hiding is reported after this, so ignore it
+now(); addEventListener('pageshow', e => { if (e.persisted) { gone = false; now(); } }); addEventListener('visibilitychange', now); setInterval(now, 10000); for (const t of ['pagehide', 'retired']) addEventListener(t, () => { gone = true; say('closed'); }); // hiding is reported after this, so ignore it
 }</script>
 '@
 $script:Pages = @{}
@@ -2146,6 +2266,8 @@ function Invoke-Route($ctx) {
     'POST /api/stage/alert' { if (-not $TvReady) { Send-Json $ctx @{ error = 'Not found.' } 404; return }; Send-StageAlert (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx @{ ok = $true } }
     'POST /api/screens/number' { Show-ScreenNumbers; Send-Json $ctx @{ ok = $true } }
     'GET /signs/tutorial' { Send-Page $ctx 'signs.html' $false 'signtour' }
+    'GET /api/update'  { Send-Json $ctx (Get-UpdateState) }
+    'POST /api/update' { Invoke-Update (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx (Get-UpdateState) }
     'GET /api/news'   { Send-Json $ctx (Get-News) }
     'POST /api/news'  { Set-Seen; Send-Json $ctx @{ ok = $true } }
     'POST /api/mixer/find' { Send-Json $ctx (Find-Mixer) }
@@ -2291,7 +2413,7 @@ Write-Host '  Leave this window alone. It closes by itself when you close Servic
 Write-Host ''
 if ($Resume) { Write-Log 'Service Dashboard stopped by itself and was started again.'; Read-Run; $script:ResumeBy = [DateTime]::UtcNow.AddSeconds(90) }
 elseif (-not $NoBrowser) {
-  Open-Dashboard ($url + 'open?t=' + (New-Ticket)); Watch-Front
+  Initialize-Updates; Open-Dashboard ($url + 'open?t=' + (New-Ticket)); Watch-Front
   if ($script:OpenVmix -and -not @(Get-Process -Name 'vMix', 'vMix64' -ErrorAction SilentlyContinue).Count) { try { Open-Vmix } catch { Write-Log "Opening vMix: $($_.Exception.Message)" } }
 }
 

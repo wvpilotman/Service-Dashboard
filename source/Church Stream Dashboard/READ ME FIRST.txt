@@ -1,6 +1,6 @@
 GEORGE STREET CHURCH OF CHRIST
 SERVICE DASHBOARD
-Version 1.26.1
+Version 1.27.0
 Built by Blue Ridge Communications
 
 SET UP ONCE (on the streaming PC, not during a service)
@@ -45,7 +45,11 @@ THE HOME SCREEN
 UPDATING OR REMOVING
   The version number is at the bottom of the home screen. "Version history.txt" lists
   what changed in each one.
-  To update, run the new setup file on top of the old one. Do not remove the old one first.
+  When a new version is out, the home screen says "Version ... is ready". Press it, then
+  Update now. The dashboard closes, updates and opens again in about a minute. It will not
+  do this during a service or in the hour before one. Settings, Updates does the same, and
+  "Go back a version" puts the one before it back.
+  Without internet, run the new setup file on top of the old one. Do not remove the old one first.
   Plans, settings, slides, songs, pamphlets and signs are kept, and a copy of the plans is
   saved first. Never do it during a service. The first time it opens after an update, it
   shows what is new. Settings, What's new shows it again.

@@ -10,6 +10,6 @@ V=r'\d+\.\d+\.\d+'
 sub(R+'app/home.html',[(r'(<span id="ver">Version )'+V,r'\g<1>'+v)]); sub(R+'app/index.html',[(r'(<span id="ver">Version )'+V,r'\g<1>'+v)])
 sub(R+'app/server.ps1',[(r"(\$Version\s*= ')"+V,r'\g<1>'+v)]); sub(R+'READ ME FIRST.txt',[(r'(?m)^(Version )'+V,r'\g<1>'+v)])
 sub(I+'launcher.rc',[(r'\d+,\d+,\d+,0',v.replace('.',',')+',0'),(V+r'\.0',v+'.0')])
-sub(I+'setup.nsi',[(r'(VIProductVersion )[\d.]+',r'\g<1>'+v+'.0'),(r'(FileVersion ")[\d.]+',r'\g<1>'+v+'.0'),(r'("DisplayVersion" ")[\d.]+',r'\g<1>'+v),(r'(Service Dashboard )'+V,r'\g<1>'+v)])
+sub(I+'setup.nsi',[(r'(VIProductVersion )[\d.]+',r'\g<1>'+v+'.0'),(r'(FileVersion ")[\d.]+',r'\g<1>'+v+'.0'),(r'("DisplayVersion" ")[\d.]+',r'\g<1>'+v),(r'(Service Dashboard )'+V,r'\g<1>'+v),(r'(Service Dashboard Setup )'+V,r'\g<1>'+v)])
 sub('/tmp/guide.py',[(r'(Version )'+V,r'\g<1>'+v)]); assert 'VERSION '+v in open(R+'Version history.txt').read(),'add it to the history'
 print('version',v)

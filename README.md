@@ -7,7 +7,7 @@ Built by Blue Ridge Communications.
 
 1. Click **Service Dashboard Setup.exe** above, then the download button.
 2. Open the downloaded file. If Windows says it is from an unknown publisher, choose **More info**, then **Run anyway**.
-3. To update, run it over the old version. Plans, songs and settings are kept.
+3. After that, the dashboard says when a new version is ready and updates itself when you press the button. Plans, songs and settings are kept.
 
 ## What is here
 
@@ -18,4 +18,4 @@ Built by Blue Ridge Communications.
 | source | The program's files |
 | build-tools | What the installer and pages are built from |
 
-Version 1.26.1. What changed is in `source/Church Stream Dashboard/Version history.txt`.
+Version 1.27.0. What changed is in `source/Church Stream Dashboard/Version history.txt`.

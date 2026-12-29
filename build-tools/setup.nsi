@@ -12,12 +12,12 @@ RequestExecutionLevel user
 SetCompressor /SOLID lzma
 ManifestDPIAware true
 BrandingText "Built by Blue Ridge Communications"
-VIProductVersion 1.26.1.0
+VIProductVersion 1.27.0.0
 VIAddVersionKey ProductName "Service Dashboard"
 VIAddVersionKey CompanyName "Blue Ridge Communications LLC"
 VIAddVersionKey LegalCopyright "Blue Ridge Communications LLC"
 VIAddVersionKey FileDescription "Service Dashboard Setup"
-VIAddVersionKey FileVersion "1.26.1.0"
+VIAddVersionKey FileVersion "1.27.0.0"
 !define MUI_ICON george.ico
 !define MUI_UNICON george.ico
 !define MUI_WELCOMEFINISHPAGE_BITMAP side.bmp
@@ -28,7 +28,7 @@ VIAddVersionKey FileVersion "1.26.1.0"
 Var Old
 Var What
 Var Done
-!define MUI_WELCOMEPAGE_TITLE "Service Dashboard 1.26.1"
+!define MUI_WELCOMEPAGE_TITLE "Service Dashboard 1.27.0"
 !define MUI_WELCOMEPAGE_TEXT "$What$\r$\n$\r$\nDo this when no service is running.$\r$\n$\r$\nBuilt by Blue Ridge Communications"
 !insertmacro MUI_PAGE_WELCOME
 ; No folder page: the Windows user's own folder is the one place other accounts cannot change.
@@ -95,6 +95,25 @@ Function .onInit
   ${EndIf}
 FunctionEnd
 
+; Started by the Update button with /OPEN, so it opens the dashboard again, also if it could not finish.
+Function REOPEN
+  ${GetParameters} $R0
+  ClearErrors
+  ${GetOptions} $R0 "/OPEN" $R1
+  ${IfNot} ${Errors}
+    ExecWait '"$PLUGINSDIR\gs.exe" /running' $0
+    ${If} $0 <> 0
+      Exec '"$INSTDIR\Service Dashboard.exe"'
+    ${EndIf}
+  ${EndIf}
+FunctionEnd
+Function .onInstSuccess
+  Call REOPEN
+FunctionEnd
+Function .onInstFailed
+  Call REOPEN
+FunctionEnd
+
 Section
   !insertmacro CLOSEAPP
   ; a safety copy of the plans, and the version that was here, so the app can show what is new
@@ -140,6 +159,11 @@ Section
   CreateDirectory "$INSTDIR\Apps"
   SetOutPath "$INSTDIR"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
+  ; this setup file is kept, so the app can go back to this version later
+  CreateDirectory "$INSTDIR\Updates"
+  ${If} $EXEPATH != "$INSTDIR\Updates\Service Dashboard Setup 1.27.0.exe"
+    CopyFiles /SILENT "$EXEPATH" "$INSTDIR\Updates\Service Dashboard Setup 1.27.0.exe"
+  ${EndIf}
   ; earlier versions were called George Street
   Delete "$INSTDIR\George Street.exe"
   Delete "$DESKTOP\George Street.lnk"
@@ -151,7 +175,7 @@ Section
   CreateShortcut "$SMPROGRAMS\George Street\Desk sheet.lnk" "$INSTDIR\Desk sheet.pdf"
   WriteRegStr HKCU "Software\Blue Ridge Communications\George Street" "Folder" "$INSTDIR"
   WriteRegStr HKCU "${KEY}" "DisplayName" "Service Dashboard"
-  WriteRegStr HKCU "${KEY}" "DisplayVersion" "1.26.1"
+  WriteRegStr HKCU "${KEY}" "DisplayVersion" "1.27.0"
   WriteRegStr HKCU "${KEY}" "Publisher" "Blue Ridge Communications LLC"
   WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\Service Dashboard.exe"
   WriteRegStr HKCU "${KEY}" "InstallLocation" "$INSTDIR"
@@ -186,6 +210,7 @@ Section Uninstall
   Delete "$INSTDIR\app\camera.html"
   Delete "$INSTDIR\app\welcome-start.jpg"
   Delete "$INSTDIR\Uninstall.exe"
+  RMDir /r "$INSTDIR\Updates"
   RMDir "$INSTDIR\app"
   RMDir "$INSTDIR\Slides"
   RMDir "$INSTDIR\Songs"

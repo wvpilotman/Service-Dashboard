@@ -1,6 +1,11 @@
 SERVICE DASHBOARD - VERSION HISTORY
 Built by Blue Ridge Communications
 
+VERSION 1.27.0 - December 29, 2026
+  - Updates: the home screen says when a new version is ready, and one button installs it. It
+    is also in Settings. It will not update during a service or in the hour before one.
+  - Go back: if a new version gives trouble, Settings can put the one before it back.
+
 VERSION 1.26.1 - December 29, 2026
   - Screens: plugging in another screen, or moving a cable, no longer makes it forget which
     one is the projector and which is the hall TV.
