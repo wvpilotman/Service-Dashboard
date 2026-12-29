@@ -4,7 +4,7 @@
 param([int]$Port = 8770, [switch]$NoBrowser, [switch]$Resume)
 
 $ErrorActionPreference = 'Stop'
-$Version   = '1.23.1'
+$Version   = '1.24.0'
 $AppDir    = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root      = Split-Path -Parent $AppDir
 $SlidesDir = Join-Path $Root 'Slides'
@@ -86,12 +86,13 @@ $script:MixDownUntil = [DateTime]::MinValue
 $script:MixTry = $null
 
 function Read-Settings {
-  $script:MixerHost = ''
+  $script:MixerHost = ''; $script:OpenVmix = $false
   $script:Rooms = @{ aud = @{ out = 'St/0'; normal = $null }; hall = @{ out = 'Mix/0'; normal = $null }; stream = @{ out = 'Mix/1'; normal = $null } } # as labeled on the church's mixer: AUX 1 is the hall, AUX 2 the stream
   $script:SongsDir = $DefaultSongs
   if (-not (Test-Path -LiteralPath $PlanFile)) { return }
   try {
     $p = [IO.File]::ReadAllText($PlanFile, $Utf8) | ConvertFrom-Json
+    $script:OpenVmix = ($p.settings.openVmix -eq $true)
     if ($p.settings.vmixHost -match '^[A-Za-z0-9.\-]+$') { $script:VmixHost = [string]$p.settings.vmixHost }
     if ($p.settings.mixerHost -match '^[A-Za-z0-9.\-]+$') { $script:MixerHost = [string]$p.settings.mixerHost }
     foreach ($k in 'aud', 'hall', 'stream') {
@@ -159,7 +160,36 @@ function Open-Vmix {
   if (@(Get-Process -Name 'vMix', 'vMix64' -ErrorAction SilentlyContinue).Count) { throw 'vMix is already open. If it is still loading, give it a minute. If not, check that its Web Controller is on.' }
   $exe = Get-VmixExe; if (-not $exe) { throw 'vMix was not found in its usual place. Open it from its own icon.' }
   if ($script:Preset -and (Test-Path -LiteralPath $script:Preset -PathType Leaf)) { Start-Process -FilePath $exe -ArgumentList "`"$($script:Preset)`"" -WorkingDirectory (Split-Path -Parent $exe) } else { Start-Process -FilePath $exe -WorkingDirectory (Split-Path -Parent $exe) }
-  $script:VmixDownUntil = [DateTime]::MinValue
+  $script:VmixDownUntil = [DateTime]::MinValue; Watch-Front
+}
+
+# vMix takes a minute to load, and each window it opens lands on top. While it is starting, the
+# dashboard is put back in front. As soon as someone clicks into vMix, it is left alone.
+$script:Front = $null
+function Watch-Front { $script:Front = @{ from = [DateTime]::Now.AddMinutes(-3); until = [DateTime]::UtcNow.AddMinutes(6); next = [DateTime]::MinValue; up = $null; seen = @{} } }
+function Get-DashWindow {
+  $t = New-Object Text.StringBuilder 200; $h = [IntPtr]::Zero
+  for ($i = 0; $i -lt 200; $i++) { # front to back
+    $h = [Gs.Win]::FindWindowEx([IntPtr]::Zero, $h, 'Chrome_WidgetWin_1', [NullString]::Value); if ($h -eq [IntPtr]::Zero) { break }
+    if (-not [Gs.Win]::IsWindowVisible($h)) { continue }; [void][Gs.Win]::GetWindowText($h, $t, 200); $n = $t.ToString()
+    if ('Service Dashboard', 'Pamphlet', 'Signs', 'Mixer' -ccontains $n -or $n.StartsWith([string][char]0x26A0)) { return $h }
+  }
+  return [IntPtr]::Zero
+}
+function Keep-Front {
+  $f = $script:Front; if (-not $f) { return }; $now = [DateTime]::UtcNow; if ($now -lt $f.next) { return }; $f.next = $now.AddMilliseconds(700)
+  if ($now -gt $f.until) { $script:Front = $null; return }
+  try {
+    $mine = @(Get-Process -Name 'vMix', 'vMix64' -ErrorAction SilentlyContinue | Where-Object { $s = $null; try { $s = $_.StartTime } catch { }; -not $s -or $s -gt $f.from }); if (-not $mine.Count) { return }
+    if (-not $f.up) { $f.up = $now; $f.until = $now.AddSeconds(150) }
+    Add-WindowTools; $h = [Gs.Win]::GetForegroundWindow(); $id = [uint32]0; [void][Gs.Win]::GetWindowThreadProcessId($h, [ref]$id); if (@($mine | ForEach-Object { $_.Id }) -notcontains [int]$id) { return }
+    $li = New-Object 'Gs.Win+LI'; $li.size = 8; [void][Gs.Win]::GetLastInputInfo([ref]$li); $idle = [int64][Gs.Win]::GetTickCount() - $li.time
+    if ($f.seen.ContainsKey([string]$h) -and $idle -ge 0 -and $idle -lt 1500) { $script:Front = $null; return } # a person went to vMix on purpose
+    $d = Get-DashWindow; if ($d -eq [IntPtr]::Zero -or [Gs.Win]::IsIconic($d)) { return }
+    $f.seen[[string]$h] = 1
+    foreach ($z in -1, -2) { [void][Gs.Win]::SetWindowPos($d, [IntPtr]$z, 0, 0, 0, 0, 0x13) }
+    [void][Gs.Win]::SetForegroundWindow($d)
+  } catch { $script:Front = $null; Write-Log "Keeping the dashboard in front of vMix: $($_.Exception.Message)" }
 }
 
 # ---------- Test mode ----------
@@ -647,6 +677,16 @@ function Add-WindowTools {
 [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential, CharSet = System.Runtime.InteropServices.CharSet.Unicode)] public struct DD { public int cb; [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.ByValTStr, SizeConst = 32)] public string Name; [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.ByValTStr, SizeConst = 128)] public string Text; public int Flags; [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.ByValTStr, SizeConst = 128)] public string Id; [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.ByValTStr, SizeConst = 128)] public string Key; }
 [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] public static extern bool EnumDisplayDevices(string device, uint i, ref DD d, uint flags);
 [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool PostMessage(System.IntPtr h, uint m, System.IntPtr w, System.IntPtr l);
+[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern System.IntPtr GetForegroundWindow();
+[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool SetForegroundWindow(System.IntPtr h);
+[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool IsIconic(System.IntPtr h);
+[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool IsWindowVisible(System.IntPtr h);
+[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(System.IntPtr h, out uint pid);
+[System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] public static extern System.IntPtr FindWindowEx(System.IntPtr parent, System.IntPtr after, string cls, string title);
+[System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] public static extern int GetWindowText(System.IntPtr h, System.Text.StringBuilder s, int max);
+[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)] public struct LI { public uint size; public uint time; }
+[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool GetLastInputInfo(ref LI i);
+[System.Runtime.InteropServices.DllImport("kernel32.dll")] public static extern uint GetTickCount();
 '@
 }
 
@@ -2171,7 +2211,10 @@ Write-Host "  Running at $url"
 Write-Host '  Leave this window alone. It closes by itself when you close Service Dashboard.'
 Write-Host ''
 if ($Resume) { Write-Log 'Service Dashboard stopped by itself and was started again.'; Read-Run; $script:ResumeBy = [DateTime]::UtcNow.AddSeconds(90) }
-elseif (-not $NoBrowser) { Open-Dashboard ($url + 'open?t=' + (New-Ticket)) }
+elseif (-not $NoBrowser) {
+  Open-Dashboard ($url + 'open?t=' + (New-Ticket)); Watch-Front
+  if ($script:OpenVmix -and -not @(Get-Process -Name 'vMix', 'vMix64' -ErrorAction SilentlyContinue).Count) { try { Open-Vmix } catch { Write-Log "Opening vMix: $($_.Exception.Message)" } }
+}
 
 $count = 0
 try {
@@ -2179,11 +2222,11 @@ try {
     $ctx = $null
     try { # a connection that drops part way must not stop everything
       $task = $listener.GetContextAsync()
-      while (-not $task.AsyncWaitHandle.WaitOne(250)) { if (Test-Closed) { $script:Quit = $true; break } }
+      while (-not $task.AsyncWaitHandle.WaitOne(250)) { Keep-Front; if (Test-Closed) { $script:Quit = $true; break } }
       if (-not $script:Quit) { $ctx = $task.Result }
     } catch { Write-Log "Connection: $($_.Exception.Message)"; Start-Sleep -Milliseconds 100; continue }
     if ($script:Quit) { break }
-    $script:Quiet = 0
+    $script:Quiet = 0; Keep-Front
     $watch = [Diagnostics.Stopwatch]::StartNew(); $what = "$($ctx.Request.HttpMethod) $($ctx.Request.Url.AbsolutePath)"
     try { Invoke-Route $ctx }
     catch {

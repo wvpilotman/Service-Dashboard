@@ -1,6 +1,6 @@
 GEORGE STREET CHURCH OF CHRIST
 SERVICE DASHBOARD
-Version 1.23.1
+Version 1.24.0
 Built by Blue Ridge Communications
 
 SET UP ONCE (on the streaming PC, not during a service)
@@ -16,6 +16,8 @@ SET UP ONCE (on the streaming PC, not during a service)
     opens, minimized on the taskbar. Leave it there. It closes by itself a few seconds
     after you close Service Dashboard.
  5. Snap the dashboard to the right side of the screen, beside vMix.
+    vMix loads behind the dashboard, even when Windows starts both. To have the dashboard
+    open vMix for you, tick it in More controls > Settings > vMix.
  6. Press More controls, then Settings, and:
       - enter the folder that holds your song PowerPoints. The A to Z folders inside it
         are searched too, so nothing needs to be moved or renamed

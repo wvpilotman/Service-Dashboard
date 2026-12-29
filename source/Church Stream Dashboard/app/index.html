@@ -609,7 +609,7 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
   <details class="sec" name="sec"><summary>vMix</summary><div>
     <p class="small" id="o-vstate"></p>
     <div class="two"><label>Address<input id="o-host"></label><label>Port<input id="o-port" type="number"></label></div>
-    <p class="small soft">Use 127.0.0.1 when vMix is on this PC.</p>
+    <p class="small soft">Use 127.0.0.1 when vMix is on this PC.</p><label class="check"><input type="checkbox" id="o-vmopen">Open vMix when Service Dashboard opens</label><p class="small soft">It loads behind the dashboard, with the preset it had last time.</p>
     <p>Your names for the inputs. Tick the ones you want as picture buttons.</p><div class="names" id="o-names"></div>
     <label>Baptism camera<select id="o-bap"></select></label>
     <label>Title used for names<select id="o-lt"></select></label>
@@ -620,7 +620,7 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
   <details class="sec" name="sec"><summary>Stream Deck</summary><div><p class="soft">For each button, add a Website action in the Stream Deck app, paste its link, and turn on the background request option. Button pictures are in the Stream Deck buttons folder. Keep this dashboard open and visible.</p>
     <ul class="flist" id="o-deck"></ul></div></details>
   <details class="sec" name="sec"><summary>Keyboard</summary><div><p class="soft">Space, right arrow or Page Down: next slide. Left arrow or Page Up: back. N: next part. B: blank the projector.</p></div></details>
-  <div class="foot"><span id="ver">Version 1.23.1</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
+  <div class="foot"><span id="ver">Version 1.24.0</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
 </form></dialog>
 <dialog id="ckdlg" aria-labelledby="ck-h"><h2 id="ck-h"></h2><ul class="ytests" id="ck-l"></ul><div id="ck-cams"></div><div class="foot"><button id="ck-again">Check again</button><button class="key" id="ck-done">Done</button></div></dialog>
 <dialog id="testdlg" aria-labelledby="test-h"><h2 id="test-h">Start test mode?</h2><p>Run a whole service with the real projector, hall TV, cameras, sound and PowerPoints. <b>Nothing is streamed or recorded.</b> The Go live button only pretends.</p><p class="soft">When you end the test, the service order starts over. It also ends if you close the dashboard, or after three hours.</p><p id="test-err" role="alert" class="missing"></p><div class="foot"><button id="test-no">Cancel</button><button class="key" id="test-yes">Start test mode</button></div></dialog>
@@ -1251,7 +1251,7 @@ function pickBap() {
 $('bap-l').onclick = async e => { const b = e.target.closest('[data-t]'); if (!b) return; plan.settings.baptism = b.dataset.t; $('bapdlg').close(); savePlan(); baptism(); };
 $('bap-no').onclick = () => $('bapdlg').close();
 $('b-bap').onclick = baptism;
-async function openVmix() { if (!DASHBOARD_LIVE) return toast('At church, this opens vMix with its preset.'); toast('Opening vMix. It takes a minute to load.'); if (await send('/api/vmix/open', {})) vmOpening = Date.now(); drawLooks(); }
+async function openVmix() { if (!DASHBOARD_LIVE) return toast('At church, this opens vMix with its preset.'); toast('Opening vMix behind this window. It takes a minute to load.'); if (await send('/api/vmix/open', {})) vmOpening = Date.now(); drawLooks(); }
 let vmOpening = 0;
 function fix(f) {
   const rm = f.match(/^(aud|hall)-(on|normal)$/); if (rm) return room_(rm[1], rm[2]);
@@ -2122,7 +2122,7 @@ function openSettings(at) {
   const s = S();
   s.dests.forEach((d, i) => { $('o-d' + i).checked = d.on; $('o-u' + i).value = d.url; });
   $('o-yt').innerHTML = ['d', 'a', 'b', 'c'].map(k => `<option value="${k}" ${k === (s.ytFormat || 'd') ? 'selected' : ''}>${esc({ d: 'SUNDAY AM SERVICE: Keep the Faith', a: 'Keep the Faith - Danny Allen | Sunday Morning, January 3, 2027', b: 'Sunday Morning Service, January 3, 2027: Keep the Faith', c: 'January 3, 2027 | Keep the Faith | Danny Allen' }[k])}</option>`).join(''); $('yt-msg').textContent = ''; setTimeout(pollYt);
-  $('o-amics').checked = !!s.autoMics; $('o-theme').value = s.theme; $('o-rec').checked = s.autoRec; $('o-hide').value = s.hide; $('o-lt').innerHTML = inputOptions(s.ltInput, 'Not chosen'); $('o-bap').innerHTML = inputOptions(s.baptism, 'Ask me the first time');
+  $('o-amics').checked = !!s.autoMics; $('o-vmopen').checked = !!s.openVmix; $('o-theme').value = s.theme; $('o-rec').checked = s.autoRec; $('o-hide').value = s.hide; $('o-lt').innerHTML = inputOptions(s.ltInput, 'Not chosen'); $('o-bap').innerHTML = inputOptions(s.baptism, 'Ask me the first time');
   $('o-mode').value = s.showMode; $('o-songs').value = s.songsDir; $('o-songs-n').textContent = `${files.songs.length} song files found in ${files.songsDir}`;
   $('o-fade').value = s.fade; $('o-host').value = s.vmixHost; $('o-port').value = s.vmixPort; $('o-mix').value = s.mixerHost; fillFields();
   $('o-vstate').textContent = vm && !vmErr ? 'Connected.' : (vmErr || 'Not connected.') + ' In vMix, turn on Settings > Web Controller.'; $('o-vstate').className = 'small ' + (vm && !vmErr ? 'soft' : 'missing');
@@ -2153,7 +2153,7 @@ $('dlg').onclose = async () => {
   const names = { ...S().names }; let looks = [...(S().looks || [])];
   $('o-names').querySelectorAll('[data-t]').forEach(e => { const t = e.dataset.t, on = e.nextElementSibling.checked; names[t] = e.value.trim() || t; if (!on) looks = looks.filter(x => x !== t); else if (!looks.includes(t)) looks.push(t); });
   const boxes = [...$('o-mics').querySelectorAll('input')], dir = $('o-songs').value.trim().replace(/^"|"$/g, '');
-  plan.settings = { ...S(), names, looks, dests: S().dests.map((d, i) => ({ ...d, on: $('o-d' + i).checked, url: safeUrl($('o-u' + i).value.trim()) })), ytFormat: $('o-yt').value, autoMics: $('o-amics').checked, theme: $('o-theme').value, autoRec: $('o-rec').checked, hide: +$('o-hide').value, showMode: $('o-mode').value, songsDir: dir, ltInput: $('o-lt').value, baptism: $('o-bap').value, f1: $('o-f1').value, f2: $('o-f2').value, fade: +$('o-fade').value,
+  plan.settings = { ...S(), names, looks, dests: S().dests.map((d, i) => ({ ...d, on: $('o-d' + i).checked, url: safeUrl($('o-u' + i).value.trim()) })), ytFormat: $('o-yt').value, autoMics: $('o-amics').checked, openVmix: $('o-vmopen').checked, theme: $('o-theme').value, autoRec: $('o-rec').checked, hide: +$('o-hide').value, showMode: $('o-mode').value, songsDir: dir, ltInput: $('o-lt').value, baptism: $('o-bap').value, f1: $('o-f1').value, f2: $('o-f2').value, fade: +$('o-fade').value,
     mixerHost: $('o-mix').value.trim(), mics: boxes.length ? boxes.filter(b => b.checked).map(b => +b.dataset.n) : S().mics, vmixHost: $('o-host').value.trim() || '127.0.0.1', vmixPort: +$('o-port').value || 8088 };
   theme(); await savePlan(); pollV(); pollM(); await loadSongs(); drawPlan(); drawHits();
   const bare = s => s.replace(/[\\/]+$/, '').toLowerCase(); if (DASHBOARD_LIVE && dir && bare(files.songsDir) !== bare(dir)) toast('That songs folder was not found.'); else backToSettings();

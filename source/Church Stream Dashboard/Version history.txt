@@ -1,6 +1,11 @@
 SERVICE DASHBOARD - VERSION HISTORY
 Built by Blue Ridge Communications
 
+VERSION 1.24.0 - December 29, 2026
+  - vMix stays behind: when vMix starts with the PC or from here, it loads behind the dashboard
+    instead of covering it. Click into vMix and it stays in front as usual.
+  - Open vMix by itself: a new choice in Stream, Settings, vMix opens it with the dashboard.
+
 VERSION 1.23.1 - December 29, 2026
   - Monthly schedule: the church logo is on the printed page.
 
