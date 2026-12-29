@@ -1,6 +1,6 @@
 GEORGE STREET CHURCH OF CHRIST
 SERVICE DASHBOARD
-Version 1.22.0
+Version 1.23.0
 Built by Blue Ridge Communications
 
 SET UP ONCE (on the streaming PC, not during a service)
@@ -105,9 +105,12 @@ MICS AND BATTERIES
     warning if they are off for the bread, the cup or announcements.
 
 PAMPHLET
-  - Click Pamphlet on the home screen, then Start. It opens for the coming Sunday and begins
-    from the last one: dates move ahead, and names, sermon titles, scripture and the
-    devotional are blank for you to fill in. It saves by itself.
+  - Click Pamphlet on the home screen, then Start. It asks for one thing at a time: sermons,
+    scripture, devotional, who is serving, and events. Everything else stays the same as
+    last week, and the dates move ahead. It saves by itself.
+  - Duties schedule: press Start beside the month and fill in each Sunday. Pamphlets and
+    Stream then take their names from it. To use one already typed in Word or Excel, press
+    Bring in a schedule, then paste it. It prints on one side of one page.
   - Print: Letter, Landscape, Margins None, Scale 100%, both sides, flip on SHORT edge.
     Print one and fold it before printing the rest. "One side at a time" is for a printer
     that cannot print both sides. "Save as PDF" is in the printer list.

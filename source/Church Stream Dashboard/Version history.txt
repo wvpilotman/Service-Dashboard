@@ -1,6 +1,14 @@
 SERVICE DASHBOARD - VERSION HISTORY
 Built by Blue Ridge Communications
 
+VERSION 1.23.0 - December 29, 2026
+  - Pamphlet: it now asks for one thing at a time, and only for what changes each week. The
+    address, greeting, service times and weekly dates are already there.
+  - Scripture on the pamphlet: type where it is found and the words fill in.
+  - Monthly schedule: the Pamphlet app also makes the Monthly Worship Duties Schedule, ready to
+    print. Pamphlets and Stream take their names from it, morning and evening.
+  - Bring in a schedule: copy one from Word or Excel and paste it in.
+
 VERSION 1.22.0 - December 29, 2026
   - Live picture: the Stream screen now shows what is on the hall TV and stream as it happens.
   - Finish up: after the last part, one window ends the stream, turns off the mics, closes the

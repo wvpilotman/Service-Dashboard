@@ -4,7 +4,7 @@
 param([int]$Port = 8770, [switch]$NoBrowser, [switch]$Resume)
 
 $ErrorActionPreference = 'Stop'
-$Version   = '1.22.0'
+$Version   = '1.23.0'
 $AppDir    = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root      = Split-Path -Parent $AppDir
 $SlidesDir = Join-Path $Root 'Slides'
@@ -1566,6 +1566,21 @@ function Save-Pamphlet([string]$raw) {
   Write-Whole $f $raw
 }
 
+# The monthly duties schedule: one file for each month, kept beside the pamphlets.
+function Get-DutyFile([string]$month) {
+  if ($month -notmatch '^\d{4}-(0[1-9]|1[0-2])$') { throw 'That is not a month.' }
+  return (Join-Path $PamDir "Schedule $month.json")
+}
+function Get-Duties {
+  if (-not (Test-Path -LiteralPath $PamDir)) { return @() }
+  return @(Get-ChildItem -LiteralPath $PamDir -Filter 'Schedule *.json' -File | Where-Object { $_.BaseName -match '^Schedule \d{4}-\d{2}$' } | Sort-Object BaseName -Descending | ForEach-Object { $_.BaseName.Substring(9) })
+}
+function Save-Duties([string]$raw) {
+  $f = Get-DutyFile ([string]($raw | ConvertFrom-Json).month)
+  if (-not (Test-Path -LiteralPath $PamDir)) { [void](New-Item -ItemType Directory -Path $PamDir) }
+  Write-Whole $f $raw
+}
+
 # ---------- Files ----------
 function Get-FileLists {
   $slides = @(Get-ChildItem -LiteralPath $SlidesDir -File | Where-Object { $SlideExt -contains $_.Extension.ToLower() -and $_.Name -notlike '~$*' } |
@@ -2050,6 +2065,13 @@ function Invoke-Route($ctx) {
     }
     'POST /api/pamphlet' { Save-Pamphlet (Read-Body $ctx); Send-Json $ctx @{ ok = $true } }
     'POST /api/pamphlet/remove' { $f = Get-PamFile ([string](Read-Body $ctx | ConvertFrom-Json).date); if (Test-Path -LiteralPath $f) { Send-ToBin $f }; Send-Json $ctx @{ ok = $true } }
+    'GET /api/duties' {
+      $q = [string]$req.QueryString['month']; if (-not $q) { Send-Json $ctx @{ list = @(Get-Duties) }; break }
+      $f = Get-DutyFile $q; $t = 'null'; if (Test-Path -LiteralPath $f) { $t = [IO.File]::ReadAllText($f, $Utf8) }
+      Send-Text $ctx 200 'application/json' $t
+    }
+    'POST /api/duties' { Save-Duties (Read-Body $ctx); Send-Json $ctx @{ ok = $true } }
+    'POST /api/duties/remove' { $f = Get-DutyFile ([string](Read-Body $ctx | ConvertFrom-Json).month); if (Test-Path -LiteralPath $f) { Send-ToBin $f }; Send-Json $ctx @{ ok = $true } }
     'GET /practice' { Send-Page $ctx 'index.html' $false }
     'GET /tutorial' { Send-Page $ctx 'index.html' $false 'tutorial' }
     'POST /api/boot' { $b = Read-Body $ctx | ConvertFrom-Json; Send-Json $ctx (Start-Welcome ([string]$b.mode) ($b.again -eq $true)) }

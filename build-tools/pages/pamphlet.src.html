@@ -17,17 +17,26 @@ header{display:flex;align-items:center;gap:14px;padding:12px 22px;border-bottom:
 /* start */
 #start{max-width:860px;width:100%;margin:0 auto;padding:36px 22px 60px}#start h2{font:600 32px/1.15 var(--num);margin:0 0 6px}#start>p{color:var(--soft);margin:0 0 22px;font-size:17px}.big{display:flex;align-items:center;gap:18px 28px;flex-wrap:wrap;background:linear-gradient(120deg,#1b4a62,#17303d);border-radius:18px;padding:26px 28px}.big b{font:600 26px/1.2 var(--num);display:block}.big p{margin:4px 0 0;color:#c3d3db}.big button{min-height:58px;font-size:19px;padding:10px 28px}
 #start h3{font:600 20px var(--num);margin:34px 0 8px}#old{list-style:none;margin:0;padding:0}#old li{display:flex;align-items:center;gap:10px;border-top:1px solid var(--rule);padding:8px 0}#old li:first-child{border:0}.other{display:flex;gap:10px;align-items:end;margin-top:16px;flex-wrap:wrap}.other label{width:220px}
-/* editor */
-#edit{flex:1;min-height:0;display:grid;grid-template-columns:minmax(360px,440px) minmax(0,1fr)}#form{overflow:auto;padding:8px 22px 40px;border-right:1px solid var(--rule)}#view{overflow:auto;padding:18px 26px 40px;background:#0d1214}
-details{border-bottom:1px solid var(--rule)}summary{display:flex;align-items:center;gap:10px;min-height:58px;cursor:pointer;font:600 18px var(--num);list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"";width:9px;height:9px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 6px 0 0}details[open]>summary::after{transform:rotate(225deg);margin-top:4px}summary i{margin-left:auto;font:400 14px "Segoe UI",system-ui,sans-serif;color:var(--warn)}summary i.ok{color:#6fcf69}
-.fs{display:grid;gap:14px;padding:4px 0 22px}.two{display:grid;grid-template-columns:118px 1fr;gap:10px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.box{background:var(--panel);border-radius:14px;padding:14px;display:grid;gap:10px}.small{font-size:14px;color:var(--soft);margin:0}.box .row{justify-content:space-between}
-.srv{display:grid;grid-template-columns:150px 1fr;gap:8px 10px;align-items:center}.srv span{color:var(--soft);font-size:15px}
+.big+.big{margin-top:14px;background:linear-gradient(120deg,#24424a,#1a2c31)}
+/* the list of what is in it, with the paper beside it */
+#edit{flex:1;min-height:0;display:grid;grid-template-columns:minmax(340px,400px) minmax(0,1fr)}#form{overflow:auto;padding:20px 22px 40px;border-right:1px solid var(--rule)}#view{overflow:auto;padding:18px 26px 40px;background:#0d1214}
+#form>.key{width:100%;min-height:56px;font-size:18px;margin-bottom:16px}#form h2{font:600 17px var(--num);margin:26px 0 4px;color:var(--soft)}
+.it{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;text-align:left;background:none;border-radius:12px;padding:11px 10px;margin:0 -10px;width:calc(100% + 20px)}.it:hover{background:var(--panel)}.it b{font:600 18px/1.25 var(--num)}.it small{grid-column:2/4;color:var(--soft);font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.it i{font-style:normal;font-size:14px;color:var(--warn)}.it u{width:22px;height:22px;border-radius:50%;border:2px solid var(--warn);text-decoration:none;display:grid;place-items:center}.it.ok u{border-color:#6fcf69;background:#6fcf69;color:#0f2a10}.it.ok u::after{content:"";width:9px;height:5px;border:solid currentColor;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translate(1px,-1px)}.it.keep{grid-template-columns:minmax(0,1fr) auto}.it.keep small{grid-column:1/3}
+.fs{display:grid;gap:14px}.two{display:grid;grid-template-columns:118px 1fr;gap:10px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.box{background:var(--raise);border-radius:14px;padding:14px;display:grid;gap:10px}.small{font-size:14px;color:var(--soft);margin:0}
+.srv{display:grid;grid-template-columns:minmax(118px,164px) 1fr;gap:8px 12px;align-items:center}.srv span{color:var(--soft);font-size:16px}.srv h3{grid-column:1/3;font:600 17px var(--num);margin:8px 0 0}.srv h3:first-child{margin-top:0}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pick button[aria-pressed=true]{background:var(--blue);color:var(--on-blue);font-weight:600}
+.ev{display:flex;gap:10px;align-items:center;background:var(--raise);border-radius:12px;padding:10px 8px 10px 14px}.ev p{margin:0;font-size:15px;color:var(--soft)}.ev b{display:block;color:var(--ink);font-size:16px}.ev button{min-height:40px;background:#33404a;padding:6px 14px}.got{color:#8fd98a;margin:0;font-size:15px}.err{color:var(--bad);margin:0;font-size:15px}.err:empty{display:none}
+.miss{list-style:none;padding:0!important;display:grid;gap:8px}.miss button{width:100%;text-align:left;display:flex;gap:10px}.miss button span{color:var(--warn);margin-left:auto}
+/* one thing at a time */
+#pop{padding:0;overflow:hidden;width:min(600px,calc(100vw - 28px))}#pop[open]{display:flex;flex-direction:column}#pp-b{overflow:auto;padding:4px 28px 22px;min-height:0}#pp-h{padding:20px 28px 12px;display:grid;gap:6px;flex:none}#pp-h h2{margin:0}#pp-h p{margin:0;color:var(--soft)}#pp-h .top{display:flex;align-items:center;gap:12px;min-height:34px;color:var(--soft);font-size:15px}#pp-n{display:flex;gap:5px;flex:1}#pp-n i{height:5px;flex:1;border-radius:3px;background:#3a474f}#pp-n i.on{background:var(--blue)}#pop .x{min-height:34px;padding:2px 12px;background:none;color:var(--soft)}#pop .foot{margin:0;padding:14px 28px 20px;border-top:1px solid var(--rule);flex:none}#pop .foot button{min-height:52px;font-size:17px}#pp-next{min-width:150px}
+@media(min-width:1100px){#pop{margin:0;left:12px;top:86px;bottom:auto;max-height:calc(100vh - 98px);width:560px;box-shadow:0 12px 60px #000c}#pop::backdrop{background:linear-gradient(90deg,#000b 560px,#0000 573px)}body.pop #edit{grid-template-columns:572px minmax(0,1fr)}}
+.pn.now{box-shadow:inset 0 0 0 5px #38b0ea}
 .cap{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 auto 8px;color:var(--soft);font-size:15px}.cap b{color:var(--ink)}#zoom{margin:0 auto}.wrap{position:relative;margin:0 auto 26px;box-shadow:0 8px 40px #0009;overflow:hidden;background:#fff}.wrap .sheet{transform-origin:0 0;position:absolute;left:0;top:0}
 .toolong{background:#5b2320;color:#ffd9d5;border-radius:10px;padding:10px 14px;margin:0 0 14px}
 dialog{background:var(--panel);color:var(--ink);border:0;border-radius:20px;padding:26px 28px;width:min(560px,calc(100vw - 28px));max-height:calc(100vh - 40px)}dialog::backdrop{background:#000a}dialog h2{font:600 26px var(--num);margin:0 0 10px}dialog p{margin:10px 0}dialog ul,dialog ol{margin:8px 0;padding-left:22px}dialog li{margin:5px 0}.foot{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;flex-wrap:wrap}#blank{background:#3a3320;border-radius:12px;padding:12px 16px}#blank b{color:var(--warn)}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;gap:14px;align-items:center;background:#f2f5f6;color:#10161a;border-radius:12px;padding:10px 18px;z-index:9;font-weight:600}#toast:empty{display:none}#toast button{background:none;color:#0b628e;min-height:32px;padding:2px 6px;font-weight:600}
+#toast{position:fixed;right:24px;bottom:24px;display:flex;gap:14px;align-items:center;background:#f2f5f6;color:#10161a;border-radius:12px;padding:10px 18px;z-index:9;font-weight:600}#toast:empty{display:none}#toast button{background:none;color:#0b628e;min-height:32px;padding:2px 6px;font-weight:600}
 @media(max-width:900px){#edit{display:block;overflow:auto}#form{border:0;overflow:visible}#view{overflow:visible}header .key{order:5}}
-@media(max-width:560px){header{padding:10px 12px;gap:8px}header img{display:none}header h1{font-size:20px}header button{padding:8px 12px}#state{order:6}.srv{grid-template-columns:120px 1fr}}
+@media(max-width:560px){header{padding:10px 12px;gap:8px}header img{display:none}header h1{font-size:20px}header button{padding:8px 12px}#state{order:6}.srv{grid-template-columns:1fr;gap:4px}.srv h3{grid-column:1}#pp-h,#pp-b,#pop .foot{padding-left:18px;padding-right:18px}}
 
 /* ---------- the paper: letter, landscape, three panels ---------- */
 .sheet{width:11in;height:8.5in;background:#fff;color:#1a1a1a;display:grid;grid-template-columns:repeat(3,1fr);font:400 14.5pt/1.7 'P Sans',Montserrat,sans-serif;text-align:center;color-scheme:light}
@@ -50,25 +59,31 @@ dialog{background:var(--panel);color:var(--ink);border:0;border-radius:20px;padd
 .d-hd{top:.2in}.d-hd .bar3{width:2.7in;margin:.06in auto 0}.d-in{top:.94in;height:7.2in;left:.34in!important;right:.34in!important;font-size:calc(15.4pt*var(--k,1));line-height:1.75}
 /* serve */
 .s-hd{top:.26in}.s-hd .script{font-size:41pt;line-height:.94}.s-in{top:1.32in;height:6.75in;left:.2in!important;right:.2in!important;font-size:calc(14.3pt*var(--k,1));line-height:1.6}.s-in div{margin-bottom:1.62em}
+/* the monthly schedule: letter, landscape, one side */
+.month{width:11in;height:8.5in;background:#fff;color:#111;color-scheme:light;font:400 calc(14pt*var(--k,1))/1.22 Aptos,"Segoe UI",Calibri,Carlito,Arial,sans-serif;text-align:center;transform-origin:0 0;position:absolute;left:0;top:0;padding:.42in .5in;overflow:hidden}.m-in{height:7.66in}
+.month h4{font-size:1.28em;margin:0 0 .13in}.month h5{font-size:1.06em;margin:.2in 0 .05in;text-align:left}.month table{border-collapse:collapse;width:100%;table-layout:fixed}.month td,.month th{border:1px solid #333;padding:.045in .05in;overflow-wrap:break-word}.month th{background:#d9d9d9;font-size:.76em;line-height:1.15;padding:.05in .03in}.month .top td{height:.42in;text-align:left;padding:.04in .1in}.month .top b{font-weight:700}.month .top .b{font-size:1.2em}.month tbody td{height:calc(.52in*var(--k,1));cursor:pointer}.month .pm{width:78%}.month .pm tbody td{height:calc(.36in*var(--k,1))}.month td.now{box-shadow:inset 0 0 0 3px #38b0ea}.month tr.now td{background:#eaf6fd}
 @page{size:11in 8.5in;margin:0}
 @media print{html,body{height:auto;background:#fff;display:block}body>*:not(#edit){display:none!important}#edit,#view{display:block!important;overflow:visible;padding:0;background:#fff}#form,.cap,.toolong{display:none!important}#zoom{width:auto!important;margin:0}
-.wrap{width:11in!important;height:8.5in!important;margin:0;box-shadow:none;break-after:page;break-inside:avoid}.wrap:last-child{break-after:auto}.wrap .sheet{transform:none!important;position:static}body.only-out #w-in,body.only-in #w-out{display:none!important}body.only-out .wrap{break-after:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.wrap{width:11in!important;height:8.5in!important;margin:0;box-shadow:none;break-after:page;break-inside:avoid}.wrap:last-child{break-after:auto}.wrap .sheet{transform:none!important;position:static}body.only-out #w-in,body.only-in #w-out,.wrap[hidden]{display:none!important}.pn.now,.month td.now{box-shadow:none!important}.month tr.now td{background:none!important}.wrap .month{transform:none!important;position:static}#w-mon{break-after:auto}body.only-out .wrap{break-after:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
 <div id="demo" hidden><b>Preview.</b> Try anything. Nothing is saved.</div>
-<header><button id="b-home">Home</button><img src="HEAD_LOGO" alt=""><div class="grow"><h1>Pamphlet</h1><p id="sub">George Street Church of Christ</p></div><span id="state" role="status"></span><button id="b-list" hidden>All pamphlets</button><button class="key" id="b-print" hidden>Print</button></header>
-<main id="start"><h2 id="s-h">Make the pamphlet</h2><p id="s-p"></p>
+<header><button id="b-home">Home</button><img src="HEAD_LOGO" alt=""><div class="grow"><h1>Pamphlet</h1><p id="sub">George Street Church of Christ</p></div><span id="state" role="status"></span><button id="b-list" hidden>Done for now</button><button class="key" id="b-print" hidden>Print</button></header>
+<main id="start"><h2 id="s-h">What do you want to make?</h2><p id="s-p"></p>
   <div class="big"><div class="grow"><b id="s-date"></b><p id="s-note"></p></div><button class="key" id="s-go"></button></div>
-  <div class="other"><label>Or another date<input type="date" id="s-other"></label><button id="s-ogo">Open</button></div>
-  <section id="s-old" hidden><h3>Past and saved pamphlets</h3><ul id="old"></ul></section></main>
+  <div class="big"><div class="grow"><b id="m-date"></b><p id="m-note"></p></div><button class="key" id="m-go"></button></div>
+  <div class="other"><label>Another Sunday<input type="date" id="s-other"></label><button id="s-ogo">Open</button><label>Another month<select id="m-other"></select></label><button id="m-ogo">Open</button></div>
+  <section id="s-old" hidden><h3>Saved</h3><ul id="old"></ul></section></main>
 <main id="edit" hidden><div id="form"></div><div id="view"><p class="toolong" id="toolong" hidden></p><div id="zoom">
-  <div class="cap"><b>Outside</b><span>Click any part to change it</span></div><div class="wrap" id="w-out"><div class="sheet" id="out"></div></div>
-  <div class="cap"><b>Inside</b></div><div class="wrap" id="w-in"><div class="sheet" id="ins"></div></div></div></div></main>
+  <div class="cap" id="c-out"><b>Outside</b><span>Click any part to change it</span></div><div class="wrap" id="w-out"><div class="sheet" id="out"></div></div>
+  <div class="cap" id="c-in"><b>Inside</b></div><div class="wrap" id="w-in"><div class="sheet" id="ins"></div></div>
+  <div class="cap" id="c-mon"><b>Schedule</b><span>Click any name to change it</span></div><div class="wrap" id="w-mon"><div class="month" id="mon"></div></div></div></div></main>
 <datalist id="names"></datalist>
+<dialog id="pop" aria-labelledby="pp-t"><div id="pp-h"><div class="top"><div id="pp-n" aria-hidden="true"></div><span id="pp-c"></span><button class="x" id="pp-x">Close</button></div><h2 id="pp-t"></h2><p id="pp-p"></p></div><div id="pp-b"></div><div class="foot"><button id="pp-back">Back</button><button class="key" id="pp-next"></button></div></dialog>
 <dialog id="pdlg" aria-labelledby="p-h"><h2 id="p-h">Print</h2><div id="blank" hidden></div>
-  <p>In the print window, pick these once. The PC usually remembers them:</p><ul><li>Paper: <b>Letter</b></li><li>Layout: <b>Landscape</b></li><li>Margins: <b>None</b></li><li>Scale: <b>100%</b></li><li>Print on both sides: <b>Flip on short edge</b></li></ul>
-  <p>Print <b>one copy</b> first and fold it, then print the rest. To save a PDF instead, choose <b>Save as PDF</b> as the printer.</p>
+  <p>In the print window, pick these once. The PC usually remembers them:</p><ul><li>Paper: <b>Letter</b></li><li>Layout: <b>Landscape</b></li><li>Margins: <b>None</b></li><li>Scale: <b>100%</b></li><li id="p-both">Print on both sides: <b>Flip on short edge</b></li></ul>
+  <p><span id="p-first">Print <b>one copy</b> first and fold it, then print the rest.</span> To save a PDF instead, choose <b>Save as PDF</b> as the printer.</p>
   <div class="foot"><button id="p-no">Cancel</button><button id="p-one">One side at a time</button><button class="key" id="p-yes">Print both sides</button></div></dialog>
 <dialog id="odlg" aria-labelledby="o-h"><h2 id="o-h">One side at a time</h2><ol><li>Print the outside.</li><li>Put those pages back in the paper tray, blank side ready to print. Test with one page, because every printer is different.</li><li>Print the inside.</li></ol><p>If the inside comes out upside down, turn the paper around in the tray.</p><div class="foot"><button id="o-no">Close</button><button data-side="out">Print the outside</button><button data-side="in">Print the inside</button></div></dialog>
 <div id="toast" role="status"></div>
@@ -76,9 +91,9 @@ dialog{background:var(--panel);color:var(--ink);border:0;border-radius:20px;padd
 const DASHBOARD_LIVE = false;
 const LOGO = 'LOGO_DATA';
 const $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const store = {}, copy = o => JSON.parse(JSON.stringify(o));
+const store = {}, mons = {}, copy = o => JSON.parse(JSON.stringify(o));
 async function call(m, p, b) {
-  if (!DASHBOARD_LIVE) { const u = new URL(p, 'http://x'), d = u.searchParams.get('date'); if (u.pathname === '/api/pamphlets') return { list: Object.keys(store).sort().reverse() }; if (u.pathname === '/api/pamphlet' && m === 'GET') return store[d] ? copy(store[d]) : null; if (u.pathname === '/api/pamphlet') { store[b.date] = copy(b); return {}; } if (u.pathname === '/api/pamphlet/remove') { delete store[b.date]; return {}; } return null; }
+  if (!DASHBOARD_LIVE) { const u = new URL(p, 'http://x'), d = u.searchParams.get('date'); if (u.pathname === '/api/pamphlets') return { list: Object.keys(store).sort().reverse() }; if (u.pathname === '/api/pamphlet' && m === 'GET') return store[d] ? copy(store[d]) : null; if (u.pathname === '/api/pamphlet') { store[b.date] = copy(b); return {}; } if (u.pathname === '/api/pamphlet/remove') { delete store[b.date]; return {}; } if (u.pathname === '/api/duties') { const k = m === 'GET' ? u.searchParams.get('month') : b.month; if (m === 'POST') { mons[k] = copy(b); return {}; } return k ? mons[k] ? copy(mons[k]) : null : { list: Object.keys(mons).sort().reverse() }; } if (u.pathname === '/api/duties/remove') { delete mons[b.month]; return {}; } if (u.pathname === '/api/verse') { const t = { john316: '16 For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.', psalm11824: '24 This is the day which the LORD hath made; we will rejoice and be glad in it.' }[u.searchParams.get('ref').toLowerCase().replace(/[^a-z0-9]/g, '').replace('psalms', 'psalm')]; if (!t) throw Error('This preview only knows John 3:16 and Psalm 118:24.'); return { text: t }; } return null; }
   let r; try { r = await fetch(p, { method: m, headers: b ? { 'X-Dashboard': '1' } : {}, body: b && JSON.stringify(b) }); } catch { throw Error('The dashboard helper has stopped. Open Service Dashboard again.'); }
   const t = await r.text(); if (!r.ok) { let e = 'That did not work.'; try { e = JSON.parse(t).error || e; } catch {} throw Error(e); } return t ? JSON.parse(t) : null;
 }
@@ -93,43 +108,58 @@ const mon = d => d.toLocaleDateString('en-US', { month: 'short' }), long = s => 
 const coverDate = s => { const d = D(s); return `${mon(d)} ${nth(d.getDate())} ${d.getFullYear()}`; };
 const evHead = s => { const d = D(s); return `${d.toLocaleDateString('en-US', { weekday: 'long' })}, ${mon(d)} ${nth(d.getDate())}:`; };
 
+const MEN = ['Danny Allen', 'Anthony Miller']; // the first is the default
 /* ---------- the pamphlet ---------- */
 // Laid out like the Canva one from October 5, 2025.
 const FIRST = date => ({ v: 1, date, hello: 'We are\nglad you are\nhere',
   services: [{ time: '9:30 AM', name: 'Sunday AM', title: 'Kid/Teen/Adult Bible Study', keep: true }, { time: '10:15 AM', name: 'Sunday AM service:', title: '' }, { time: '6:00 PM', name: 'Sunday PM service:', title: '' }],
   verse: { head: 'Weekly Encouraging Scripture:', text: '', ref: '' }, devo: { ref: '', text: '' },
   events: [{ date: plus(date, 3), weekly: true, text: '6:00 pm\nKids/Teen Class\nAdult Class' }, { date: plus(date, 7), weekly: true, text: 'Bible Study (All Ages) @ 9:30 am\nAM Worship: 10:15 am\nPM Worship: 6:00 pm' }, { date: plus(date, 10), weekly: true, text: '6:00 pm\nKids/Teen Class\nAdult Class' }],
-  serve: ['Song Leader', 'Opening Prayer', 'Communion Speaker', 'Prayer Bread', 'Prayer Cup', 'Scripture Reader', 'Sermon', 'Announcements', 'Closing Prayer'].map(role => ({ role, who: '', ...(role === 'Scripture Reader' ? { ref: '' } : {}) })),
+  serve: ['Song Leader', 'Opening Prayer', 'Communion Speaker', 'Prayer Bread', 'Prayer Cup', 'Scripture Reader', 'Sermon', 'Announcements', 'Closing Prayer'].map(role => ({ role, who: role === 'Sermon' ? MEN[0] : '', ...(role === 'Scripture Reader' ? { ref: '' } : {}) })),
   church: { name: 'George Street\nChurch of Christ', text: 'Address: 108 George Street,\nPO Box 224 St. Marys WV 26170\nPhone: (304) 684-7811\nEmail:\ngeorgestreetchurchofchrist@gmail.com' } });
 // Next week starts from the last pamphlet: what stays the same is kept, what changes is blank.
 function fromLast(o, date) {
   const p = copy(o), n = gap(o.date, date); p.date = date; delete p.saved; p.lastWho = o.serve.map(s => s.who);
-  p.services.forEach(s => { if (!s.keep) s.title = ''; }); p.verse.text = p.verse.ref = p.devo.ref = p.devo.text = ''; p.serve.forEach(s => { s.who = ''; if ('ref' in s) s.ref = s.words = ''; });
+  p.services.forEach(s => { if (!s.keep) s.title = ''; }); p.verse.text = p.verse.ref = p.verse.src = p.devo.ref = p.devo.text = ''; delete p.from; p.serve.forEach(s => { s.who = ''; if (/^sermon$/i.test(s.role)) s.who = MEN[0]; if ('ref' in s) s.ref = s.words = ''; });
   p.events = p.events.map(e => e.weekly && e.date ? { ...e, date: plus(e.date, n) } : e).filter(e => !e.date || e.date >= date); return p;
 }
 const SAMPLE = () => { const p = FIRST('2025-10-05'), w = ['Paul Miller', 'Tim Sweeney', 'Paul Stewart', 'Johnny Bills', 'Chuck Johnson', 'Drake Duty', 'Danny Allen', 'Roger Holmes', 'Roger Holmes']; p.serve.forEach((s, i) => { s.who = w[i]; if ('ref' in s) s.ref = 'Psalm 118:24'; });
   p.services[1].title = 'Joy to the World'; p.services[2].title = 'Hope for the Underdog'; p.verse.text = '24 This is the day that\nthe Lord has made;\nlet us rejoice and be\nglad in it.'; p.verse.ref = p.devo.ref = 'Psalm 118:24';
   p.devo.text = '**E**ach new day is a gift from God, filled with opportunities to experience His presence and share His love. **E**ven when challenges come, this verse reminds us that joy is a choice, one rooted not in circumstances, but in faith. **W**hen we focus on God\u2019s goodness and sovereignty, we find peace in knowing He\u2019s already at work in our day. **L**et today be a moment to pause, give thanks, and rejoice in the One who holds it all together.';
   p.events[0].text = '6:00 pm\nKids/Teen Class\nAdult Class: \u201cChosen\u201d Movie'; p.events[2].text = '6:00 pm\nKids/Teen Class\nAdult Class: \u201cChosen\u201d Discussion'; p.events.push({ date: '2025-10-09', name: 'Men\u2019s Business Meeting', time: '5pm', text: '' }); return p; };
-let P = null, roster = [], saveT, dirty = false;
+// The monthly duties schedule. A pamphlet takes its names from here, and so does Stream.
+const AM = [['dir', 'Live Stream Director', 'Live Stream<br>Director'], ['song', 'Song Leader', 'Song<br>Leader'], ['open', 'Opening Prayer', 'Opening<br>Prayer'], ['comm', 'Communion Speaker', 'Communion<br>Speaker'], ['bread', 'Prayer: Bread', 'Prayer:<br>Bread'], ['cup', 'Prayer: Cup', 'Prayer:<br>Cup'], ['read', 'Scripture Reader', 'Scripture<br>Reader'], ['close', 'Announcements and closing prayer', 'Announcements/<br>Closing Prayer']], PM = [['song', 'Song Leader', 'Song Leader'], ['open', 'Opening Prayer', 'Opening Prayer'], ['close', 'Announcements and closing prayer', 'Announcement/Closing Prayer']];
+const JOB = [[/song/i, 'song'], [/opening/i, 'open'], [/communion/i, 'comm'], [/bread/i, 'bread'], [/\bcup\b/i, 'cup'], [/scripture/i, 'read'], [/announce|closing/i, 'close']], jobOf = role => (JOB.find(([re]) => re.test(role)) || [])[1];
+const mName = m => D(m + '-01').toLocaleDateString('en-US', { month: 'long', year: 'numeric' }), mOnly = m => D(m + '-01').toLocaleDateString('en-US', { month: 'long' }), day_ = s => { const d = D(s); return `${mon(d)} ${d.getDate()}`; };
+const MONTH = (month, coord = '') => { const days = []; for (let d = plus(month + '-01', (7 - D(month + '-01').getDay()) % 7); d.startsWith(month); d = plus(d, 7)) days.push({ date: d, am: Object.fromEntries(AM.map(([k]) => [k, ''])), pm: Object.fromEntries(PM.map(([k]) => [k, ''])) }); return { v: 1, month, coord, days }; };
+let P = null, doc = 'pam', duty = null, roster = [], saveT, dirty = false;
 
 /* ---------- drawing the paper ---------- */
 const bold = t => esc(t).replace(/\*\*(.+?)\*\*/gs, '<b>$1</b>'), lines = t => bold(t).split('\n').map(l => `<p>${l || '&nbsp;'}</p>`).join('');
 // Loose pen circles in the church blues.
 const ring = (x, y, r, k) => [0, 1, 2, 3].map(i => { const a = (k * 47 + i * 83) % 360, d = [0, 1.7, -1.5, 2.6][i], c = ['#2a86c4', '#1c5f9c', '#3b9bd6', '#17508a'][i]; return `<ellipse cx="${x + Math.cos(a) * 2.2}" cy="${y + Math.sin(a) * 2.2}" rx="${r + d}" ry="${r - d * .9}" transform="rotate(${a} ${x} ${y})" stroke="${c}" stroke-width="${[1.7, 1.2, 1, .8][i]}"/>`; }).join('');
 const swirl = (w, h, css, rings) => `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="${css}" fill="none" aria-hidden="true">${rings.map((r, i) => ring(...r, i + 1)).join('')}</svg>`;
-const verse = t => esc(t.trim()).replace(/^(\d+)\s*/, '<sub>$1</sub>').replace(/\n/g, '<br>');
+const verse = t => { let last = 0; return t.trim().split('\n').map((l, i) => { const m = l.match(/^(\d{1,3})\s*(.*)$/); if (m && (!i || (last && +m[1] === last + 1))) { last = +m[1]; return `<sub>${m[1]}</sub>${esc(m[2])}`; } return esc(l); }).join('<br>'); };
 // The address: phone and email are set apart, and an email address stays whole on one line.
 const addr = t => t.split('\n').map((l, i) => `<p class="${/\S@\S/.test(l) ? 'em' : i && /^\s*(phone|email|web)/i.test(l) ? 'gap' : ''}">${esc(l) || '&nbsp;'}</p>`).join('');
 function evHtml(e) {
   if (e.name != null) return `<div><p><b>${esc(e.name)}</b></p>${e.date || e.time ? `<p><b>${e.date ? `${mon(D(e.date))} ${D(e.date).getDate()}<sup>${nth(D(e.date).getDate()).replace(/\d+/, '')}</sup>` : ''}${e.time ? `${e.date ? ' @ ' : ''}${esc(e.time)}` : ''}</b></p>` : ''}${e.text ? lines(e.text) : ''}</div>`;
   return `<div>${e.date ? `<p><b>${evHead(e.date)}</b></p>` : ''}${lines(e.text || '')}</div>`;
 }
+function drawMonth() {
+  const cells = (d, i, k, list) => list.map(([j]) => `<td data-go="d${i}" data-at="days.${i}.${k}.${j}">${esc(d[k][j])}</td>`).join('');
+  $('mon').innerHTML = `<div class="m-in"><h4>Monthly Worship Duties Schedule</h4><table class="top"><colgroup><col style="width:16%"><col style="width:26%"><col style="width:25%"><col></colgroup><tr><td data-go="coord"><b>Month:</b></td><td class="b">${esc(mOnly(P.month))}</td><td style="text-align:right" data-go="coord"><b>Worship Coordinator:</b></td><td class="b" data-go="coord" style="text-align:center">${esc(P.coord)}</td></tr></table>
+    <h5>SUNDAY MORNING</h5><table class="am"><colgroup><col style="width:7.5%">${'<col>'.repeat(7)}<col style="width:15%"></colgroup><thead><tr><th>Date</th>${AM.map(x => `<th>${x[2]}</th>`).join('')}</tr></thead><tbody>${P.days.map((d, i) => `<tr data-day="d${i}"><td data-go="d${i}">${day_(d.date)}</td>${cells(d, i, 'am', AM)}</tr>`).join('')}</tbody></table>
+    <h5>SUNDAY EVENING</h5><table class="pm"><colgroup><col style="width:12%"></colgroup><thead><tr><th>Date</th>${PM.map(x => `<th>${x[2]}</th>`).join('')}</tr></thead><tbody>${P.days.map((d, i) => `<tr data-day="d${i}"><td data-go="d${i}">${day_(d.date)}</td>${cells(d, i, 'pm', PM)}</tr>`).join('')}</tbody></table></div>`;
+  const e = $('mon'), n = e.firstElementChild; let k = 1; e.style.setProperty('--k', k); const over = () => { const l = n.lastElementChild; return l.offsetTop + l.offsetHeight > n.offsetTop + n.clientHeight; }; while (over() && k > .6) { k -= .02; e.style.setProperty('--k', k.toFixed(2)); }
+  long_ = over() ? ['The schedule'] : []; $('toolong').hidden = !long_.length; $('toolong').textContent = long_.length ? 'The names are too long for the page. Shorten some so nothing is cut off.' : ''; mark();
+}
 function draw() {
+  if (doc === 'sch') return drawMonth();
   const c = P.church;
   $('out').innerHTML = `<section class="pn" data-go="verse">${swirl(352, 60, 'left:0;top:0', [[232, -32, 60], [330, -58, 74]])}<div class="in w-in" data-fit="The scripture"><h4>${esc(P.verse.head)}</h4><p>${verse(P.verse.text)}</p><p class="ref">${esc(P.verse.ref)}</p></div>${swirl(352, 130, 'left:0;bottom:0', [[62, 150, 118], [178, 104, 52], [256, 78, 48]])}</section>
     <section class="pn" data-go="church"><div class="in a-in"><h4>${esc(c.name).replace(/\n/g, '<br>')}</h4>${addr(c.text)}</div></section>
-    <section class="pn" data-go="cover"><div class="in cv" data-fit="The cover"><div class="c-hi">${lines(P.hello)}</div><div class="c-logo"><img src="${LOGO}" alt="George Street Church of Christ"></div><div class="c-date">${esc(coverDate(P.date))}<div class="bar3"></div></div><div class="c-srv">${P.services.map(s => `<div><p>${esc(s.time)} ${esc(s.name)}</p><p>${esc(s.title)}</p></div>`).join('')}</div></div></section>`;
+    <section class="pn" data-go="cover"><div class="in cv" data-fit="The cover"><div class="c-hi" data-go="same">${lines(P.hello)}</div><div class="c-logo"><img src="${LOGO}" alt="George Street Church of Christ"></div><div class="c-date">${esc(coverDate(P.date))}<div class="bar3"></div></div><div class="c-srv">${P.services.map(s => `<div><p>${esc(s.time)} ${esc(s.name)}</p><p>${esc(s.title)}</p></div>`).join('')}</div></div></section>`;
   $('ins').innerHTML = `<section class="pn" data-go="events">${swirl(352, 74, 'left:0;bottom:0', [[70, 128, 112], [212, 96, 70], [292, 72, 58]])}<div class="in e-in" data-fit="Upcoming events"><h4>Up Coming Events</h4>${P.events.map(evHtml).join('')}</div></section>
     <section class="pn" data-go="devo"><div class="in d-hd"><p class="script">Devotional</p><div class="bar3"></div></div><div class="in d-in" data-fit="The devotional"><p><b>${esc(P.devo.ref)}</b></p>${lines(P.devo.text)}</div></section>
     <section class="pn" data-go="serve"><div class="in s-hd"><p class="script">Privileged to<br>Serve</p></div><div class="in s-in" data-fit="Privileged to Serve">${P.serve.map(s => `<div><p><b>${esc(s.role)}:</b> ${esc(s.who)}</p>${s.ref ? `<p>(${esc(s.ref)})</p>` : ''}</div>`).join('')}</div></section>`;
@@ -141,78 +171,212 @@ function fit() { // shrink the words a little when there is a lot to say, and sa
   for (const e of document.querySelectorAll('[data-fit]')) { let k = 1; e.style.setProperty('--k', k); const over = () => { const last = e.lastElementChild; return last && (last.offsetTop + last.offsetHeight > e.clientHeight + 2 || e.scrollWidth > e.clientWidth + 2); }; while (over() && k > .68) { k -= .02; e.style.setProperty('--k', k.toFixed(2)); } if (over()) long_.push(e.dataset.fit); }
   $('toolong').hidden = !long_.length; $('toolong').textContent = long_.length ? `${long_.join(' and ')} ${long_.length > 1 || /events$/.test(long_[0]) ? 'are' : 'is'} too long for the page. Shorten it so nothing is cut off.` : '';
 }
-function size() { if ($('edit').hidden) return; const w = Math.max(300, Math.min($('view').clientWidth - 52, 1056)), k = w / 1056; $('zoom').style.width = w + 'px'; for (const e of document.querySelectorAll('.wrap')) { e.style.width = w + 'px'; e.style.height = 816 * k + 'px'; e.firstElementChild.style.transform = `scale(${k})`; } }
+function size() { if ($('edit').hidden) return; const w = Math.max(300, Math.min($('view').clientWidth - 52, 1056)), k = w / 1056; $('zoom').style.width = w + 'px'; for (const e of document.querySelectorAll('.wrap:not([hidden])')) { e.style.width = w + 'px'; e.style.height = 816 * k + 'px'; e.firstElementChild.style.transform = `scale(${k})`; } }
 addEventListener('resize', size);
 
-/* ---------- what is still blank ---------- */
-const NAMES = { cover: 'Cover', verse: 'Encouraging scripture', devo: 'Devotional', events: 'Upcoming events', serve: 'Privileged to serve', church: 'Church address' };
-function blanks() { return { cover: P.services.filter(s => !s.title.trim()).map(s => `${s.time} ${s.name.replace(/:$/, '')} title`), verse: [!P.verse.text.trim() && 'scripture', !P.verse.ref.trim() && 'where it is found'].filter(Boolean), devo: [!P.devo.text.trim() && 'devotional'].filter(Boolean), events: P.events.length ? [] : ['events'], serve: P.serve.filter(s => !s.who.trim()).map(s => s.role), church: [] }; }
-function mark() { const b = blanks(); for (const [k, l] of Object.entries(b)) { const i = document.querySelector(`#form [data-sec="${k}"] summary i`); if (i) { i.className = l.length ? '' : 'ok'; i.textContent = l.length ? l.length === 1 ? '1 blank' : l.length + ' blank' : 'Done'; } } }
-
-/* ---------- the form ---------- */
+/* ---------- what there is to fill in ---------- */
 const inp = (path, val, x = '') => `<input data-f="${path}" value="${esc(val)}" autocomplete="off" ${x}>`, area = (path, val, rows, x = '') => `<textarea data-f="${path}" rows="${rows}" ${x}>${esc(val)}</textarea>`;
-const SEC = {
-  cover: () => `<label>Greeting${area('hello', P.hello, 3)}</label>` + P.services.map((s, i) => `<div class="box"><div class="two"><label>Time${inp(`services.${i}.time`, s.time)}</label><label>Service${inp(`services.${i}.name`, s.name)}</label></div><label>${s.keep ? 'What it is' : 'Sermon title'}${inp(`services.${i}.title`, s.title)}</label></div>`).join(''),
-  verse: () => `<label>Heading${inp('verse.head', P.verse.head)}</label><label>Scripture${area('verse.text', P.verse.text, 4, 'placeholder="Start with the verse number. Press Enter for a new line."')}</label><label>Where it is found${inp('verse.ref', P.verse.ref, 'placeholder="Such as Psalm 118:24"')}</label>`,
-  devo: () => `<label>Scripture at the top${inp('devo.ref', P.devo.ref, `placeholder="${esc(P.verse.ref || 'Such as Psalm 118:24')}"`)}</label><label>Devotional${area('devo.text', P.devo.text, 11, 'id="devo-t"')}</label><div class="row"><button data-act="bold">Bold</button><p class="small grow">Select some words or a letter, then press Bold.</p></div>`,
-  events: () => P.events.map((e, i) => `<div class="box">${e.name != null ? `<label>Event${inp(`events.${i}.name`, e.name)}</label><div class="two" style="grid-template-columns:1fr 1fr"><label>Date<input type="date" data-f="events.${i}.date" value="${esc(e.date)}"></label><label>Time${inp(`events.${i}.time`, e.time || '', 'placeholder="5pm"')}</label></div><label>More details${area(`events.${i}.text`, e.text, 2)}</label>` : `<label>Date<input type="date" data-f="events.${i}.date" value="${esc(e.date)}"></label><label>Details, one per line${area(`events.${i}.text`, e.text, 4)}</label>`}<div class="row"><span class="small">${e.weekly ? 'Moves ahead by itself each week' : 'Goes away after its date'}</span><button class="quiet" data-act="del" data-i="${i}">Remove</button></div></div>`).join('') + '<div class="row"><button data-act="special">Add an event</button><button data-act="weekly">Add a weekly date</button></div>',
-  serve: () => `${P.lastWho?.some(Boolean) && P.serve.every(s => !s.who) ? '<button data-act="last">Use last week\u2019s names</button>' : ''}<div class="srv">${P.serve.map((s, i) => `<span>${esc(s.role)}</span>${s.role === 'Sermon' ? `<select data-f="serve.${i}.who" aria-label="Sermon">${['', ...new Set(['Danny Allen', 'Anthony Miller', s.who].filter(Boolean))].map(n => `<option value="${esc(n)}" ${n === s.who ? 'selected' : ''}>${esc(n) || 'Choose'}</option>`).join('')}</select>` : inp(`serve.${i}.who`, s.who, `list="names" aria-label="${esc(s.role)}"`)}${'ref' in s ? `<span>Passage</span>${inp(`serve.${i}.ref`, s.ref, 'aria-label="Passage" placeholder="Such as Psalm 118:24"')}<span>Words for the projector</span>${area(`serve.${i}.words`, s.words, 3, 'aria-label="Words for the projector" placeholder="Not printed. Leave this blank and Stream finds the words, or paste them from your own Bible."')}` : ''}`).join('')}</div><p class="small">Stream uses these names when you set up this Sunday, so you only type them once.</p>`,
-  church: () => `<label>Name${area('church.name', P.church.name, 2)}</label><label>Address, phone and email${area('church.text', P.church.text, 6)}</label>`
-};
-function drawForm(open) { $('form').innerHTML = Object.keys(SEC).map(k => `<details data-sec="${k}" name="sec" ${k === open ? 'open' : ''}><summary>${NAMES[k]}<i></i></summary><div class="fs">${SEC[k]()}</div></details>`).join(''); mark(); }
-const redo = k => { const d = document.querySelector(`#form [data-sec="${k}"]`); d.querySelector('.fs').innerHTML = SEC[k](); d.open = true; draw(); };
-$('form').addEventListener('input', e => { const f = e.target.dataset.f; if (!f) return; const path = f.split('.'), last = path.pop(); let o = P; for (const k of path) o = o[k]; o[last] = e.target.value; draw(); keep(); });
-$('form').addEventListener('click', e => {
-  const { act, i } = e.target.dataset; if (!act) return;
-  if (act === 'bold') { const t = $('devo-t'), a = t.selectionStart, b = t.selectionEnd; if (a === b) return toast('Select some words first.'); const s = t.value.slice(a, b), was = /^\*\*[\s\S]+\*\*$/.test(s), out = was ? s.slice(2, -2) : `**${s}**`; t.setRangeText(out, a, b, 'select'); P.devo.text = t.value; t.focus(); draw(); keep(); return; }
-  if (act === 'del') { const [x] = P.events.splice(+i, 1); redo('events'); keep(); toast('Event removed', () => { P.events.splice(+i, 0, x); redo('events'); keep(); }); return; }
-  if (act === 'special') P.events.push({ date: '', name: '', time: '', text: '' }); if (act === 'weekly') P.events.push({ date: plus(P.date, 3), weekly: true, text: '' });
-  if (act === 'last') P.serve.forEach((s, n) => { s.who = P.lastWho[n] || ''; });
-  redo(act === 'last' ? 'serve' : 'events'); keep(); const box = document.querySelectorAll('#form [data-sec=events] .box'); if (act !== 'last') box[box.length - 1].querySelector('input').focus();
+const BIBLES = { kjv: 'King James Version', asv: 'American Standard Version', web: 'World English Bible (modern)', nheb: 'New Heart English Bible (modern)', bsb: 'Berean Standard Bible (modern)', ylt: 'Young\u2019s Literal Translation' };
+const svcName = s => s.name.replace(/:$/, '').replace(/ service$/i, '').replace(/\bAM\b/, 'morning').replace(/\bPM\b/, 'evening'), one = t => (t || '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim(), sermonMan = () => P.serve.find(s => /^sermon$/i.test(s.role));
+let evAt = -1;
+const evLine = e => e.name != null ? [e.date && day_(e.date), e.time, one(e.text)].filter(Boolean).join(', ') : (e.text || '').split('\n').filter(Boolean).join(', ');
+const nameRow = (path, label, val) => `<span>${esc(label)}</span>${inp(path, val, `list="names" aria-label="${esc(label)}"`)}`;
+const PAM = [
+  { id: 'ser', go: 'cover', name: 'Sermons', ask: 'What are the sermons?', help: 'They go on the front cover.',
+    body: () => { const m = sermonMan(); return P.services.map((s, i) => s.keep ? '' : `<label>${esc(svcName(s))} sermon${inp(`services.${i}.title`, s.title, 'placeholder="Sermon name"')}</label>`).join('') + (m ? `<div><p class="small" style="font-size:15px;margin-bottom:6px">Who is preaching Sunday morning?</p><div class="pick">${[...new Set([...MEN, m.who].filter(Boolean))].map(n => `<button data-man="${esc(n)}" aria-pressed="${n === m.who}">${esc(n)}</button>`).join('')}</div></div>` : '') + (P.from?.ser ? '<p class="got">Filled in from Add a sermon.</p>' : ''); },
+    blank: () => P.services.filter(s => !s.keep && !s.title.trim()).map(s => svcName(s) + ' sermon'), sum: () => P.services.filter(s => !s.keep && s.title.trim()).map(s => s.title.trim()).join(', ') },
+  { id: 'verse', go: 'verse', name: 'Encouraging scripture', ask: 'What is the encouraging scripture?', help: 'Type where it is found and the words fill in.',
+    body: () => `<label>Where it is found${inp('verse.ref', P.verse.ref, 'placeholder="Such as Psalm 118:24"')}</label><p class="err" id="v-err" role="alert"></p><label>The words${area('verse.text', P.verse.text, 6, 'id="v-t"')}</label><label>Translation<select id="v-b">${P.verse.text && !P.verse.src ? '<option value="">Typed in</option>' : ''}${Object.entries(BIBLES).map(([k, t]) => `<option value="${k}" ${k === (P.verse.src || (P.verse.text ? '' : bible())) ? 'selected' : ''}>${t}</option>`).join('')}</select></label><p class="small">For the NKJV, NIV or ESV, type or paste the words above.</p>`,
+    blank: () => [!P.verse.ref.trim() && 'where it is found', !P.verse.text.trim() && 'the words'].filter(Boolean), sum: () => P.verse.ref },
+  { id: 'devo', go: 'devo', name: 'Devotional', ask: 'What is the devotional?', help: 'Type it or paste it in.',
+    body: () => `<label>Scripture at the top${inp('devo.ref', P.devo.ref, 'placeholder="Such as Psalm 118:24"')}</label><label>Devotional${area('devo.text', P.devo.text, 10, 'id="devo-t"')}</label><div class="row"><button data-act="bold">Bold</button><p class="small grow">Select some words first.</p></div>`,
+    blank: () => P.devo.text.trim() ? [] : ['the devotional'], sum: () => one(P.devo.text) },
+  { id: 'serve', go: 'serve', name: 'Who is serving', ask: 'Who is serving Sunday morning?', get help() { return P.from?.duty ? `Filled in from the ${mOnly(P.date.slice(0, 7))} schedule. Change anyone who is different.` : 'Leave a name blank if you do not know it yet.'; },
+    body: () => { const i = P.serve.findIndex(s => 'ref' in s), rd = P.serve[i], differs = dutyDiff(); return `${differs && !P.from?.duty ? `<button data-act="duty">Use the ${mOnly(P.date.slice(0, 7))} schedule</button>` : !duty && P.lastWho?.some(Boolean) && P.serve.every(s => !s.who || /^sermon$/i.test(s.role)) ? '<button data-act="last">Use last week\u2019s names</button>' : ''}<div class="srv">${P.serve.map((s, n) => /^sermon$/i.test(s.role) ? '' : nameRow(`serve.${n}.who`, s.role, s.who) + ('ref' in s ? `<span>Passage they read</span>${inp(`serve.${n}.ref`, s.ref, 'aria-label="Passage they read" placeholder="Such as Psalm 118:24"')}` : '')).join('')}</div>${rd ? `<details ${rd.words ? 'open' : ''}><summary class="small" style="cursor:pointer">Use my own words on the projector</summary><p class="small" style="margin:8px 0">Stream finds the words of the passage by itself. To show a different Bible, paste them here. This is not printed.</p>${area(`serve.${i}.words`, rd.words || '', 4, 'aria-label="Words for the projector"')}</details>` : ''}`; },
+    blank: () => P.serve.filter(s => !s.who.trim()).map(s => s.role).concat(P.serve.some(s => 'ref' in s && !s.ref.trim()) ? ['the passage'] : []), sum: () => P.serve.filter(s => s.who.trim() && !/^sermon$/i.test(s.role)).map(s => s.who.trim()).join(', ') },
+  { id: 'events', go: 'events', name: 'Upcoming events', ask: 'What is coming up?', help: 'The weekly dates moved ahead by themselves. Add anything new.',
+    body: () => P.events.map((e, i) => i !== evAt ? `<div class="ev"><p class="grow"><b>${esc(e.name != null ? e.name || 'New event' : e.date ? evHead(e.date).replace(/:$/, '') : 'Weekly date')}</b>${esc(evLine(e))}</p><button data-act="open" data-i="${i}">Change</button></div>` : `<div class="box">${e.name != null ? `<label>Event${inp(`events.${i}.name`, e.name, 'placeholder="Such as Potluck"')}</label><div class="two" style="grid-template-columns:1fr 1fr"><label>Date<input type="date" data-f="events.${i}.date" value="${esc(e.date)}"></label><label>Time${inp(`events.${i}.time`, e.time || '', 'placeholder="5pm"')}</label></div><label>More details${area(`events.${i}.text`, e.text, 2)}</label>` : `<label>Date<input type="date" data-f="events.${i}.date" value="${esc(e.date)}"></label><label>Details, one per line${area(`events.${i}.text`, e.text, 4)}</label>`}<div class="row" style="justify-content:space-between"><button class="quiet" data-act="del" data-i="${i}">Remove</button><span class="small grow">${e.weekly ? 'Comes back each week' : 'Goes away after its date'}</span><button data-act="shut">OK</button></div></div>`).join('') + '<div class="row"><button data-act="special">Add an event</button><button data-act="weekly">Add a weekly date</button></div>',
+    blank: () => P.events.length ? [] : ['events'], sum: () => P.events.map(e => e.name || (e.date ? day_(e.date) : '')).filter(Boolean).join(', ') }];
+const KEEP = [
+  { id: 'same', go: 'cover', keep: true, name: 'Greeting and service times', ask: 'Greeting and service times', help: 'These stay the same every week until you change them.',
+    body: () => `<label>Greeting on the cover${area('hello', P.hello, 3)}</label>` + P.services.map((s, i) => `<div class="two"><label>Time${inp(`services.${i}.time`, s.time)}</label><label>Service${inp(`services.${i}.name`, s.name)}</label></div>${s.keep ? `<label>What it is${inp(`services.${i}.title`, s.title)}</label>` : ''}`).join('') + `<label>Heading over the scripture${inp('verse.head', P.verse.head)}</label>`, blank: () => [], sum: () => P.services.map(s => s.time).join(', ') },
+  { id: 'church', go: 'church', keep: true, name: 'Church address', ask: 'Church address', help: 'This stays the same every week until you change it.', body: () => `<label>Name${area('church.name', P.church.name, 2)}</label><label>Address, phone and email${area('church.text', P.church.text, 6)}</label>`, blank: () => [], sum: () => one(P.church.text) }];
+const SCH = () => P.days.map((d, i) => ({ id: 'd' + i, name: long(d.date).replace(/, \d{4}$/, ''), ask: long(d.date).replace(/, \d{4}$/, ''), help: 'Start typing a name and pick it from the list. Press Enter to move down.',
+  body: () => `<div class="srv"><h3>Morning</h3>${AM.map(([k, t]) => nameRow(`days.${i}.am.${k}`, t, d.am[k])).join('')}<h3>Evening</h3>${PM.map(([k, t]) => nameRow(`days.${i}.pm.${k}`, t, d.pm[k])).join('')}</div>`,
+  blank: () => [...AM.filter(([k]) => !d.am[k].trim()).map(x => x[1]), ...PM.filter(([k]) => !d.pm[k].trim()).map(x => 'evening ' + x[1].toLowerCase())], sum: () => [...new Set([...Object.values(d.am), ...Object.values(d.pm)].filter(x => x.trim()))].join(', ') }));
+const COORD = [{ id: 'coord', keep: true, name: 'Worship coordinator', ask: 'Who is the worship coordinator?', help: 'This stays the same every month until you change it.', body: () => `<label>Name${inp('coord', P.coord, 'list="names"')}</label>${at.then ? '<p style="margin:0">Is this month already typed in Word or Excel? <button class="quiet" data-act="bring">Bring it in</button></p>' : ''}`, blank: () => [], sum: () => P.coord || 'Not filled in' },
+  { id: 'bring', keep: true, name: 'Bring in a schedule', ask: 'Bring in a schedule', help: 'For one that is already typed somewhere else.', body: () => `<div class="box"><b>From Word or Excel</b><p class="small">Open it, select the whole page, and copy. Then click in this box and press Ctrl and V.</p><textarea id="paste" rows="3" aria-label="Paste the schedule here" placeholder="Paste here"></textarea></div><div class="box"><b>From a schedule file</b><button data-act="file">Choose the file</button><input type="file" id="s-file" accept=".json,application/json" hidden></div><p class="err" id="v-err" role="alert"></p>`, blank: () => [], sum: () => 'From Word, Excel or a file' }];
+let schSteps = null; const steps = () => doc === 'sch' ? schSteps ||= SCH() : PAM, keeps = () => doc === 'sch' ? COORD : KEEP, stepOf = id => [...steps(), ...keeps()].find(x => x.id === id);
+const missing = () => steps().map(x => [x, x.blank()]).filter(([, l]) => l.length);
+function drawForm() {
+  const row = x => `<button class="it ${x.keep ? 'keep' : ''}" data-step="${x.id}">${x.keep ? '' : '<u aria-hidden="true"></u>'}<b>${esc(x.name)}</b><i></i><small></small></button>`;
+  $('form').innerHTML = `<button class="key" id="f-go"></button>${steps().map(row).join('')}<h2>${doc === 'sch' ? 'Also' : 'Stays the same each week'}</h2>${keeps().map(row).join('')}`; mark();
+}
+function mark() {
+  if (!$('f-go')) return; const left = missing(); $('f-go').hidden = !left.length; $('f-go').textContent = left.length === steps().length ? 'Fill it in' : 'Fill in what is missing';
+  for (const b of document.querySelectorAll('#form [data-step]')) { const x = stepOf(b.dataset.step), l = x.blank(); b.classList.toggle('ok', !l.length); b.querySelector('i').textContent = l.length ? l.length + ' blank' : ''; const t = b.querySelector('small'); t.textContent = x.sum(); t.hidden = !t.textContent; }
+}
+
+/* ---------- one thing at a time ---------- */
+let at = null; // { id, all }: all walks through every step, otherwise just the one
+const cur = () => at && at.id !== 'end' ? stepOf(at.id) : null;
+function openStep(id, all, field, then) { leave(); at = { id, all, then }; evAt = -1; if (!$('pop').open) { $('pop').showModal(); document.body.classList.add('pop'); size(); } drawPop(field); }
+function leave() { // an event that was added and never filled in goes away again
+  if (!at || doc === 'sch') return; const n = P.events.length; P.events = P.events.filter(e => e.name == null || e.name.trim() || e.time?.trim() || e.text?.trim() || e.date); if (P.events.length !== n) { draw(); keep(); }
+}
+function label() {
+  const x = cur(), b = $('pp-next'); if (!x) return; const l = x.blank(); b.textContent = at.then ? 'Next' : !at.all ? 'Done' : l.length ? 'Skip for now' : 'Next'; b.classList.toggle('key', !at.all || !l.length);
+}
+function drawPop(field) {
+  const all = steps(), i = all.findIndex(x => x.id === at.id), x = cur(), end = at.id === 'end';
+  $('pp-n').innerHTML = at.all ? all.map((_, n) => `<i class="${end || n <= i ? 'on' : ''}"></i>`).join('') : ''; $('pp-c').textContent = at.all && !end ? `${i + 1} of ${all.length}` : ''; $('pp-back').hidden = !at.all || i === 0; $('pp-x').hidden = end;
+  if (end) {
+    const l = missing(), sch = doc === 'sch'; $('pp-t').textContent = l.length || long_.length ? 'Almost done' : sch ? 'The schedule is ready' : 'The pamphlet is ready'; $('pp-p').textContent = l.length ? 'These are still blank. You can fill them in now or come back later.' : 'Look it over, then print it.';
+    $('pp-b').innerHTML = `${long_.length ? `<p class="toolong">${esc($('toolong').textContent)}</p>` : ''}<ul class="miss">${l.map(([s, b]) => `<li><button data-step="${s.id}">${esc(s.name)}<span>${b.length} blank</span></button></li>`).join('')}</ul><p class="got">${sch ? 'Pamphlets and Stream take their names from this schedule.' : 'Stream takes the names and sermon from here, so you only type them once.'}</p><button id="pp-look" style="width:100%;margin-top:16px;min-height:52px">Look it over</button>`; $('pp-next').textContent = 'Print'; $('pp-next').classList.add('key');
+  } else { $('pp-t').textContent = x.ask; $('pp-p').textContent = x.help || ''; $('pp-b').innerHTML = `<div class="fs">${x.body()}</div>`; label(); }
+  $('pp-b').scrollTop = 0; show_();
+  const f = [...$('pp-b').querySelectorAll('input:not([type=file]),textarea')].filter(e => e.offsetParent); (f.find(e => e.dataset.f === field) || (end ? $('pp-next') : f.find(e => !e.value.trim()) || f[0]) || $('pp-next')).focus(); if (evAt >= 0) $('pp-b').querySelector('.box')?.scrollIntoView({ block: 'center' });
+}
+function show_() { // the part of the paper being filled in is outlined and in view
+  for (const e of document.querySelectorAll('.now')) e.classList.remove('now'); const x = cur(); if (!x || !$('pop').open) return;
+  const e = doc === 'sch' ? document.querySelector(`#mon tr[data-day="${x.id}"]`) : document.querySelector(`.pn[data-go="${x.go}"]`); if (!e) return; for (const n of doc === 'sch' ? document.querySelectorAll(`#mon tr[data-day="${x.id}"]`) : [e]) n.classList.add('now'); if (innerWidth >= 1100) e.closest('.wrap').scrollIntoView({ block: 'nearest' });
+}
+const closePop = () => $('pop').close();
+$('pop').addEventListener('close', () => { leave(); at = null; document.body.classList.remove('pop'); show_(); drawForm(); size(); });
+$('pp-x').onclick = closePop;
+$('pp-next').onclick = () => { if (at.id === 'end') { closePop(); return $('b-print').click(); } if (at.then) return openStep(at.then, true); if (!at.all) return closePop(); const l = steps(), i = l.findIndex(x => x.id === at.id); openStep(l[i + 1]?.id || 'end', true); };
+$('pp-back').onclick = () => { const l = steps(), i = at.id === 'end' ? l.length : l.findIndex(x => x.id === at.id); openStep(l[i - 1].id, true); };
+$('form').onclick = e => { if (e.target.id === 'f-go') return openStep(missing()[0][0].id, true); const id = e.target.closest('[data-step]')?.dataset.step; if (id) openStep(id); };
+$('zoom').onclick = e => { const t = e.target.closest('[data-go]'); if (!t) return; const id = t.dataset.go; openStep(id === 'cover' ? 'ser' : id, false, t.dataset.at); };
+const touch = () => { draw(); label(); show_(); keep(); }, again = f => { draw(); drawPop(f); keep(); };
+$('pp-b').addEventListener('input', e => {
+  const f = e.target.dataset.f; if (!f) return; const path = f.split('.'), last = path.pop(), v = e.target.value; let o = P; for (const k of path) o = o[k]; const was = o[last]; o[last] = v;
+  if (f === 'verse.ref') { if (P.devo.ref === was) P.devo.ref = v; soon(); } if (f === 'verse.text') { P.verse.src = ''; pickShown(); } touch();
 });
-$('zoom').onclick = e => { const k = e.target.closest('[data-go]')?.dataset.go; if (!k) return; for (const d of document.querySelectorAll('#form details')) d.open = d.dataset.sec === k; const d = document.querySelector(`#form [data-sec="${k}"]`); d.scrollIntoView({ block: 'start' }); d.querySelector('input,textarea')?.focus({ preventScroll: true }); };
+$('pp-b').addEventListener('change', e => { if (e.target.id === 'v-b' && e.target.value) { P.bible = e.target.value; look(true, true); } if (e.target.dataset.f === 'verse.ref') look(true); if (e.target.id === 's-file') fromFile(e.target); });
+$('pp-b').addEventListener('keydown', e => { // Enter goes to the next box, and from the last one to the next step
+  if (e.key !== 'Enter' || e.target.tagName !== 'INPUT' || e.isComposing) return; e.preventDefault(); const l = [...$('pp-b').querySelectorAll('input:not([type=file]),textarea')].filter(x => x.offsetParent), n = l[l.indexOf(e.target) + 1]; if (n) n.focus(); else $('pp-next').focus();
+});
+$('pp-b').addEventListener('click', e => {
+  if (e.target.id === 'pp-look') return closePop(); const st = e.target.closest('[data-step]')?.dataset.step; if (st) return openStep(st, true);
+  const man = e.target.closest('[data-man]')?.dataset.man; if (man) { sermonMan().who = man; for (const b of $('pp-b').querySelectorAll('[data-man]')) b.setAttribute('aria-pressed', b.dataset.man === man); return touch(); }
+  const { act, i } = e.target.dataset; if (!act) return;
+  if (act === 'bold') { const t = $('devo-t'), a = t.selectionStart, b = t.selectionEnd; if (a === b) return toast('Select some words first.'); const s = t.value.slice(a, b), was = /^\*\*[\s\S]+\*\*$/.test(s), out = was ? s.slice(2, -2) : `**${s}**`; t.setRangeText(out, a, b, 'select'); P.devo.text = t.value; t.focus(); return touch(); }
+  if (act === 'bring') return openStep('bring'); if (act === 'file') return $('s-file').click(); if (act === 'open') { evAt = +i; return again(`events.${i}.text`); } if (act === 'shut') { evAt = -1; return again(); }
+  if (act === 'del') { const [x] = P.events.splice(+i, 1); evAt = -1; again(); toast('Event removed', () => { P.events.splice(+i, 0, x); draw(); if (at?.id === 'events') drawPop(); else drawForm(); keep(); }); return; }
+  if (act === 'special' || act === 'weekly') { P.events.push(act === 'special' ? { date: '', name: '', time: '', text: '' } : { date: plus(P.date, 3), weekly: true, text: '' }); evAt = P.events.length - 1; return again(`events.${evAt}.${act === 'special' ? 'name' : 'text'}`); }
+  if (act === 'last') P.serve.forEach((s, n) => { if (!/^sermon$/i.test(s.role)) s.who = P.lastWho[n] || ''; }); if (act === 'duty') useDuty(true); again();
+});
+
+/* ---------- the words of a scripture ---------- */
+let lookT, wide = 'kjv'; const bible = () => P.bible || wide, soon = () => { clearTimeout(lookT); $('v-err').textContent = ''; lookT = setTimeout(() => look(false), 700); };
+function pickShown() { const b = $('v-b'); if (!b) return; if (!P.verse.src && P.verse.text && !b.querySelector('[value=""]')) b.insertAdjacentHTML('afterbegin', '<option value="">Typed in</option>'); b.value = P.verse.src || (P.verse.text ? '' : bible()); }
+async function look(say, force) { // words that were typed by hand are never replaced unless a translation is chosen
+  clearTimeout(lookT); const p = P, ref = p.verse.ref.trim(); if (!/\d/.test(ref) || (p.verse.text.trim() && !p.verse.src && !force)) return; const v = bible(), key = v + '|' + ref; if (p.verse.src && p.verse.key === key) return;
+  try { const t = (await call('GET', `/api/verse?v=${v}&ref=${encodeURIComponent(ref)}`)).text; if (P !== p || p.verse.ref.trim() !== ref || (p.verse.text.trim() && !p.verse.src && !force)) return; p.verse.text = t; p.verse.src = v; p.verse.key = key; if ($('v-t')) { $('v-t').value = t; $('v-err').textContent = ''; pickShown(); } if (at) touch(); else { draw(); keep(); } }
+  catch (e) { if (P === p && p.verse.ref.trim() === ref) { if (p.verse.src) { p.verse.text = p.verse.src = ''; if ($('v-t')) $('v-t').value = ''; touch(); } if (say && $('v-err')) $('v-err').textContent = e.message; } }
+}
+
+/* ---------- names from the monthly schedule ---------- */
+const dutyDiff = () => doc === 'pam' && !!duty && P.serve.some(s => { const k = jobOf(s.role), w = k && duty.am[k]?.trim(); return w && w !== s.who.trim(); });
+function useDuty(all) { let n = 0; if (duty) for (const s of P.serve) { const k = jobOf(s.role), w = k && duty.am[k]?.trim(); if (w && (all || !s.who.trim()) && s.who !== w) { s.who = w; n++; } } if (n) P.from = { ...P.from, duty: true }; return n; }
+
+/* ---------- a schedule typed somewhere else ---------- */
+const COLS = [[/stream|director/i, 'dir'], [/song/i, 'song'], [/opening/i, 'open'], [/communion/i, 'comm'], [/bread/i, 'bread'], [/\bcup\b/i, 'cup'], [/scripture|reader/i, 'read'], [/announce|closing/i, 'close']];
+function takeRows(rows) { // finds the headings, then puts each name under its Sunday. "Jan 24/31" with "Ann/ Bob" is Ann on the 24th and Bob on the 31st.
+  let cols = null, k = 'am', n = 0, coord = ''; const month = mOnly(P.month).slice(0, 3).toLowerCase(), other = new Set();
+  for (const raw of rows) {
+    const r = raw.map(c => c.replace(/\s+/g, ' ').trim()), heads = r.map(c => (c.length < 40 && COLS.find(([re]) => re.test(c)) || [])[1]);
+    const co = r.findIndex(c => /worship coordinator/i.test(c)); if (co >= 0) { coord = r[co].replace(/.*coordinator:?\s*/i, '') || r[co + 1] || ''; continue; }
+    if (heads.filter(Boolean).length >= 2 && !/\d/.test(r[0])) { cols = heads; k = heads.some(h => ['comm', 'bread', 'dir'].includes(h)) ? 'am' : 'pm'; continue; }
+    const m = r[0]?.match(/^([a-z]{3})[a-z]*\.?\s*([\d\s/,&-]+)$/i); if (!cols || !m) continue; if (m[1].toLowerCase() !== month) { other.add(m[1]); continue; }
+    const days = m[2].match(/\d+/g).map(Number).map(d => P.days.find(x => D(x.date).getDate() === d)).filter(Boolean);
+    cols.forEach((c, i) => { if (!c || !r[i]) return; const w = r[i].split('/').map(x => x.trim()).filter(Boolean); days.forEach((d, j) => { if (c in d[k]) { d[k][c] = w.length === days.length ? w[j] : r[i]; n++; } }); });
+  }
+  if (coord) P.coord = coord; return { n, other: [...other] };
+}
+function took(before, { n, other }) {
+  if (!n) { $('v-err').textContent = other.length ? `Those dates are not in ${mName(P.month)}. Open the schedule for that month first.` : 'No schedule was found in that. Copy the whole page, with the headings and dates.'; return; }
+  addNames(); draw(); keep(); closePop(); toast('The schedule was brought in', () => { P = before; schSteps = null; draw(); drawForm(); keep(); });
+}
+$('pp-b').addEventListener('paste', e => {
+  if (e.target.id !== 'paste') return; e.preventDefault(); const h = e.clipboardData.getData('text/html'), t = e.clipboardData.getData('text/plain'), before = copy(P);
+  let rows = h ? [...new DOMParser().parseFromString(h, 'text/html').querySelectorAll('tr')].map(r => [...r.cells].map(c => { for (const b of c.querySelectorAll('br,p')) b.append(' '); return c.textContent; })) : []; if (!rows.length) rows = t.split(/\r?\n/).map(l => l.split('\t')); took(before, takeRows(rows));
+});
+async function fromFile(el) {
+  const f = el.files[0]; el.value = ''; if (!f) return; let j = null; try { j = JSON.parse(await f.text()); } catch {}
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(j?.month || '') || !Array.isArray(j.days)) return void ($('v-err').textContent = 'That is not a schedule file.'); if (!await saveNow()) return;
+  if (j.month !== P.month) { closePop(); await openMonth(j.month); if (doc !== 'sch' || P?.month !== j.month) return; }
+  const before = copy(P), txt = x => String(x ?? '').replace(/\s+/g, ' ').trim().slice(0, 60); if (j.coord) P.coord = txt(j.coord); let n = 0;
+  for (const d of P.days) { const s = j.days.find(x => x?.date === d.date); if (s) for (const k of ['am', 'pm']) for (const c of Object.keys(d[k])) if (txt(s[k]?.[c])) { d[k][c] = txt(s[k][c]); n++; } }
+  if (!n) return; addNames(); schSteps = null; draw(); keep(); if ($('pop').open) closePop(); else drawForm(); toast('The schedule was brought in', () => { P = before; schSteps = null; draw(); drawForm(); keep(); });
+}
 
 /* ---------- saving ---------- */
 function keep() { dirty = true; $('state').textContent = 'Saving\u2026'; clearTimeout(saveT); saveT = setTimeout(saveNow, 500); }
-async function saveNow() { clearTimeout(saveT); if (!P || !dirty) return true; dirty = false; try { await call('POST', '/api/pamphlet', P); if (!dirty) $('state').textContent = DASHBOARD_LIVE ? 'Saved' : ''; return true; } catch (e) { dirty = true; $('state').textContent = 'Not saved'; toast(e.message); saveT = setTimeout(saveNow, 4000); return false; } }
+async function saveNow() { clearTimeout(saveT); if (!P || !dirty) return true; dirty = false; try { await call('POST', doc === 'sch' ? '/api/duties' : '/api/pamphlet', P); if (!dirty) $('state').textContent = DASHBOARD_LIVE ? 'Saved' : ''; return true; } catch (e) { dirty = true; $('state').textContent = 'Not saved'; toast(e.message); saveT = setTimeout(saveNow, 4000); return false; } }
 addEventListener('beforeunload', e => { if (dirty) { saveNow(); e.preventDefault(); } });
 
 /* ---------- start screen ---------- */
-let list = [];
+let list = [], months = [];
+const nextMonth = m => { const d = D(m + '-15'); d.setMonth(d.getMonth() + 1); return iso(d).slice(0, 7); };
 async function start() {
   if (!await saveNow()) return; P = null; $('edit').hidden = true; $('start').hidden = false; $('b-print').hidden = $('b-list').hidden = true; $('state').textContent = ''; $('sub').textContent = 'George Street Church of Christ';
-  try { list = (await call('GET', '/api/pamphlets')).list || []; } catch (e) { toast(e.message); list = []; }
-  const d = nextSunday(), has = list.includes(d); $('s-date').textContent = long(d); $('s-go').textContent = has ? 'Keep working' : 'Start'; $('s-go').dataset.d = d; $('s-note').textContent = has ? 'Already started.' : list.length ? `Starts from ${long(list.find(x => x < d) || list[0]).replace(/^\w+, /, '')}. Dates move ahead by themselves.` : 'Starts from the church\u2019s layout.';
-  $('s-p').textContent = 'Fill in what is new this week, then print it.'; $('s-old').hidden = !list.length; $('old').innerHTML = list.map(x => `<li><span class="grow">${long(x)}</span><button data-open="${x}">Open</button><button class="quiet" data-rm="${x}" aria-label="Remove ${long(x)}">Remove</button></li>`).join('');
+  try { list = (await call('GET', '/api/pamphlets')).list || []; months = (await call('GET', '/api/duties')).list || []; } catch (e) { toast(e.message); list = []; months = []; }
+  const d = nextSunday(), has = list.includes(d); $('s-date').textContent = `Pamphlet for ${long(d).replace(/^\w+, |, \d+$/g, '')}`; $('s-go').textContent = has ? 'Keep working' : 'Start'; $('s-go').dataset.d = d; $('s-note').textContent = has ? 'Already started.' : 'It asks for what is new this week. Everything else is already there.';
+  // This month's schedule, until it is made and the month is nearly over. Then the next one.
+  let m = d.slice(0, 7); if (months.includes(m) && D(d).getDate() > 14) m = nextMonth(m); const hm = months.includes(m); $('m-date').textContent = `Duties schedule for ${mName(m)}`; $('m-go').textContent = hm ? 'Open' : 'Start'; $('m-go').dataset.m = m; $('m-note').textContent = hm ? 'Pamphlets and Stream take their names from it.' : 'Who does what each Sunday. Pamphlets and Stream then fill in the names by themselves.';
+  let x = nextMonth(nextMonth(nextMonth(d.slice(0, 7)))), o = ''; for (let i = 0; i < 16; i++) { o += `<option value="${x}" ${x === m ? 'selected' : ''}>${mName(x)}</option>`; const p = D(x + '-15'); p.setMonth(p.getMonth() - 1); x = iso(p).slice(0, 7); } $('m-other').innerHTML = o;
+  $('s-p').textContent = 'Answer a few short questions, then print it.'; $('s-old').hidden = !list.length && !months.length;
+  $('old').innerHTML = [...list.map(x => [x, long(x), 'open', 'rm']), ...months.map(x => [x + '-32', `Schedule, ${mName(x)}`, 'mopen', 'mrm', x])].sort((a, b) => a[0] < b[0] ? 1 : -1).map(([k, t, op, rm, v = k]) => `<li><span class="grow">${t}</span><button data-${op}="${v}">Open</button><button class="quiet" data-${rm}="${v}" aria-label="Remove ${t}">Remove</button></li>`).join('');
+}
+function addNames(l = []) { const names = new Set([...roster, ...l]); if (doc === 'sch' && P) for (const d of P.days) for (const n of [...Object.values(d.am), ...Object.values(d.pm)]) if (n.trim()) names.add(n.trim()); roster = [...names].filter(n => n && !n.includes('/')).sort(); $('names').innerHTML = roster.map(n => `<option value="${esc(n)}">`).join(''); }
+async function gather() { // everyone who has served, for the name lists
+  const names = [...MEN]; if (DASHBOARD_LIVE) { const plan = await call('GET', '/api/plan').catch(() => null); names.push(...(plan?.roster || []), ...(plan?.preachers || []).map(x => x.name)); if (BIBLES[plan?.settings?.bible]) wide = plan.settings.bible; }
+  const got = await Promise.all([...list.slice(0, 8).map(x => call('GET', '/api/pamphlet?date=' + x).catch(() => null)), ...months.slice(0, 4).map(x => call('GET', '/api/duties?month=' + x).catch(() => null))]);
+  for (const p of got) { for (const s of p?.serve || []) names.push(s.who?.trim()); for (const d of p?.days || []) names.push(...Object.values(d.am), ...Object.values(d.pm)); } addNames(names.map(n => n?.trim()).filter(Boolean));
+}
+async function shown(kind, title, print_) {
+  $('toast').textContent = ''; const sch = kind === 'sch'; for (const i of ['out', 'in']) $('w-' + i).hidden = $('c-' + i).hidden = sch; $('w-mon').hidden = $('c-mon').hidden = !sch;
+  $('start').hidden = true; $('edit').hidden = false; $('b-print').hidden = $('b-list').hidden = false; $('sub').textContent = title; $('state').textContent = ''; $('view').scrollTop = 0;
+  drawForm(); size(); await document.fonts.ready; await Promise.all([...document.fonts].map(f => f.load().catch(() => {}))); draw(); size();
 }
 async function open_(d) {
+  let fresh = false, changed = false;
   try {
     let p = await call('GET', '/api/pamphlet?date=' + d);
-    if (!p) { const from = list.find(x => x < d) || list[0], o = from && await call('GET', '/api/pamphlet?date=' + from); p = o ? fromLast(o, d) : FIRST(d); }
-    p.church.text = p.church.text.replace(/\n@/g, '@'); P = p; dirty = false;
-    const names = new Set(roster); if (DASHBOARD_LIVE) { const plan = await call('GET', '/api/plan').catch(() => null); for (const n of [...(plan?.roster || []), ...(plan?.preachers || []).map(x => x.name)]) if (n) names.add(n); }
-    for (const x of list.slice(0, 8)) for (const s of (await call('GET', '/api/pamphlet?date=' + x).catch(() => null))?.serve || []) if (s.who) names.add(s.who);
-    roster = [...names].sort(); $('names').innerHTML = roster.map(n => `<option value="${esc(n)}">`).join('');
+    if (!p) { const from = list.find(x => x < d) || list[0], o = from && await call('GET', '/api/pamphlet?date=' + from); p = o ? fromLast(o, d) : FIRST(d); fresh = true; }
+    p.church.text = p.church.text.replace(/\n@/g, '@'); duty = (await call('GET', '/api/duties?month=' + d.slice(0, 7)).catch(() => null))?.days?.find(x => x.date === d) || null; const ser = DASHBOARD_LIVE ? await call('GET', '/api/sermon').catch(() => null) : null;
+    doc = 'pam'; P = p; dirty = false; await gather();
+    if (d >= today()) { // what someone already typed somewhere else
+      if (useDuty(false)) changed = true;
+      for (const [k, re] of [['am', /\bam service/i], ['pm', /\bpm service/i]]) { const s = P.services.find(x => re.test(x.name)), g = ser?.[k]; if (s && g?.date === d && g.title && !s.title.trim()) { s.title = g.title; P.from = { ...P.from, ser: true }; changed = true; if (k === 'am' && g.who && sermonMan()) sermonMan().who = g.who; } }
+    }
   } catch (e) { return toast(e.message); }
-  $('start').hidden = true; $('edit').hidden = false; $('b-print').hidden = $('b-list').hidden = false; $('sub').textContent = long(d); $('state').textContent = '';
-  drawForm(Object.entries(blanks()).find(([, l]) => l.length)?.[0]); size(); await document.fonts.ready; await Promise.all([...document.fonts].map(f => f.load().catch(() => {}))); draw(); size();
+  await shown('pam', long(d)); if (changed) keep(); if (d >= today() && missing().length) openStep(fresh ? 'ser' : missing()[0][0].id, true);
 }
-$('s-go').onclick = e => open_(e.target.dataset.d);
+async function openMonth(m) {
+  let fresh = false;
+  try { let p = await call('GET', '/api/duties?month=' + m); if (!p) { const from = months.find(x => x < m) || months[0], o = from && await call('GET', '/api/duties?month=' + from); p = MONTH(m, o?.coord || ''); fresh = true; } doc = 'sch'; schSteps = null; P = p; dirty = false; await gather(); } catch (e) { return toast(e.message); }
+  await shown('sch', `Duties schedule, ${mName(m)}`); if (fresh && !P.coord) return openStep('coord', false, '', 'd0'); if (fresh) openStep('d0', true);
+}
+$('s-go').onclick = e => open_(e.target.dataset.d); $('m-go').onclick = e => openMonth(e.target.dataset.m); $('m-ogo').onclick = () => openMonth($('m-other').value);
 $('s-ogo').onclick = () => { const d = $('s-other').value; if (!d) return toast('Pick a date first.'); open_(d); };
 $('old').onclick = async e => {
-  const { open, rm } = e.target.dataset; if (open) return open_(open); if (!rm) return;
-  try { const was = await call('GET', '/api/pamphlet?date=' + rm); await call('POST', '/api/pamphlet/remove', { date: rm }); await start(); toast('Pamphlet removed', async () => { await call('POST', '/api/pamphlet', was); start(); }); } catch (x) { toast(x.message); }
+  const { open, rm, mopen, mrm } = e.target.dataset; if (open) return open_(open); if (mopen) return openMonth(mopen); if (!rm && !mrm) return; const path = rm ? '/api/pamphlet' : '/api/duties', q = rm ? { date: rm } : { month: mrm };
+  try { const was = await call('GET', `${path}?${new URLSearchParams(q)}`); await call('POST', path + '/remove', q); await start(); toast(rm ? 'Pamphlet removed' : 'Schedule removed', async () => { await call('POST', path, was); start(); }); } catch (x) { toast(x.message); }
 };
 $('b-list').onclick = start;
 $('b-home').onclick = async () => { if (!await saveNow()) return; if (parent !== window) parent.postMessage('apps', '*'); else if (DASHBOARD_LIVE) location.href = '/'; };
 
 /* ---------- printing ---------- */
 $('b-print').onclick = async () => {
-  if (!await saveNow()) return; const l = Object.entries(blanks()).filter(([, x]) => x.length), n = [];
-  if (P.date < today()) n.push(`<li>The date is ${long(P.date)}, which has passed.</li>`); if (long_.length) n.push(`<li>${esc(long_.join(' and '))}: too long, so some words are cut off.</li>`);
-  $('blank').hidden = !l.length && !n.length; $('blank').innerHTML = `<b>Check before printing</b><ul>${n.join('')}${l.map(([k, x]) => `<li>${NAMES[k]} is missing: ${esc(x.join(', '))}</li>`).join('')}</ul>`; $('pdlg').showModal(); $('p-yes').focus();
+  if (!await saveNow()) return; const sch = doc === 'sch', l = steps().map(x => [x.name, x.blank()]).filter(([, x]) => x.length), n = [], past = sch ? P.days.at(-1).date < today() : P.date < today();
+  if (past) n.push(`<li>${sch ? 'That month' : `The date is ${long(P.date)}, which`} has passed.</li>`); if (long_.length) n.push(`<li>${esc(long_.join(' and '))}: too long, so some words are cut off.</li>`);
+  $('p-both').hidden = $('p-first').hidden = $('p-one').hidden = sch; $('p-yes').textContent = sch ? 'Print' : 'Print both sides';
+  $('blank').hidden = !l.length && !n.length; $('blank').innerHTML = `<b>Check before printing</b><ul>${n.join('')}${l.map(([k, x]) => `<li>${esc(k)}, still blank: ${esc(x.join(', '))}</li>`).join('')}</ul>`; $('pdlg').showModal(); $('p-yes').focus();
 };
-function paper(side) { document.body.classList.remove('only-out', 'only-in'); if (side) document.body.classList.add('only-' + side); const t = document.title; document.title = `Pamphlet ${P.date}`; print(); document.title = t; document.body.classList.remove('only-out', 'only-in'); }
+function paper(side) { document.body.classList.remove('only-out', 'only-in'); if (side) document.body.classList.add('only-' + side); const t = document.title; document.title = doc === 'sch' ? `Worship duties ${P.month}` : `Pamphlet ${P.date}`; print(); document.title = t; document.body.classList.remove('only-out', 'only-in'); }
 $('p-no').onclick = () => $('pdlg').close(); $('p-yes').onclick = () => { $('pdlg').close(); paper(); }; $('p-one').onclick = () => { $('pdlg').close(); $('odlg').showModal(); };
 $('odlg').onclick = e => { const s = e.target.dataset.side; if (s) paper(s); }; $('o-no').onclick = () => $('odlg').close();
 
