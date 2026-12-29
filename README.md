@@ -14,7 +14,7 @@ Built by Blue Ridge Communications.
 | | |
 |---|---|
 | Service Dashboard Setup.exe | The installer. This is all the church PC needs. |
-| docs | The guide, the desk sheet to print, and a preview that opens in any browser |
+| docs | **The full manual**, the short guide, the desk sheet to print, and a preview that opens in any browser |
 | source | The program's files |
 | build-tools | What the installer and pages are built from |
 
