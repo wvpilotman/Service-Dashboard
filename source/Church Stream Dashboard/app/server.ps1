@@ -4,7 +4,7 @@
 param([int]$Port = 8770, [switch]$NoBrowser, [switch]$Resume)
 
 $ErrorActionPreference = 'Stop'
-$Version   = '1.27.0'
+$Version   = '1.28.0'
 $AppDir    = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root      = Split-Path -Parent $AppDir
 $SlidesDir = Join-Path $Root 'Slides'
@@ -50,6 +50,12 @@ function Write-Whole([string]$file, [string]$text) {
   $tmp = "$file.tmp"; $b = $Utf8.GetBytes($text); $s = New-Object IO.FileStream($tmp, [IO.FileMode]::Create); try { $s.Write($b, 0, $b.Length); $s.Flush($true) } finally { $s.Close() }
   if (Test-Path -LiteralPath $file) { try { [IO.File]::Replace($tmp, $file, "$file.bak"); return } catch { } }
   Move-Item -LiteralPath $tmp -Destination $file -Force
+}
+# Only a real settings object may replace a saved one, never a blank or broken page's leftovers.
+function Read-Object([string]$raw, [string]$needs) {
+  $o = $null; try { $o = $raw | ConvertFrom-Json } catch { }
+  if ($o -isnot [Management.Automation.PSCustomObject] -or ($needs -and -not $o.PSObject.Properties[$needs])) { throw 'That was not saved, because part of it was missing. Close Service Dashboard and open it again.' }
+  return $o
 }
 function Test-Whole([string]$file) { try { return $null -ne ([IO.File]::ReadAllText($file, $Utf8) | ConvertFrom-Json) } catch { return $false } }
 function Repair-Whole([string]$file) {
@@ -192,6 +198,8 @@ function Keep-Front {
   } catch { $script:Front = $null; Write-Log "Keeping the dashboard in front of vMix: $($_.Exception.Message)" }
 }
 
+function Test-Live { try { return [bool]((Invoke-Vmix '' $false) -match '<streaming[^>]*>\s*True') } catch { return $false } }
+
 # ---------- Test mode ----------
 # Everything is real except the stream: nothing can start streaming or recording from here. It is
 # never saved, so closing the dashboard ends it, and it ends by itself after three hours.
@@ -199,8 +207,7 @@ $script:TestUntil = [DateTime]::MinValue
 function Test-Testing { return ([DateTime]::UtcNow -lt $script:TestUntil) }
 function Set-Testing($b) {
   if ($b.on -eq $true) {
-    $live = $false; try { $live = (Invoke-Vmix '' $false) -match '<streaming[^>]*>\s*True' } catch { }
-    if ($live) { throw 'You are live now. End the stream before testing.' }
+    if (Test-Live) { throw 'You are live now. End the stream before testing.' }
     $script:TestUntil = [DateTime]::UtcNow.AddHours(3)
   } else { $script:TestUntil = [DateTime]::MinValue }
 }
@@ -377,9 +384,7 @@ function Close-Slides {
     $app = Get-PptApp
     if (-not $app) { return }
     # While live, the slides stay up so the projector and the stream do not drop to the desktop.
-    $live = $false
-    try { $live = (Invoke-Vmix '' $false) -match '<streaming[^>]*>\s*True' } catch { }
-    if ($live) { return }
+    if (Test-Live) { return }
     $show = Get-PptShow $app
     if ($show) { $script:Shown[[string]$show.Presentation.FullName] = $true }
     $ours = @()
@@ -593,14 +598,14 @@ function Get-YtState {
   if ($x) { $st = @{ viewers = $x.viewers; peak = $x.peak; likes = $x.likes; views = $x.views; health = $x.health; issue = $x.issue; age = [int]([DateTime]::UtcNow - $x.at).TotalSeconds } }
   return @{ stats = $st; watching = $script:YtWatching; key = [bool]$c.id; connected = [bool]$c.refresh; channel = [string]$c.channel; status = $script:Yt.status; why = $script:Yt.why }
 }
-function Save-Yt($o) { [IO.File]::WriteAllText($YtFile, (ConvertTo-Json $o), $Utf8) }
+function Save-Yt($o) { Write-Whole $YtFile (ConvertTo-Json $o) }
 function New-Code { $b = New-Object byte[] 48; $g = [Security.Cryptography.RandomNumberGenerator]::Create(); $g.GetBytes($b); return [Convert]::ToBase64String($b).Replace('+', '-').Replace('/', '_').TrimEnd('=') }
 
 function Start-YtThread([string]$Call, [object[]]$With) {
   $ps = [PowerShell]::Create()
   [void]$ps.AddScript($YtScript + "`n" + $Call)
   foreach ($a in $With) { [void]$ps.AddArgument($a) }
-  $script:YtRun += @($ps); if ($script:YtRun.Count -gt 6) { $script:YtRun = @($script:YtRun | Select-Object -Last 6) }
+  $script:YtRun = @($script:YtRun | Where-Object { if ([string]$_.InvocationStateInfo.State -eq 'Running') { $true } else { $_.Dispose(); $false } }) + @($ps)
   [void]$ps.BeginInvoke()
 }
 
@@ -622,7 +627,7 @@ function Invoke-Yt($b) {
     'forget' {
       $c = Get-YtSaved
       if ($c.refresh) { try { [void](Invoke-Google 'POST' 'https://oauth2.googleapis.com/revoke' $null ('token=' + [Uri]::EscapeDataString((Unprotect-Text $c.refresh))) 'application/x-www-form-urlencoded') } catch { } }
-      if (Test-Path -LiteralPath $YtFile) { Remove-Item -LiteralPath $YtFile -Force }
+      foreach ($f in $YtFile, "$YtFile.bak") { if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f -Force } }
       $script:Yt.job++; $script:Yt.watch++; $script:YtWatching = $false; $script:Yt.stats = $null; $script:Yt.status = ''; $script:Yt.why = ''
     }
     'watch' {
@@ -717,23 +722,18 @@ function Open-CameraWindow($box, [bool]$one) {
   return Start-Process -FilePath $edge -ArgumentList $flags -PassThru
 }
 
-function Get-CameraHandle {
-  foreach ($q in Get-Process msedge -ErrorAction SilentlyContinue) {
-    if ($q.MainWindowTitle -like 'Service Dashboard Camera*') { return $q.MainWindowHandle }
-  }
+# The camera and the signs each have their own full screen Edge window, known by its title.
+function Get-EdgeWindow([string]$title) {
+  foreach ($q in Get-Process msedge -ErrorAction SilentlyContinue) { if ($q.MainWindowTitle -like "$title*") { return $q.MainWindowHandle } }
   return [IntPtr]::Zero
 }
-
-function Close-CameraWindow {
-  Add-WindowTools
-  $h = Get-CameraHandle
-  if ($h -ne [IntPtr]::Zero) { [void][Gs.Win]::PostMessage($h, 0x10, [IntPtr]::Zero, [IntPtr]::Zero) }
-  elseif ($script:Cam.proc) { try { $script:Cam.proc.Kill() } catch { } }
+function Close-EdgeWindow([string]$title, $proc) {
+  Add-WindowTools; $h = Get-EdgeWindow $title
+  if ($h -ne [IntPtr]::Zero) { [void][Gs.Win]::PostMessage($h, 0x10, [IntPtr]::Zero, [IntPtr]::Zero) } elseif ($proc) { try { $proc.Kill() } catch { } }
 }
-
-# True when the camera window is over the slides; it is also kept above them.
-function Set-CameraOnTop($box) {
-  $h = Get-CameraHandle
+# $null when the window is gone, $false when it was on the wrong screen, otherwise it is kept on top.
+function Set-EdgeOnTop([string]$title, $box) {
+  Add-WindowTools; $h = Get-EdgeWindow $title
   if ($h -eq [IntPtr]::Zero) { return $null }
   $w = Get-WindowBox $h
   $cx = ($w.l + $w.r) / 2; $cy = ($w.t + $w.b) / 2
@@ -745,6 +745,8 @@ function Set-CameraOnTop($box) {
   return $true
 }
 
+function Close-CameraWindow { Close-EdgeWindow 'Service Dashboard Camera' $script:Cam.proc }
+function Set-CameraOnTop($box) { return (Set-EdgeOnTop 'Service Dashboard Camera' $box) }
 function Open-Mirror($to, $from) { return Start-StageExe "/mirror `"$($to.name)`" `"$($from.name)`" $PID" }
 # The camera would not open here, often because vMix has it to itself. The hall TV is already
 # showing it, so the projector gets a copy of the hall TV instead.
@@ -877,29 +879,41 @@ $UpdateFeed = 'https://raw.githubusercontent.com/wvpilotman/Service-Dashboard/'
 $UpdateKey  = '<RSAKeyValue><Modulus>iRIg2oDMSD862PnoOZcodz5UaO1NsgzClNHkj1ZMJGyMiLvfVEDAjxbZCP3maNDjYU00bqO6hTkaITU0b4G2UADuhtCJJpJQd+JRtZDb6xMmtbA9c9XMvuEUWq0H1nhkJojJCS9XbbZ2RPvyhHtnZgNZfOBJ5uwRR7JVNVPtrEvQCBGRUFvYO3Xpb/hfYHcRh83ObshwlO4wpqhp7be8Dn59cuKvTWv7VGZoWuZRZCPjJRnehXRl/DwqeGInK9KbKpoIiFvhb6F72Y37TUFjRUC9JSdRkk4Y6VdDKyZOyMTzFpnlluHVJJDKb/wrKlmc9luExSroApUJTNwUfHsoFdmz7GS8HOmSLISNhBv06IKkY4uXNYnHugjs4JCRz4HkjL+zyMU3WY8SGQoQX/ghruLIwUhRfiFzbZXUK8llVH3YKGOf6O0s9E6Mvuq0QxMnto6C2I3wqz04VWKIubtJmag2cSW2MWunhK2Uayy3QRUGf9S0XB7FybaT4v2dPnNX</Modulus><Exponent>AQAB</Exponent></RSAKeyValue>'
 $UpdateTry  = Join-Path $UpdateDir 'trying.txt'
 $UpdateSkip = Join-Path $UpdateDir 'skip.txt'
-$script:Up = [hashtable]::Synchronized(@{ state = 'idle'; why = ''; at = [DateTime]::MinValue; version = ''; notes = ''; size = 0; sha = ''; url = ''; got = 0; dir = $UpdateDir; feed = $UpdateFeed; key = $UpdateKey; mine = $Version })
+$script:Up = [hashtable]::Synchronized(@{ state = 'idle'; why = ''; at = [DateTime]::MinValue; version = ''; notes = ''; size = 0; sha = ''; url = ''; raw = ''; got = 0; dir = $UpdateDir; feed = $UpdateFeed; key = $UpdateKey; mine = $Version })
 $script:UpRun = $null; $script:UpFailed = ''
-$UpdateScript = @'
-param($U, [string]$Do)
+$UpdateTools = @'
+function Get-Sum([string]$file) { $h = [Security.Cryptography.SHA256]::Create(); $s = [IO.File]::OpenRead($file); try { return [BitConverter]::ToString($h.ComputeHash($s)).Replace('-', '').ToLower() } finally { $s.Close(); $h.Dispose() } }
+# The details of one version, or nothing if they were not signed with our key.
+function Read-Signed([string]$text, [string]$key) {
+  $o = $text | ConvertFrom-Json; $data = [Convert]::FromBase64String([string]$o.data)
+  $rsa = New-Object Security.Cryptography.RSACryptoServiceProvider
+  try { $rsa.PersistKeyInCsp = $false; $rsa.FromXmlString($key); if (-not $rsa.VerifyData($data, 'SHA256', [Convert]::FromBase64String([string]$o.sig))) { return $null } } finally { $rsa.Dispose() }
+  $i = [Text.Encoding]::UTF8.GetString($data) | ConvertFrom-Json
+  if ([string]$i.version -notmatch '^\d{1,4}\.\d{1,4}\.\d{1,4}$' -or [string]$i.sha256 -notmatch '^[0-9a-f]{64}$') { throw 'unclear' }
+  return $i
+}
+'@
+. ([scriptblock]::Create($UpdateTools))
+$UpdateScript = "param(`$U, [string]`$Do)`n" + $UpdateTools + @'
 $ErrorActionPreference = 'Stop'
 function Open-Url([string]$url) {
   $r = [Net.HttpWebRequest][Net.WebRequest]::Create($url); $r.Timeout = 20000; $r.ReadWriteTimeout = 20000; $r.UserAgent = 'Service-Dashboard'; $r.AllowAutoRedirect = $false
   $a = $r.GetResponse(); if ([int]$a.StatusCode -ne 200) { $a.Close(); throw 'moved' }; return $a
 }
-function Get-Sum([string]$file) { $h = [Security.Cryptography.SHA256]::Create(); $s = [IO.File]::OpenRead($file); try { return [BitConverter]::ToString($h.ComputeHash($s)).Replace('-', '').ToLower() } finally { $s.Close() } }
 try {
   [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
   if ($Do -eq 'check') {
     $a = Open-Url ($U.feed + 'main/update.json'); $b = New-Object IO.MemoryStream
     try { $s = $a.GetResponseStream(); $buf = New-Object byte[] 8192; while (($n = $s.Read($buf, 0, $buf.Length)) -gt 0) { $b.Write($buf, 0, $n); if ($b.Length -gt 200000) { throw 'too big' } } } finally { $a.Close() }
-    $o = [Text.Encoding]::UTF8.GetString($b.ToArray()) | ConvertFrom-Json; $data = [Convert]::FromBase64String([string]$o.data)
-    $rsa = New-Object Security.Cryptography.RSACryptoServiceProvider; $rsa.PersistKeyInCsp = $false; $rsa.FromXmlString($U.key)
-    if (-not $rsa.VerifyData($data, 'SHA256', [Convert]::FromBase64String([string]$o.sig))) { $U.version = ''; $U.why = 'The update on GitHub is not signed by Blue Ridge Communications, so it was refused.'; $U.state = 'refused'; $U.at = [DateTime]::UtcNow; return }
-    $i = [Text.Encoding]::UTF8.GetString($data) | ConvertFrom-Json
-    if ([string]$i.version -notmatch '^\d{1,4}\.\d{1,4}\.\d{1,4}$' -or [string]$i.sha256 -notmatch '^[0-9a-f]{64}$' -or -not ([string]$i.url).StartsWith($U.feed) -or [long]$i.size -lt 100000 -or [long]$i.size -gt 300000000) { throw 'unclear' }
+    $raw = [Text.Encoding]::UTF8.GetString($b.ToArray()); $i = Read-Signed $raw $U.key
+    if (-not $i) { $U.version = ''; $U.why = 'The update on GitHub is not signed by Blue Ridge Communications, so it was refused.'; $U.state = 'refused'; $U.at = [DateTime]::UtcNow; return }
+    if (-not ([string]$i.url).StartsWith($U.feed, [StringComparison]::Ordinal) -or [long]$i.size -lt 100000 -or [long]$i.size -gt 300000000) { throw 'unclear' }
     $U.at = [DateTime]::UtcNow; $U.why = ''
-    if ([version][string]$i.version -gt [version]$U.mine) { $U.notes = [string]$i.notes; $U.size = [long]$i.size; $U.sha = [string]$i.sha256; $U.url = [string]$i.url; $U.version = [string]$i.version; $U.state = 'new' }
-    else { $U.version = ''; $U.state = 'idle' }
+    if ([version][string]$i.version -gt [version]$U.mine) { $U.raw = $raw; $U.notes = [string]$i.notes; $U.size = [long]$i.size; $U.sha = [string]$i.sha256; $U.url = [string]$i.url; $U.version = [string]$i.version; $U.state = 'new' }
+    else {
+      $U.version = ''; $U.state = 'idle' # the details of this version are kept, so going back to it later can be checked too
+      if ([string]$i.version -eq $U.mine -and (Test-Path -LiteralPath $U.dir)) { [IO.File]::WriteAllText((Join-Path $U.dir "Service Dashboard Setup $($U.mine).signed"), $raw) }
+    }
     return
   }
   $file = Join-Path $U.dir "Service Dashboard Setup $($U.version).exe"
@@ -911,14 +925,16 @@ try {
     if ((Get-Item -LiteralPath $part).Length -ne $U.size -or (Get-Sum $part) -ne $U.sha) { Remove-Item -LiteralPath $part -Force; $U.why = 'The download did not arrive whole, so it was not used. Try again.'; $U.state = 'new'; return }
     Move-Item -LiteralPath $part -Destination $file -Force
   }
+  [IO.File]::WriteAllText([IO.Path]::ChangeExtension($file, '.signed'), $U.raw)
   $U.state = 'ready'
 } catch {
   if ($Do -eq 'check') { $U.state = $(if ($U.version) { 'new' } else { 'idle' }); $U.why = 'GitHub did not answer. Check the internet, then try again.' }
-  else { $U.state = 'new'; $U.why = 'The download stopped. Check the internet, then try again.' }
+  else { $U.state = 'new'; $U.why = $(if ($_.Exception.Message -match 'space|0x80070070') { 'There is not enough room on the disk for the update.' } else { 'The download stopped. Check the internet, then try again.' }) }
 }
 '@
-function Start-UpdateThread([string]$do) { $ps = [PowerShell]::Create(); [void]$ps.AddScript($UpdateScript).AddArgument($script:Up).AddArgument($do); $script:UpRun = $ps; [void]$ps.BeginInvoke() }
+function Start-UpdateThread([string]$do) { if ($script:UpRun -and [string]$script:UpRun.InvocationStateInfo.State -ne 'Running') { $script:UpRun.Dispose() }; $ps = [PowerShell]::Create(); [void]$ps.AddScript($UpdateScript).AddArgument($script:Up).AddArgument($do); $script:UpRun = $ps; [void]$ps.BeginInvoke() }
 function Get-SetupFile([string]$v) { return Join-Path $UpdateDir "Service Dashboard Setup $v.exe" }
+function Get-SignedFile([string]$v) { return [IO.Path]::ChangeExtension((Get-SetupFile $v), '.signed') }
 function Get-Setups { # versions kept here, newest first
   if (-not (Test-Path -LiteralPath $UpdateDir)) { return }
   Get-ChildItem -LiteralPath $UpdateDir -Filter 'Service Dashboard Setup *.exe' -File | ForEach-Object { if ($_.Name -match '^Service Dashboard Setup (\d+\.\d+\.\d+)\.exe$') { $Matches[1] } } | Sort-Object { [version]$_ } -Descending
@@ -932,8 +948,14 @@ function Initialize-Updates {
       if ($v -ne $Version) { $script:UpFailed = "Version $v did not install, so this is still version $Version. Try again, or run the setup file by hand."; Write-Log $script:UpFailed } else { Write-Log "Changed to version $v." }
       Close-OldWindows
     }
+    # The signed details of the version before this one come with the program, so going back to it can be checked.
+    $e = Join-Path $AppDir 'earlier.json'
+    if (Test-Path -LiteralPath $e) {
+      $i = Read-Signed ([IO.File]::ReadAllText($e, $Utf8)) $UpdateKey
+      if ($i -and (Test-Path -LiteralPath (Get-SetupFile $i.version)) -and -not (Test-Path -LiteralPath (Get-SignedFile $i.version))) { Copy-Item -LiteralPath $e -Destination (Get-SignedFile $i.version) }
+    }
     Get-ChildItem -LiteralPath $UpdateDir -Filter '*.part' -File | Remove-Item -Force -ErrorAction SilentlyContinue
-    Get-Setups | Select-Object -Skip 3 | ForEach-Object { Remove-Item -LiteralPath (Get-SetupFile $_) -Force -ErrorAction SilentlyContinue }
+    Get-Setups | Select-Object -Skip 3 | ForEach-Object { foreach ($f in (Get-SetupFile $_), (Get-SignedFile $_)) { Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue } }
   } catch { Write-Log "Updates: $($_.Exception.Message)" }
 }
 function Close-OldWindows { # the window that said Updating
@@ -949,12 +971,14 @@ function Get-ServiceNear([DateTime]$now) { # from an hour before a service until
 }
 function Test-CanUpdate {
   $n = Get-ServiceNear (Get-Date); if ($n) { throw "It is too close to $n. Do this afterward." }
-  try { Test-CanReset } catch { throw ($_.Exception.Message) }
+  Test-CanReset
   if ($script:Cam.on) { throw 'The baptism camera is on. Turn it off first.' }
   $p = $null; try { $p = Get-PptState } catch { }
   if ($p -and $p.show -and $p.song -ne $WelcomeId) { throw 'Something is showing on the projector. Finish it in Stream first.' }
 }
-function Get-Back { return @(Get-Setups | Where-Object { [version]$_ -lt [version]$Version })[0] }
+function Get-Back { return @(Get-Setups | Where-Object { [version]$_ -lt [version]$Version -and (Test-Path -LiteralPath (Get-SignedFile $_)) })[0] }
+# A kept setup file is checked again before it runs, in case something changed it.
+function Test-Setup([string]$v) { try { $i = Read-Signed ([IO.File]::ReadAllText((Get-SignedFile $v), $Utf8)) $UpdateKey; return ($i -and [string]$i.version -eq $v -and (Get-Sum (Get-SetupFile $v)) -eq [string]$i.sha256) } catch { return $false } }
 function Get-UpdateState {
   $u = $script:Up; $skip = ''; if (Test-Path -LiteralPath $UpdateSkip) { $skip = [IO.File]::ReadAllText($UpdateSkip, $Utf8).Trim() }
   $pc = 0; if ($u.size) { $pc = [Math]::Min(100, [int](100 * $u.got / $u.size)) }
@@ -979,11 +1003,11 @@ function Invoke-Update($b) {
       $script:UpFailed = ''; $u.why = ''; $u.got = 0; $u.state = 'getting'; Start-UpdateThread 'get'
     }
     'install' {
-      if ($u.state -ne 'ready') { throw 'The update is not here yet.' }; Test-CanUpdate; $f = Get-SetupFile $u.version
-      if ((Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash.ToLower() -ne $u.sha) { $u.state = 'new'; throw 'The setup file was changed after it arrived, so it was not used. Try again.' }
+      if ($u.state -ne 'ready') { throw 'The update is not here yet.' }; Test-CanUpdate
+      if (-not (Test-Setup $u.version)) { $u.state = 'new'; throw 'The setup file was changed after it arrived, so it was not used. Try again.' }
       Start-Setup $u.version ''
     }
-    'back' { $v = Get-Back; if (-not $v) { throw 'There is no earlier version here.' }; Test-CanUpdate; Start-Setup $v $Version }
+    'back' { $v = Get-Back; if (-not $v) { throw 'There is no earlier version here.' }; Test-CanUpdate; if (-not (Test-Setup $v)) { throw "The kept copy of version $v is damaged, so it was not used. Download it from GitHub instead." }; Start-Setup $v $Version }
     default { throw 'Unknown update button.' }
   }
 }
@@ -1219,25 +1243,8 @@ function Open-SignWindow([string]$which, $box, [bool]$one) {
   $edge = Get-AppPath 'msedge.exe'; if (-not $edge) { throw 'Microsoft Edge was not found.' }
   return Start-Process -FilePath $edge -ArgumentList $flags -PassThru
 }
-function Get-SignHandle([string]$which) {
-  foreach ($q in Get-Process msedge -ErrorAction SilentlyContinue) { if ($q.MainWindowTitle -like "Service Dashboard Sign $which*") { return $q.MainWindowHandle } }
-  return [IntPtr]::Zero
-}
-function Close-SignWindow([string]$which) {
-  Add-WindowTools
-  $h = Get-SignHandle $which; $w = $script:Sign.win[$which]
-  if ($h -ne [IntPtr]::Zero) { [void][Gs.Win]::PostMessage($h, 0x10, [IntPtr]::Zero, [IntPtr]::Zero) }
-  elseif ($w -and $w.proc) { try { $w.proc.Kill() } catch { } }
-}
-# $null when the window is gone, $false when it is on the wrong screen; otherwise it is kept on top.
-function Set-SignOnTop([string]$which, $box) {
-  Add-WindowTools
-  $h = Get-SignHandle $which; if ($h -eq [IntPtr]::Zero) { return $null }
-  $w = Get-WindowBox $h; $cx = ($w.l + $w.r) / 2; $cy = ($w.t + $w.b) / 2
-  if ($cx -lt $box.l -or $cx -gt $box.r -or $cy -lt $box.t -or $cy -gt $box.b) { return $false }
-  [void][Gs.Win]::SetWindowPos($h, [IntPtr](-1), 0, 0, 0, 0, 0x13)
-  return $true
-}
+function Close-SignWindow([string]$which) { $w = $script:Sign.win[$which]; Close-EdgeWindow "Service Dashboard Sign $which" $(if ($w) { $w.proc }) }
+function Set-SignOnTop([string]$which, $box) { return (Set-EdgeOnTop "Service Dashboard Sign $which" $box) }
 function Stop-Signs([string]$which, [string]$why) {
   foreach ($k in @($script:Sign.win.Keys)) {
     if ($which -and $k -ne $which) { continue }
@@ -1251,8 +1258,7 @@ function Show-Signs($b) {
   $want = @('hall', 'projector' | Where-Object { $b.$_ -eq $true })
   if (-not $want.Count) { throw 'Choose at least one screen.' }
   if ($want -contains 'projector') {
-    $x = ''; try { $x = Invoke-Vmix '' $false } catch { }
-    if ($x -match '<streaming[^>]*>\s*True') { throw 'You are live, and the projector is part of the stream. Use the fellowship hall TV, or end the stream first.' }
+    if (Test-Live) { throw 'You are live, and the projector is part of the stream. Use the fellowship hall TV, or end the stream first.' }
     if ($script:Cam.on) { throw 'The baptism camera is on the projector. Turn it off first.' }
   }
   if ($b.swap -eq $true) { $r = Get-Roles; if ($r.projector -and $r.hall) { Save-ScreenSet @{ projector = $r.hall; hall = $r.projector; stage = $r.stage; tv = $r.tv } } else { $script:Sign.swap = -not $script:Sign.swap }; Stop-Signs '' '' }
@@ -1267,7 +1273,7 @@ function Show-Signs($b) {
   foreach ($k in $want) {
     if ($script:Sign.win.ContainsKey($k)) { continue }
     if ($one -and $script:Sign.win.Count) { continue } # one small window is enough on a laptop
-    try { $script:Sign.win[$k] = @{ proc = (Open-SignWindow $k $boxes[$k] $one); ready = $false; since = [DateTime]::UtcNow; box = $boxes[$k]; one = $one } } catch { Stop-Signs '' 'Microsoft Edge did not open.' }
+    try { $script:Sign.win[$k] = @{ proc = (Open-SignWindow $k $boxes[$k] $one); ready = $false; since = [DateTime]::UtcNow; box = $boxes[$k]; one = $one; tries = 0 } } catch { Stop-Signs '' 'Microsoft Edge did not open.' }
   }
 }
 function Update-Signs {
@@ -1279,7 +1285,8 @@ function Update-Signs {
     if ($w.one) { continue }
     $ok = Set-SignOnTop $k $w.box
     if ($null -eq $ok) { Stop-Signs $k "The signs on the $name were closed." }
-    elseif (-not $ok) { Stop-Signs $k "The signs for the $name opened on the wrong screen, so they were closed. Try again." }
+    elseif ($ok) { $w.tries = 0 }
+    elseif ((++$w.tries) -gt 3) { Stop-Signs $k "The signs for the $name opened on the wrong screen, so they were closed. Try again." }
   }
 }
 function Get-SignState {
@@ -1288,14 +1295,14 @@ function Get-SignState {
   return @{ on = @($script:Sign.win.Keys); set = $script:Sign.set; why = $script:Sign.why; ver = $ver }
 }
 function Save-Signs([string]$raw) {
-  [void]($raw | ConvertFrom-Json)
+  [void](Read-Object $raw '')
   if (-not (Test-Path -LiteralPath $SignDir)) { [void](New-Item -ItemType Directory -Path $SignDir) }
   Write-Whole $SignFile $raw
   # Pictures no longer on any slide go to the Recycle Bin after a week.
   foreach ($f in @(Get-ChildItem -LiteralPath $SignDir -Filter '*.jpg' -File)) { if (-not $raw.Contains($f.BaseName) -and ([DateTime]::UtcNow - $f.LastWriteTimeUtc).TotalDays -gt 7) { try { Send-ToBin $f.FullName } catch { } } }
 }
 function Save-SignPicture($ctx) {
-  $ms = New-Object IO.MemoryStream; Copy-Limited $ctx.Request.InputStream $ms 8000000; $b = $ms.ToArray()
+  $b = Read-Bytes $ctx
   if ($b.Length -lt 100 -or $b[0] -ne 0xFF -or $b[1] -ne 0xD8) { throw 'That is not a picture.' }
   if (-not (Test-Path -LiteralPath $SignDir)) { [void](New-Item -ItemType Directory -Path $SignDir) }
   $n = [Guid]::NewGuid().ToString('N'); [IO.File]::WriteAllBytes((Join-Path $SignDir "$n.jpg"), $b)
@@ -1371,7 +1378,7 @@ function Set-MixerLevel($b) {
   if (-not $script:MixerHost) { throw 'Connect the mixer first.' }
   Connect-Mixer
   $c = $script:Mix.ch[$n]; if (-not $c -or $null -eq $c.level) { throw 'Still reading the mixer. Try again in a moment.' }
-  $normal = (Get-MixSet).normal["$n"]; $max = Get-RoomLimit @{ normal = $normal } 0; $now = [int]$c.level; $val = 0
+  $normal = (Get-MixSet).normal["$n"]; $max = Get-RoomLimit @{ normal = $normal }; $now = [int]$c.level; $val = 0
   switch ($do) {
     'up'   { if ($now -ge $max) { throw 'That is as loud as it goes from here. Use the mixer to go higher.' }
              $val = [Math]::Min($max, $now + 200); if ($now -lt -4000) { $val = [Math]::Min($max, -4000) } }
@@ -1517,6 +1524,9 @@ function Get-SafeList {
 function Save-Safe($b) {
   if ($b.auto -eq $true) { $last = @((Get-SafeList).list | Where-Object { $_.auto })[0]; if ($last -and ([DateTime]::UtcNow - ([DateTime]$last.at).ToUniversalTime()).TotalDays -lt 6) { return @{ id = '' } } }
   $id = (Get-Date).ToString('yyyy-MM-dd HHmmss'); $d = Join-Path $SafeDir $id; [void](New-Item -ItemType Directory -Path $d -Force)
+  try { return (Write-Safe $b $id $d) } catch { Remove-Item -LiteralPath $d -Recurse -Force -ErrorAction SilentlyContinue; Write-Log "Safe copy: $($_.Exception.Message)"; throw 'The safe copy could not be finished. Check that the disk is not full, then try again.' }
+}
+function Write-Safe($b, [string]$id, [string]$d) {
   $a = @{ id = $id; at = (Get-Date).ToString('o'); preset = ''; config = 0; mixer = 0; dash = $false; auto = ($b.auto -eq $true); notes = @() }
   foreach ($f in $PlanFile, $MixFile, $ScreenFile, $AppsFile) { if (Test-Path -LiteralPath $f) { Copy-Item -LiteralPath $f -Destination $d; $a.dash = $true } }
   $x = ''; try { $x = Invoke-Vmix '' $false } catch { }
@@ -1576,6 +1586,7 @@ function Restore-Safe($b) {
     'dash' {
       if (-not $a.dash) { throw 'The dashboard is not in that copy.' }
       Test-CanReset # another window would save over it
+      foreach ($f in $PlanFile, $MixFile, $ScreenFile, $AppsFile) { $s = Join-Path $d (Split-Path -Leaf $f); if ((Test-Path -LiteralPath $s) -and -not (Test-Whole $s)) { throw 'That copy is damaged, so nothing was changed. Choose another one.' } }
       foreach ($f in $PlanFile, $MixFile, $ScreenFile, $AppsFile) { $s = Join-Path $d (Split-Path -Leaf $f); if (Test-Path -LiteralPath $s) { Copy-Item -LiteralPath $s -Destination $f -Force } }
       $script:MixSet = $null; Read-ScreenSet; Use-NewPlan
       return 'The dashboard is back to the way it was.'
@@ -1711,7 +1722,7 @@ function Get-MixerState {
   $own = Get-MixSet
   $list = @($script:Mix.ch.Values | Where-Object { $null -ne $_.on } | Sort-Object { $_.n } | ForEach-Object {
     $k = "$($_.n)"; $name = $_.name; if ($own.names[$k]) { $name = $own.names[$k] }
-    @{ n = $_.n; name = $name; board = $_.name; on = $_.on; level = $_.level; normal = $own.normal[$k]; max = (Get-RoomLimit @{ normal = $own.normal[$k] } 0) } })
+    @{ n = $_.n; name = $name; board = $_.name; on = $_.on; level = $_.level; normal = $own.normal[$k]; max = (Get-RoomLimit @{ normal = $own.normal[$k] }) } })
   return @{ set = $true; ch = $list; rooms = @(Get-RoomState); outs = @($script:Mix.out.Values | Where-Object { $null -ne $_.level } | ForEach-Object { @{ id = $_.id; name = $_.name } }) }
 }
 
@@ -1733,7 +1744,7 @@ function Get-OutParts([string]$id) { # the main output, and AUX 9 to 20, are lef
   if ($k -eq 'St' -or ($k -eq 'Mix' -and $n -ge 8)) { $n = $n - ($n % 2); return @("$k $n", "$k $($n + 1)") }
   return @("$k $n")
 }
-function Get-RoomLimit($room, $level) { # never more than 6 dB over normal, or 0 dB when no normal is saved
+function Get-RoomLimit($room) { # never more than 6 dB over normal, or 0 dB when no normal is saved
   $max = 0; if ($null -ne $room.normal) { $max = [Math]::Min(1000, $room.normal + 600) }
   return $max
 }
@@ -1742,7 +1753,7 @@ function Get-RoomState {
   foreach ($k in 'aud', 'hall', 'stream') {
     $r = $script:Rooms[$k]; if (-not $r.out) { continue }
     $o = $script:Mix.out[$r.out]; if (-not $o -or $null -eq $o.on -or $null -eq $o.level) { continue }
-    $list += @{ id = $k; out = $r.out; on = $o.on; level = $o.level; normal = $r.normal; max = (Get-RoomLimit $r $o.level) }
+    $list += @{ id = $k; out = $r.out; on = $o.on; level = $o.level; normal = $r.normal; max = (Get-RoomLimit $r) }
   }
   return $list
 }
@@ -1753,7 +1764,7 @@ function Set-Room($b) {
   Connect-Mixer
   $o = $script:Mix.out[$r.out]
   if (-not $o -or $null -eq $o.level) { throw 'Still reading the mixer. Try again in a moment.' }
-  $what = 'Level'; $val = 0; $now = [int]$o.level; $max = Get-RoomLimit $r $now
+  $what = 'Level'; $val = 0; $now = [int]$o.level; $max = Get-RoomLimit $r
   switch ($do) {
     'on'  { $what = 'On'; $val = 1 }
     'off' { $what = 'On'; $val = 0 }
@@ -1770,13 +1781,9 @@ function Set-Room($b) {
 }
 
 # ---------- Pre-service check ----------
-function Test-Reach([string]$name, [int]$port) {
-  $c = New-Object Net.Sockets.TcpClient
-  try { return [bool]($c.ConnectAsync($name, $port).Wait(2000) -and $c.Connected) } catch { return $false } finally { $c.Close() }
-}
 function Get-Precheck {
   $r = @{ net = 'no'; disks = @(); battery = $false; restart = $false; screens = (Get-ScreenCount) }
-  if (Test-Reach 'a.rtmp.youtube.com' 1935) { $r.net = 'ok' } elseif (Test-Reach 'www.youtube.com' 443) { $r.net = 'blocked' }
+  if (Test-Port 'a.rtmp.youtube.com' 1935 2000) { $r.net = 'ok' } elseif (Test-Port 'www.youtube.com' 443 2000) { $r.net = 'blocked' }
   foreach ($d in [IO.DriveInfo]::GetDrives()) {
     try { if ([string]$d.DriveType -eq 'Fixed' -and $d.IsReady -and $d.TotalSize -gt 30GB) { $r.disks += @{ name = $d.Name.TrimEnd('\'); free = [int][Math]::Floor($d.AvailableFreeSpace / 1GB) } } } catch { }
   }
@@ -1798,7 +1805,7 @@ function Get-Pamphlets {
   return @(Get-ChildItem -LiteralPath $PamDir -Filter '*.json' -File | Where-Object { $_.BaseName -match '^\d{4}-\d{2}-\d{2}$' } | Sort-Object BaseName -Descending | ForEach-Object { $_.BaseName })
 }
 function Save-Pamphlet([string]$raw) {
-  $f = Get-PamFile ([string]($raw | ConvertFrom-Json).date)
+  $f = Get-PamFile ([string](Read-Object $raw 'date').date)
   if (-not (Test-Path -LiteralPath $PamDir)) { [void](New-Item -ItemType Directory -Path $PamDir) }
   Write-Whole $f $raw
 }
@@ -1813,7 +1820,7 @@ function Get-Duties {
   return @(Get-ChildItem -LiteralPath $PamDir -Filter 'Schedule *.json' -File | Where-Object { $_.BaseName -match '^Schedule \d{4}-\d{2}$' } | Sort-Object BaseName -Descending | ForEach-Object { $_.BaseName.Substring(9) })
 }
 function Save-Duties([string]$raw) {
-  $f = Get-DutyFile ([string]($raw | ConvertFrom-Json).month)
+  $f = Get-DutyFile ([string](Read-Object $raw 'month').month)
   if (-not (Test-Path -LiteralPath $PamDir)) { [void](New-Item -ItemType Directory -Path $PamDir) }
   Write-Whole $f $raw
 }
@@ -1897,7 +1904,7 @@ function Add-Media($b) {
 # ---------- Stream Deck ----------
 # A button opens a private link; the open dashboard picks the command up and runs it.
 $DeckKeyFile = Join-Path $AppDir 'deck-key.txt'
-if (-not (Test-Path -LiteralPath $DeckKeyFile)) { [IO.File]::WriteAllText($DeckKeyFile, [Guid]::NewGuid().ToString('N'), $Utf8) }
+if (-not (Test-Path -LiteralPath $DeckKeyFile) -or (Get-Item -LiteralPath $DeckKeyFile).Length -lt 16) { [IO.File]::WriteAllText($DeckKeyFile, [Guid]::NewGuid().ToString('N'), $Utf8) }
 $DeckKey = [IO.File]::ReadAllText($DeckKeyFile, $Utf8).Trim()
 $script:DeckQueue = @()
 
@@ -1945,7 +1952,7 @@ function Save-Apps($b) {
     if ([string]$a.url -notmatch '^https?://\S+$' -or -not [string]$a.name) { throw 'Apps need a name and a web address.' }
     $clean += @{ name = [string]$a.name; desc = [string]$a.desc; url = [string]$a.url }
   }
-  [IO.File]::WriteAllText($AppsFile, (ConvertTo-Json @{ links = $clean } -Depth 4), $Utf8)
+  Write-Whole $AppsFile (ConvertTo-Json @{ links = $clean } -Depth 4)
 }
 
 function Send-AppFile($ctx, [string]$rel) {
@@ -1966,10 +1973,8 @@ $script:AboutPc = $null
 function Get-Fact([scriptblock]$Do) { try { return [string]((& $Do) -join ', ') } catch { return '' } }
 function Get-AppVersion([string]$Exe) { $f = Get-AppPath $Exe; if ($f) { return [string](Get-Item -LiteralPath $f).VersionInfo.ProductVersion }; return '' }
 function Get-AppPath([string]$Exe) {
-  foreach ($root in 'HKLM:') {
-    $k = "$root\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\$Exe"
-    if (Test-Path $k) { $f = ([string](Get-ItemProperty $k).'(default)').Trim('"'); if ($f -and (Test-Path -LiteralPath $f)) { return $f } }
-  }
+  $k = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\$Exe"
+  if (Test-Path $k) { $f = ([string](Get-ItemProperty $k).'(default)').Trim('"'); if ($f -and (Test-Path -LiteralPath $f)) { return $f } }
   if ($Exe -eq 'msedge.exe') { foreach ($r in ${env:ProgramFiles(x86)}, $env:ProgramFiles) { if ($r) { $f = Join-Path $r 'Microsoft\Edge\Application\msedge.exe'; if (Test-Path -LiteralPath $f) { return $f } } } }
   return ''
 }
@@ -2098,11 +2103,8 @@ function Copy-Limited($From, $To, [long]$Max) {
   $buf = New-Object byte[] 65536; $sum = [long]0
   while (($n = $From.Read($buf, 0, $buf.Length)) -gt 0) { $sum += $n; if ($sum -gt $Max) { throw 'That is too large.' }; $To.Write($buf, 0, $n) }
 }
-function Read-Body($ctx) {
-  $ms = New-Object IO.MemoryStream
-  Copy-Limited $ctx.Request.InputStream $ms 8000000
-  return $Utf8.GetString($ms.ToArray())
-}
+function Read-Bytes($ctx) { $ms = New-Object IO.MemoryStream; Copy-Limited $ctx.Request.InputStream $ms 8000000; return , $ms.ToArray() }
+function Read-Body($ctx) { return $Utf8.GetString((Read-Bytes $ctx)) }
 
 function Open-Dashboard([string]$Address) {
   # Edge app mode gives a clean window that can snap beside vMix.
@@ -2112,9 +2114,7 @@ function Open-Dashboard([string]$Address) {
 }
 
 function Save-Welcome($ctx) {
-  $ms = New-Object IO.MemoryStream
-  Copy-Limited $ctx.Request.InputStream $ms 8000000
-  $bytes = $ms.ToArray()
+  $bytes = Read-Bytes $ctx
   if ($bytes.Length -lt 100 -or $bytes[0] -ne 0xFF -or $bytes[1] -ne 0xD8) { throw 'The welcome slide picture was not valid.' }
   # A long passage takes several pages. The first one says how many there are.
   $n = 0; $of = 0; [void][int]::TryParse([string]$ctx.Request.QueryString['page'], [ref]$n); [void][int]::TryParse([string]$ctx.Request.QueryString['of'], [ref]$of)
@@ -2158,9 +2158,7 @@ function Send-ToBin([string]$Path) {
   [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($Path, 'OnlyErrorDialogs', 'SendToRecycleBin')
 }
 function Test-CanReset {
-  $x = ''; try { $x = Invoke-Vmix '' $false } catch { }
-  if ($x -match '<streaming[^>]*>\s*True') { throw 'You are live. End the stream first.' }
-  if ($x -match '<recording[^>]*>\s*True') { throw 'vMix is recording. Stop the recording first.' }
+  [void](Test-Quiet)
   if (@($script:Pages.Values | Where-Object { ([DateTime]::UtcNow - $_.at).TotalSeconds -lt 90 }).Count -gt 1) { throw 'Service Dashboard is open in another window. Close that window first.' }
 }
 function Use-NewPlan {
@@ -2207,7 +2205,8 @@ function Invoke-Reset($b) {
   }
   if ($left) { $note = "$left of the PowerPoints could not be removed because they are open. Close PowerPoint and remove them by hand." }
   $script:MixSet = $null; if (Test-Path -LiteralPath $MixFile) { Move-Item -LiteralPath $MixFile -Destination "$MixFile.before" -Force }
-  foreach ($f in $ScreenFile, $SermonFile) { if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f -Force } }; Read-ScreenSet
+  if (Test-Path -LiteralPath $ScreenFile) { Move-Item -LiteralPath $ScreenFile -Destination "$ScreenFile.before" -Force }
+  if (Test-Path -LiteralPath $SermonFile) { Remove-Item -LiteralPath $SermonFile -Force }; Read-ScreenSet
   Use-NewPlan
   return @{ ok = $true; gone = $gone; note = $note }
 }
@@ -2217,6 +2216,7 @@ function Undo-Reset {
   Move-Item -LiteralPath $UndoPlan -Destination $PlanFile -Force
   if (Test-Path -LiteralPath $UndoApps) { Move-Item -LiteralPath $UndoApps -Destination $AppsFile -Force }
   $script:MixSet = $null; if (Test-Path -LiteralPath "$MixFile.before") { Move-Item -LiteralPath "$MixFile.before" -Destination $MixFile -Force }
+  if (Test-Path -LiteralPath "$ScreenFile.before") { Move-Item -LiteralPath "$ScreenFile.before" -Destination $ScreenFile -Force }; Read-ScreenSet
   Use-NewPlan
 }
 function Get-Undo {
@@ -2356,8 +2356,8 @@ function Invoke-Route($ctx) {
     'GET /api/songs'  { Send-Json $ctx @{ songs = @($script:SongList); songsDir = $script:SongsDir } }
     'POST /api/songs' { Read-Songs; Send-Json $ctx @{ ok = $true } }
     'POST /api/folder' {
-      $which = (Read-Body $ctx | ConvertFrom-Json).which
-      $dir = $SlidesDir; if ($which -eq 'backups') { $dir = $SafeDir; if (-not (Test-Path -LiteralPath $dir)) { [void](New-Item -ItemType Directory -Path $dir) } }; if ($which -eq 'media') { $dir = $MediaDir }; if ($which -eq 'songs') { $dir = $script:SongsDir }; if ($which -eq 'program') { $dir = $Root }; if ($which -eq 'signs') { $dir = $SignDir; if (-not (Test-Path -LiteralPath $dir)) { [void](New-Item -ItemType Directory -Path $dir) } }; if ($which -eq 'pamphlets') { $dir = $PamDir; if (-not (Test-Path -LiteralPath $dir)) { [void](New-Item -ItemType Directory -Path $dir) } }
+      $dir = @{ slides = $SlidesDir; media = $MediaDir; songs = $script:SongsDir; program = $Root; signs = $SignDir; pamphlets = $PamDir; backups = $SafeDir }[[string](Read-Body $ctx | ConvertFrom-Json).which]
+      if (-not $dir) { $dir = $SlidesDir }; if (-not (Test-Path -LiteralPath $dir)) { [void](New-Item -ItemType Directory -Path $dir) }
       Start-Process -FilePath (Join-Path $env:SystemRoot 'explorer.exe') -ArgumentList ('"{0}"' -f $dir); Send-Json $ctx @{ ok = $true }
     }
     'GET /api/reset'  { Send-Json $ctx @{ undo = (Get-Undo) } }
@@ -2369,7 +2369,7 @@ function Invoke-Route($ctx) {
     }
     'POST /api/plan' {
       $raw = Read-Body $ctx
-      [void]($raw | ConvertFrom-Json)
+      [void](Read-Object $raw 'items')
       Write-Whole $PlanFile $raw
       $before = $script:SongsDir; $oldMixer = $script:MixerHost
       Read-Settings
@@ -2382,10 +2382,9 @@ function Invoke-Route($ctx) {
   }
 }
 
-foreach ($f in $PlanFile, $MixFile, $ScreenFile, $SignFile, $SermonFile, $AppsFile) { Repair-Whole $f }
+foreach ($f in $PlanFile, $MixFile, $ScreenFile, $SignFile, $SermonFile, $AppsFile, $YtFile) { Repair-Whole $f }
 Read-Settings
 Read-ScreenSet
-Read-Songs
 Get-ChildItem -LiteralPath $ThumbDir -File | Where-Object { -not ($Resume -and $_.Name -eq 'run.json') } | Remove-Item -Force -ErrorAction SilentlyContinue
 $url = "http://localhost:$Port/"
 $script:Quit = $false
@@ -2417,6 +2416,7 @@ elseif (-not $NoBrowser) {
   if ($script:OpenVmix -and -not @(Get-Process -Name 'vMix', 'vMix64' -ErrorAction SilentlyContinue).Count) { try { Open-Vmix } catch { Write-Log "Opening vMix: $($_.Exception.Message)" } }
 }
 
+Read-Songs # done while the window is opening
 $count = 0
 try {
   while ($listener.IsListening -and -not $script:Quit) {

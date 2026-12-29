@@ -1,6 +1,6 @@
 GEORGE STREET CHURCH OF CHRIST
 SERVICE DASHBOARD
-Version 1.27.0
+Version 1.28.0
 Built by Blue Ridge Communications
 
 SET UP ONCE (on the streaming PC, not during a service)

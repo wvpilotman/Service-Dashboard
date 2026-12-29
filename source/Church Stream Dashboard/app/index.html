@@ -105,7 +105,7 @@ details[open]>summary::after{transform:rotate(-135deg)}
 .look img{position:absolute;object-fit:cover;background:#0c0d0e}
 .look img.full{inset:0;width:100%;height:100%}
 .look img.pip{right:6%;bottom:9%;width:50%;aspect-ratio:16/9;border:2px solid #fff}
-.look .onair{position:absolute;left:0;top:0;background:var(--air);color:#fff;font-size:12px;font-weight:600;padding:2px 7px;border-radius:0 0 5px 0}
+.look .onair{position:absolute;left:0;top:0;background:#2a7a24;color:#fff;font-size:13px;font-weight:600;padding:2px 7px;border-radius:0 0 5px 0}
 
 #dests{margin-top:10px;display:grid;gap:2px}
 #dests div{display:flex;align-items:center;gap:9px;min-height:36px}
@@ -122,7 +122,7 @@ details[open]>summary::after{transform:rotate(-135deg)}
 .part .r{grid-column:3;grid-row:1/span 2;font:600 15px/1.2 var(--num);text-align:right}
 .part.done{opacity:.62}.part.done .t{text-decoration:line-through;font-weight:400}
 .part.now{background:var(--blue-wash);border-color:var(--blue)}
-.golive{background:var(--bad);color:#fff;border-radius:5px;padding:3px 8px;font-size:13px;display:inline-block}
+.golive{background:#c5322a;color:#fff;border-radius:5px;padding:3px 8px;font-size:13px;display:inline-block}
 #next.arm{background:var(--bad);border-color:var(--bad);color:#fff}
 .part .over{color:var(--warn)}
 :root[data-theme=light] .part .over{color:#94600a}
@@ -329,6 +329,7 @@ nav button[aria-pressed=true]{color:var(--blue);box-shadow:inset 0 3px var(--blu
 .slide-nav button{min-height:66px;border-radius:14px}
 #notesec{background:var(--panel);border-radius:14px;padding:2px 16px}
 
+#b-restart{width:100%;margin:0 0 10px;padding:9px 12px;font-size:14px;color:var(--soft)}#ordersec .head{gap:2px}#ordersec .head h2{white-space:nowrap}#ordersec .head button{padding-left:9px;padding-right:9px}#mics small,#inputs small{font-size:13.5px}#s-next.dim{opacity:.38!important}
 #s-next:disabled{background:var(--raise);color:var(--soft);opacity:1;font-weight:400}
 #hero:has(#after[hidden])>#notesec{grid-column:1/-1}
 #hero:has(#after[hidden])>.curwrap{grid-column:1/-1;width:72%;justify-self:center}
@@ -458,7 +459,7 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
 #sy-foot{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--rule);display:flex;gap:10px;align-items:center;padding:14px max(24px,calc((100% - 992px)/2))}#sy-foot button{min-height:58px;font-size:18px;padding:10px 24px;border-radius:14px}#sy-foot .big{min-width:180px;font-weight:600}
 #sy-body .yok,#sy-body .yno{background:var(--panel);border-radius:14px;padding:16px 18px 16px 50px;position:relative;margin-top:14px}.yok::before,.yno::before{content:"\2713";position:absolute;left:16px;top:15px;width:24px;height:24px;border-radius:50%;background:var(--air);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:700}.yno::before{content:"!";background:var(--warn);color:var(--on-warn)}
 .ygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-bottom:16px}.ycard{background:var(--panel);border-radius:14px;padding:10px;display:grid;gap:8px;align-content:start}.ycard.off .yp{opacity:.45}.yp{aspect-ratio:16/9;border-radius:9px;overflow:hidden;background:#000;position:relative}.yp>img,.yp>svg{width:100%;height:100%;object-fit:cover;display:block}.yp .full{width:100%}.yp .pip{position:absolute;width:42%;height:auto;right:6%;bottom:8%;border:2px solid #fff}.yp .none{position:absolute;inset:0;display:grid;place-items:center;color:#a9b5bb;font-size:14px}.ycard small{color:var(--soft);font-size:13px}.ycard select{min-height:48px;font-size:16px;font-weight:600}
-.ytests{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}.ytests li{display:flex;align-items:center;gap:12px;background:var(--panel);border-radius:14px;padding:12px 14px;min-height:68px}.ytests i{font-style:normal;font-weight:700;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none}.ytests .yes i{background:var(--air);border-color:var(--air);color:#fff}.ytests .no i{background:var(--warn);border-color:var(--warn);color:var(--on-warn)}.ytests b{display:block;font-size:18px}.ytests span span{display:block;color:var(--soft);font-size:15px;margin-top:2px}.ytests button{min-height:46px;min-width:84px}
+.ytests{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}.ytests li{display:flex;align-items:center;gap:12px;background:var(--panel);border-radius:14px;padding:12px 14px;min-height:68px}.ytests i{font-style:normal;font-weight:700;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none}.ytests .yes i{background:#2f8a26;border-color:#2f8a26;color:#fff}.ytests .no i{background:var(--warn);border-color:var(--warn);color:var(--on-warn)}.ytests b{display:block;font-size:18px}.ytests span span{display:block;color:var(--soft);font-size:15px;margin-top:2px}.ytests button{min-height:46px;min-width:84px}
 .meter.tall{height:26px;border-radius:13px;overflow:hidden}.plainer{background:none!important;padding:0!important;margin-top:16px}.plainer .two{margin:8px 0 12px}
 @media(max-width:760px){.wzlike .in{padding:16px 14px 20px}#sy-steps button{font-size:0;justify-content:center}#sy-body h2{font-size:26px}#sy-foot{padding:10px 14px}#sy-foot button{padding:8px 14px;font-size:16px}#sy-foot .big{min-width:0}.ytests li{flex-wrap:wrap}#trouble-l{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#spot{transition:none}#tour.nudge{animation:none}}
@@ -473,9 +474,9 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
 .kinds{grid-template-columns:repeat(4,1fr)}.kinds.two2{grid-template-columns:1fr 1fr}#eventsec{display:grid;gap:12px;order:2}#eventsec[hidden]{display:none}#eventsec p{margin:0}.event #next{visibility:hidden}#ev-open{display:grid;gap:2px;justify-items:center;min-height:64px}#ev-open span{font-size:14px;color:var(--soft)}.event #ev-signs{justify-self:start}@media(max-width:560px){.kinds.big{grid-template-columns:1fr 1fr}#kinds1 button{font-size:14px;padding:4px 2px}}@media(min-width:1080px){#kinds1{grid-template-columns:1fr 1fr}}
 
 .lead2{color:var(--soft);margin:0 0 14px;max-width:66ch}#sc-msg{color:var(--blue);margin:0;min-height:1.45em}#sc-map{position:relative;max-width:760px;margin:4px 0 16px}#sc-map>div{position:absolute;padding:4px}#sc-map i{display:grid;place-content:center;justify-items:center;height:100%;background:var(--raise);border:2px solid var(--line);border-radius:10px;font-style:normal;text-align:center;overflow:hidden}#sc-map b{font:600 34px/1.1 var(--num)}#sc-map span{font-size:14px;color:var(--soft);line-height:1.2}#sc-rows{margin-top:14px}.srow select{min-width:220px;width:auto}
-.srow{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-top:1px solid var(--rule);flex-wrap:wrap}.srow p{margin:2px 0 0;color:var(--soft);font-size:15px}#p-screens{max-width:860px}#p-screens h3{font:600 20px var(--num);margin:0 0 6px}#p-screens .check{min-height:46px}.scbig{font-size:18px;font-weight:600}#p-screens .row{display:flex;gap:10px;flex-wrap:wrap}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-top:1px solid var(--rule);flex-wrap:wrap}.srow p{margin:2px 0 0;color:var(--soft);font-size:15px}#p-screens{max-width:860px}#p-screens h3{font:600 20px var(--num);margin:0 0 6px}#p-screens .check{min-height:46px}#p-screens .row{display:flex;gap:10px;flex-wrap:wrap}
 @media(max-width:620px){.srow select{width:100%}#sc-map span{display:none}}
-#wz-find{display:grid;gap:8px}.words{grid-column:1/-1}#serving .words{grid-template-columns:minmax(120px,190px) 1fr;align-items:start}.wsrc{grid-column:1/-1;display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap;font-size:15px;color:var(--soft)}.wsrc:empty{display:none}.wsrc select{min-height:44px;width:auto;max-width:100%}#testbar{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:8px 18px;color:#1c1500;background:repeating-linear-gradient(135deg,#f2c14e 0 26px,#e8b23a 26px 52px);flex:none}#testbar[hidden]{display:none}#testbar b{font:600 18px var(--num);letter-spacing:.03em}#testbar span{flex:1;min-width:200px}#testbar button{background:#1c1500;color:#fff;border:0;font-weight:600}#testdlg{width:min(560px,calc(100vw - 24px));padding:24px 26px}#testdlg h2{font-size:26px;margin:0 0 8px}#testdlg p{margin:0 0 12px}.testing #stats .live{background:#8a6412!important}
+#wz-find{display:grid;gap:8px}.words{grid-column:1/-1}#serving .words{grid-template-columns:minmax(120px,190px) 1fr;align-items:start}.wsrc{grid-column:1/-1;display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap;font-size:15px;color:var(--soft)}.wsrc:empty{display:none}.wsrc select{min-height:44px;width:auto;max-width:100%}#testbar{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:8px 18px;color:#1c1500;background:repeating-linear-gradient(135deg,#f2c14e 0 26px,#e8b23a 26px 52px);flex:none}#testbar[hidden]{display:none}#testbar b{font:600 18px var(--num);letter-spacing:.03em}#testbar span{flex:1;min-width:200px}#testbar button{background:#1c1500;color:#fff;border:0;font-weight:600}#testdlg,#redlg{width:min(560px,calc(100vw - 24px));padding:24px 26px}#testdlg h2,#redlg h2{font-size:26px;margin:0 0 8px}#testdlg p,#redlg p{margin:0 0 12px}.testing #stats .live{background:#8a6412!important}
 .scnew{background:#3a2c08;border:1px solid #8a6a17;border-radius:10px;padding:10px 14px;margin:14px 0;color:#ffe2a0}#sc-tv{margin-top:26px}#sc-tvl{display:grid;gap:10px}#sc-tvl label{display:grid;grid-template-columns:24px 1fr;gap:2px 12px;align-items:center;font-size:17px;cursor:pointer}#sc-tvl input{width:22px;height:22px}#sc-tvl small{grid-column:2;color:var(--soft);font-size:14px}
 #saydlg{width:min(560px,calc(100vw - 24px));padding:24px 26px}#saydlg h2{font-size:26px;margin:0 0 6px}#saydlg p{margin:0 0 14px}#say-l{display:grid;grid-template-columns:1fr 1fr;gap:10px}#say-l button{min-height:60px;font-size:17px}#say-form{display:flex;gap:10px;padding:0;margin:14px 0}#say-form input{flex:1;min-width:0;min-height:50px;font-size:17px}
 #whodlg{width:min(620px,calc(100vw - 24px));padding:24px 26px}#whodlg h2{font-size:26px;margin:0 0 6px}#whodlg p{margin:0 0 14px}#who-form{padding:0;display:block}#who-l{display:grid;gap:8px}#who-l label{display:grid;grid-template-columns:minmax(130px,200px) 1fr;gap:12px;align-items:center;font-size:16px}#who-l input,#who-l select{min-height:46px;width:100%}#who-l b{color:var(--blue);margin-left:6px}#whodlg .foot{position:sticky;bottom:-24px;background:var(--panel);padding:12px 0 24px;margin:8px 0 -24px}@media(max-width:480px){#who-l label{grid-template-columns:1fr;gap:4px}}dialog[open]:not(:modal){position:fixed;inset:0;margin:auto;height:fit-content;z-index:40;box-shadow:0 14px 50px #000c}
@@ -509,7 +510,7 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
       <label>Name of the event<input id="ev-name" maxlength="80" placeholder="Such as VBS or a gospel meeting" autocomplete="off"></label><p class="small soft">Used for the YouTube name if you go live.</p>
       <button class="drop" id="ev-open"><b>Choose a PowerPoint</b><span>It opens ready to show</span></button><input type="file" id="ev-file" accept=".pptx,.ppsx,.ppt" hidden><button id="ev-start" class="key" hidden>Show it on the projector</button>
       <button id="ev-signs">Open Signs</button></section>
-    <section id="ordersec"><div class="head"><h2 id="order-h">Service order</h2><span class="grow"></span><button class="quiet" id="b-who">Names</button><button class="quiet" data-go="setup">Change</button></div><ol id="order"></ol></section>
+    <section id="ordersec"><div class="head"><h2 id="order-h">Service order</h2><span class="grow"></span><button class="quiet" id="b-who">Names</button><button class="quiet" data-go="setup">Change</button></div><button id="b-restart" hidden>Start service over</button><ol id="order"></ol></section>
     <div id="nextbar"><button class="key" id="next"></button></div>
   </div>
   <div class="col">
@@ -622,10 +623,11 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
   <details class="sec" name="sec"><summary>Stream Deck</summary><div><p class="soft">For each button, add a Website action in the Stream Deck app, paste its link, and turn on the background request option. Button pictures are in the Stream Deck buttons folder. Keep this dashboard open and visible.</p>
     <ul class="flist" id="o-deck"></ul></div></details>
   <details class="sec" name="sec"><summary>Keyboard</summary><div><p class="soft">Space, right arrow or Page Down: next slide. Left arrow or Page Up: back. N: next part. B: blank the projector.</p></div></details>
-  <div class="foot"><span id="ver">Version 1.27.0</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
+  <div class="foot"><span id="ver">Version 1.28.0</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
 </form></dialog>
 <dialog id="ckdlg" aria-labelledby="ck-h"><h2 id="ck-h"></h2><ul class="ytests" id="ck-l"></ul><div id="ck-cams"></div><div class="foot"><button id="ck-again">Check again</button><button class="key" id="ck-done">Done</button></div></dialog>
 <dialog id="testdlg" aria-labelledby="test-h"><h2 id="test-h">Start test mode?</h2><p>Run a whole service with the real projector, hall TV, cameras, sound and PowerPoints. <b>Nothing is streamed or recorded.</b> The Go live button only pretends.</p><p class="soft">When you end the test, the service order starts over. It also ends if you close the dashboard, or after three hours.</p><p id="test-err" role="alert" class="missing"></p><div class="foot"><button id="test-no">Cancel</button><button class="key" id="test-yes">Start test mode</button></div></dialog>
+<dialog id="redlg" aria-labelledby="re-h"><h2 id="re-h">Start the service over?</h2><p id="re-t"></p><p class="soft">The songs, names and sermon stay the same.</p><p id="re-err" role="alert" class="missing"></p><div class="foot"><button id="re-no">Cancel</button><button class="key" id="re-yes">Start over</button></div></dialog>
 <dialog id="whodlg" aria-labelledby="who-h"><h2 id="who-h">Change who is serving</h2><p class="soft">For today only. If the slide with that name is up, it changes too.</p><form id="who-form"><div id="who-l"></div><div class="foot"><button type="button" id="who-no">Cancel</button><button class="key">Save</button></div></form></dialog>
 <dialog id="saydlg" aria-labelledby="say-h"><h2 id="say-h">Alert the preacher</h2><p class="soft">Flashes on his TV only. It keeps flashing until you take it down.</p><div id="say-l"></div><form id="say-form"><input id="say-t" maxlength="60" placeholder="Or type your own" aria-label="Your own alert" autocomplete="off"><button class="key">Send</button></form><div class="foot"><button id="say-off" hidden>Take it down</button><button id="say-no">Close</button></div></dialog>
 <dialog id="overdlg" aria-labelledby="over-h"><h2 id="over-h"></h2><ul class="ytests" id="over-l"></ul><p class="soft">Then put the mics in their chargers and turn off the projector.</p><div class="foot"><button data-over="back">Back to the service</button><button data-over="again">Stay open</button><button class="key" data-over="close">Close the dashboard</button></div></dialog>
@@ -892,9 +894,9 @@ function drawTop() {
 function put2(el, html) { if (held(el)) return; if (el._h !== html) { el._h = html; el.innerHTML = html; } }
 const picSrc = n => DASHBOARD_LIVE ? `/api/slide?n=${n}&g=${ppt.gen}${picTry ? '&t=' + picTry : ''}` : demoPic(n);
 
-let shots = {}, shotGen = 0;
+let shots = {};
 async function loadShots(wait) {
-  try { const { keys } = await call('GET', '/api/shots'); shotGen++; const next = {};
+  try { const { keys } = await call('GET', '/api/shots'), next = {};
     for (let go = 0; go < (wait ? 4 : 1); go++) { if (wait) await new Promise(r => setTimeout(r, 900));
       await Promise.all(keys.filter(k => !next[k]).map(k => new Promise(ok => { const u = `/api/shot?k=${encodeURIComponent(k)}&g=${Date.now()}`, i = new Image(); i.onload = () => { next[k] = u; ok(); }; i.onerror = ok; i.src = u; })));
       if (Object.keys(next).length === keys.length) break; }
@@ -970,7 +972,7 @@ function describe(c) {
 }
 function drawKinds() {
   const h = Object.entries(KINDS).map(([k, t]) => `<button data-kind="${k}" aria-pressed="${k === plan.current}">${t}</button>`).join('');
-  put('kinds1', h); put('kinds2', h); $('kinds1').hidden = cue >= 0; $('order-h').textContent = cue >= 0 ? KINDS[plan.current] : 'Service order'; drawEvent(); $('k-stream').checked = plan.stream;
+  put('kinds1', h); put('kinds2', h); $('kinds1').hidden = cue >= 0; $('b-restart').hidden = isEvent() || cue < 0 && !plan.items.some(c => c.done); $('order-h').textContent = cue >= 0 ? KINDS[plan.current] : 'Service order'; drawEvent(); $('k-stream').checked = plan.stream;
 }
 // Not a church service: nothing to set up, and it lasts for today only.
 function drawEvent() {
@@ -1006,7 +1008,7 @@ function drawOrder() {
     const air = from >= 0 && i >= from && (to < 0 || i < to);
     return `<li class="${air ? 'air' : ''}">${c.done && !now ? `<button class="undo" data-undo="${i}" title="Mark it as not done" aria-label="${esc(s.t)} is done. Mark it as not done"></button>` : ''}<button class="part ${now ? 'now' : c.done ? 'done' : ''}" data-c="${i}" ${now ? 'aria-current="step"' : ''}><span class="node">${c.done && !now ? '<svg viewBox="0 0 16 16" role="img" aria-label="Done"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg>' : ''}</span>${s.n ? `<span class="tile">${esc(s.n)}</span>` : ''}<span class="tx"><span class="t cut">${esc(s.t)}</span><span class="m cut">${esc([partWho(c), c.note].filter(Boolean).join(' \u00b7 ') || (S().simple === false ? describe(c) : ''))}</span></span><span class="r ${over ? 'over' : ''}">${(liveOf(c) && !(now && vm?.live) ? `<span class="golive">${c.live === 'start' ? 'Goes live' : 'Ends stream'}</span> ` : '') + (!now && i < cue && !c.done ? '<span class="soft small">Not done</span> ' : '') + (!i && helloUp() ? '<span class="soft small">Showing</span> ' : '') + (now ? mmss(used) + (c.mins ? ` / ${+c.mins} min` : '') : c.mins ? +c.mins + ' min' : '')}</span></button></li>`;
   }).join('') || '<li class="soft">Nothing planned yet. Press Change to add songs and parts.</li>');
-  const n = plan.items[nextIdx()], s = n && partName(n), end = p => p?.last || (p?.show && p.slide >= p.total && p.ended);
+  const n = plan.items[nextIdx()], s = n && partName(n);
   const ask = armPart !== null && (armPart >= plan.items.length ? 'End the live stream?' : flips(plan.items[armPart]) === 'start' ? testOn ? 'Go live, just pretend?' : 'Go live on ' + S().dests.filter(d => d.on).map(d => d.name).join(' and ') + '?' : 'End the live stream?');
   $('next').className = ask ? 'arm' : 'key';
   put('next', moving ? '<span><b>Changing\u2026</b></span>' : ask ? `<span><b>${ask}</b><span class="sub">Press again to start ${esc(plan.items[armPart] ? partName(plan.items[armPart]).t : 'the end of the service')}</span></span>` : n ? `<span class="lab">${cue < 0 ? 'Start' : 'Next'}</span><span class="grow"><b class="nm">${esc((s.n + ' ' + s.t).trim())}</b><span class="sub cut">${esc(S().simple === false ? describe(n) : flips(n) === 'start' ? 'Starts the live stream' : [partWho(n), n.note].filter(Boolean).join(' \u00b7 '))}</span></span>` : vm?.live ? '<span><b>End the live stream</b><span class="sub">The service order is finished</span></span>' : `<span><b>Finish up</b><span class="sub">Mics, slides and closing the dashboard</span></span>`);
@@ -1034,7 +1036,7 @@ function drawSlides() {
   $('nxt-t').textContent = !p.open ? '' : p.slide < p.total ? 'Up next: ' + (p.nextTitle || 'slide ' + (p.slide + 1)) : p.total > 1 ? 'This is the last slide' : '';
   $('notes').textContent = pptErr || p.notes || 'No notes on this slide.';
   for (const b of ['s-prev', 's-black', 's-end']) $(b).disabled = !on;
-  $('s-next').disabled = !on || !!p.last; $('s-next').textContent = p.last ? p.total > 1 ? 'Last slide' : 'One slide' : 'Next slide';
+  $('s-next').classList.toggle('dim', !on); $('s-next').disabled = !on || !!p.last; $('s-next').textContent = p.last ? p.total > 1 ? 'Last slide' : 'One slide' : 'Next slide';
   $('goto').disabled = !p.open; label('s-end', 'End slide show', '');
   $('s-black').textContent = p.black ? 'Show again' : 'Blank'; $('s-black').className = p.black ? 'arm' : '';
   const m = !p.open ? '<p class="soft">Open the sermon in PowerPoint, or choose it below.</p>' : p.show ? `<p class="soft">Slides are showing now, so the starting slide is locked.</p>` : `<div class="row wrap"><span class="grow"><b>${esc(p.name.replace(/\.[^.]+$/, ''))}</b> is open</span><label class="row">Starts at slide <input id="startat" type="number" min="1" max="${p.total}" value="${p.slide}" style="width:92px"></label></div>`;
@@ -1149,7 +1151,9 @@ async function putBack() { // the projector lost its slides; bring back whatever
   if (w === 'song') return showSong(c); if (w === 'message') { if (msgSlide > 1 && ppt?.message) await slide('goto', msgSlide); return slide('start', undefined, { ...sermonArgs(), ...(msgSlide > 1 ? { at: msgSlide } : {}) }); }
   if (w === 'welcome' || w === 'card') return await sendWelcome(w === 'card' ? c : undefined) && slide('welcome');
 }
-async function goPart(i) {
+// Whatever goes wrong, the Next button must come back.
+async function goPart(i) { try { await runPart(i); } catch (e) { moving = false; report(`Part ${i}: ${e.stack || e}`); toast('That did not finish. Look at the screens, then press it again.'); drawOrder(); } }
+async function runPart(i) {
   if (moving) return;
   const end = i >= plan.items.length;
   if (!end && plan.items[i].show === 'message' && showOf(plan.items[i]) === 'message' && !ppt?.message && !plan.sermon && !pptErr) return openWiz({ step: 'slides', only: true, need: i });
@@ -1182,27 +1186,29 @@ async function goPart(i) {
   saveCue();
   if (ok && c.show === 'welcome' && plan.items[i + 1]?.title !== 'Bible Study' && plan.later && !vm?.live) openWiz({ step: 'songs', only: true }); // Bible study is over, so the songs are known now
 }
+// Not a microphone, so nothing here switches it off.
+const isMusic = c => /\bpc\b|computer|laptop|music|\bcd\b|phone|\baux\b/i.test((c.board || '') + ' ' + c.name), micsLeft = () => mix?.set && !mixErr ? (mix.ch || []).filter(c => c.on && micShown(c) && !isMusic(c)) : [];
 // If it is turned on in Settings: the same mics as the buttons in the Mixer app, by the kind of part.
 const micKind = c => isSong(c) || /children/i.test(c.title) ? 'songs' : c.show === 'message' ? 'sermon' : /announce/i.test(c.title) ? 'announce' : /prayer|communion|offering|scripture/i.test(c.title) ? 'prayers' : '';
 async function micsFor(c) {
   const k = micKind(c); if (!S().autoMics || !k || !S().mixerHost || mixErr || !mix?.set) return;
   try {
     const own = DASHBOARD_LIVE ? await call('GET', '/api/mixer/setup') : { sets: {} }, want = own.sets?.[k] || (k === 'sermon' ? mics4() : k === 'announce' ? hands() : null); if (!want?.length) return;
-    const l = mix.ch.filter(x => (own.shown ? own.shown.includes(x.n) : micShown(x)) && !/\bpc\b|computer|laptop|music|\bcd\b|phone|\baux\b/i.test(x.board + ' ' + x.name)).map(x => x.n), on = want.filter(n => l.includes(n)); if (!on.length) return;
+    const l = mix.ch.filter(x => (own.shown ? own.shown.includes(x.n) : micShown(x)) && !isMusic(x)).map(x => x.n), on = want.filter(n => l.includes(n)); if (!on.length) return;
     await call('POST', '/api/mixer/mics', { on, off: l.filter(n => !on.includes(n)) }); pollM();
   } catch (e) { toast('The mics did not change. ' + e.message + ' Use the mixer.'); }
 }
 // When the last part is over: the few things left to do, in one place.
 function showOver() { if (!plan.items.length || PAGE === 'tutorial') return; drawOver(); if (!$('overdlg').open) $('overdlg').showModal(); }
 function drawOver() {
-  const live = !!vm?.live, rec = !!vm?.rec, on = mix?.set && !mixErr ? (mix.ch || []).filter(c => c.on && micShown(c) && !/\bpc\b|computer|music/i.test(c.name)).length : 0, row = (ok, t, f, b) => `<li class="${ok ? 'yes' : 'no'}"><i>${ok ? '\u2713' : '!'}</i><span class="grow">${t}</span>${f && !ok ? `<button data-over="${f}">${b}</button>` : ''}</li>`;
+  const live = !!vm?.live, rec = !!vm?.rec, on = micsLeft().length, row = (ok, t, f, b) => `<li class="${ok ? 'yes' : 'no'}"><i>${ok ? '\u2713' : '!'}</i><span class="grow">${t}</span>${f && !ok ? `<button data-over="${f}">${b}</button>` : ''}</li>`;
   put2($('over-l'), (plan.stream ? row(!live, live ? ending ? 'Ending the stream\u2026' : 'The stream is still running' : 'The stream has ended', ending ? '' : 'end', 'End it') : '') + row(!rec, rec ? ending ? 'Finishing the recording\u2026' : 'vMix is still recording' : 'Nothing is recording', ending ? '' : 'rec', 'Stop it') + (mix?.set && !mixErr ? row(!on, on ? `${on} ${on === 1 ? 'mic is' : 'mics are'} still on` : 'The mics are off', 'mics', 'Turn them off') : '') + row(!ppt?.show, ppt?.show ? 'A slide is still on the projector' : 'The slides are closed', 'slides', 'Close it'));
   $('over-h').textContent = live ? 'Finishing up' : 'The service is over';
 }
 $('overdlg').onclick = async e => {
   const f = e.target.dataset?.over; if (!f) return; const d = Date.now(); if (d - (showOver.at || 0) < 450) return; showOver.at = d;
   if (f === 'end') await endStream(); if (f === 'rec') await v('StopRecording'); if (f === 'slides') await slide('stop');
-  if (f === 'mics') { for (const c of mix.ch.filter(c => c.on && micShown(c) && !/\bpc\b|computer|music/i.test(c.name))) await send('/api/mixer', { n: c.n, on: false }); await pollM(); }
+  if (f === 'mics') { await send('/api/mixer/mics', { on: [], off: micsLeft().map(c => c.n) }); await pollM(); }
   if (f === 'back') return $('overdlg').close();
   if (f === 'again' || f === 'close') { cue = -1; lostLive = 0; armPart = null; freshOrder(); await savePlan(); saveCue(); $('overdlg').close(); }
   if (f === 'close') { if (!DASHBOARD_LIVE) return toast('At church, this closes Service Dashboard and its PowerPoints.'); if (vm?.live) return toast('End the stream first.'); leaving = true; await call('POST', '/api/quit', {}).catch(() => {}); window.close(); }
@@ -1345,6 +1351,10 @@ addEventListener('message', e => {
 });
 const fromMixer = x => { for (const k of ['mixerHost', 'rooms']) if (x[k] !== undefined) plan.settings[k] = x[k]; savePlan().then(pollM); };
 if (DASHBOARD_LIVE && window.BroadcastChannel) new BroadcastChannel('gs').onmessage = e => { if (e.data?.mixer && planLoaded) fromMixer(e.data.mixer); };
+// Back to the first part, with everything that was set up left alone.
+$('b-restart').onclick = () => { const live = !!vm?.live, p = partName(plan.items[0]).t; $('re-t').textContent = `${/^welcome/i.test(p) ? 'The welcome slide' : p} goes back up, and every part is marked not done.`; $('re-err').textContent = live ? 'You are live now. End the stream first.' : ''; $('re-yes').disabled = live; $('redlg').showModal(); };
+$('re-no').onclick = () => $('redlg').close();
+$('re-yes').onclick = () => { $('redlg').close(); if (vm?.live) return toast('You are live now. End the stream first.'); if (moving) return toast('A part is still changing. Try again in a moment.'); clearTimeout(armT); armPart = null; stuck = -1; cue = -1; freshOrder(); saveCue(); savePlan(); goPart(0); };
 const askTest = () => { $('test-err').textContent = vm?.live && !testOn ? 'You are live now. End the stream before testing.' : ''; $('test-yes').disabled = !!vm?.live; $('testdlg').showModal(); };
 $('b-test').onclick = () => testOn ? endTest() : askTest(); $('b-endtest').onclick = () => endTest(); $('test-no').onclick = () => $('testdlg').close(); $('test-yes').onclick = startTest; drawTest();
 if (!DASHBOARD_LIVE && PAGE !== 'practice') $('b-test').hidden = true;
@@ -1688,7 +1698,7 @@ function soundAlerts(live) {
 
 /* ---------- pre-service check ---------- */
 const camSound = () => (vm?.inputs || []).filter(i => isCam(i) && i.audio && !i.muted && i.n !== lineIn()?.n);
-let facts = null, seenBats = false, seenScreens = false, checking = false, shotsTried = false;
+let facts = null, seenBats = false, seenScreens = false, checking = false;
 const soon = () => !vm?.live && cue < 0;
 function fullChecks() {
   const f = facts, r = roomNow('aud'), h = roomNow('hall'), gone = plan.items.filter(c => isSong(c) && c.file && files.songs.length && !songFile(c)), low = f?.disks?.filter(d => d.free < 15) || [];
@@ -2038,7 +2048,7 @@ const TOUR = [
   { s: '#wz-find', t: 'Add a song', x: 'Type <b>grace</b> in the search box, then tap a song under it. At church you can also choose PowerPoint files with the big box.', w: () => plan.items.filter(isSong).length > tourBase, p: () => { tourBase = plan.items.filter(isSong).length; $('wz-q')?.focus({ preventScroll: true }); } },
   { s: nextBtn, t: 'Song added', x: 'If the songs are not known yet, there is a button for that too. Press <b>Next</b>.', w: () => wz?.step === 'slides' },
   { s: nextBtn, t: 'The sermon PowerPoint', x: 'The minister can add it from the home screen, so it is often here already. Press <b>Finish</b>.', w: () => !wz },
-  { s: '#ordersec', t: 'The service order', x: 'Every part of the service, from top to bottom. The red line shows what is live streamed. A finished part gets a check. Tap the check to mark it not done.' },
+  { s: '#ordersec', t: 'The service order', x: 'Every part of the service, from top to bottom. The red line shows what is live streamed. A finished part gets a check. Tap the check to mark it not done. <b>Start service over</b> goes back to the first part.' },
   { s: '#hero', t: 'The projector', x: 'This is what the room sees right now. The welcome slide went up by itself when you finished set up.' },
   { s: '#b-who', t: 'Someone switched places', x: 'Press <b>Names</b> any time, even while live, to change who is doing what. If their slide is up, it changes too.' },
   { s: '#b-check', t: 'Check everything', x: 'About 20 minutes before a real service, press this. It tests vMix, sound, songs, mics and internet, and helps fix what it finds.' },
@@ -2241,6 +2251,7 @@ async function demo(method, path, b) {
   if (path === '/api/youtube') { if (b?.action === 'watch') { D.watch = 1; D.peak = 0; } if (b?.action === 'unwatch') D.watch = 0; const vw = D.watch ? 34 + Math.round(6 * Math.sin(Date.now() / 9000)) : 0; D.peak = Math.max(D.peak || 0, vw); if (b?.action === 'name') { D.yt = 'working'; setTimeout(() => D.yt = 'done', 4000); } return { watching: !!D.watch, stats: D.watch ? { viewers: vw, peak: D.peak, likes: '7', views: '58', health: D.bad ? 'bad' : 'good', age: 3 } : null, key: true, connected: true, channel: 'George Street Church of Christ', status: D.yt || '', why: '' }; }
   if (path === '/api/camera') { D.cam = b.on ? 'on' : ''; return {}; }
   if (path === '/api/mixer') { if (method === 'POST') { D.mics[b.n].on = b.on; return {}; } return { set: true, ch: D.mics.map(c => ({ ...c })), rooms: Object.keys(D.rooms).filter(k => roomCfg(k).out).map(k => { const n = roomCfg(k).normal; return { ...D.rooms[k], normal: n, max: n == null ? 0 : n + 600 }; }), outs: [{ id: 'St/0', name: 'ST L' }, { id: 'Mix/0', name: 'Stage' }, { id: 'Mtrx/0', name: 'Hall' }] }; }
+  if (path === '/api/mixer/mics') { for (const c of D.mics) if (b.on.includes(c.n)) c.on = true; else if (b.off.includes(c.n)) c.on = false; return {}; }
   if (path === '/api/room') { const r = D.rooms[b.room], n = roomCfg(b.room).normal, x = b.do; if (x === 'on' || x === 'off') r.on = x === 'on'; if (x === 'up') r.level = Math.min(n == null ? 0 : n + 600, r.level + 200); if (x === 'down') r.level -= 200; if (x === 'normal') r.level = n; return {}; }
   if (path === '/api/precheck') { await new Promise(ok => setTimeout(ok, 900)); return { net: 'ok', disks: [{ name: 'C:', free: 212 }], battery: false, restart: false, screens: 3 }; }
   if (path === '/api/folder') throw Error('Opens the folder on the streaming PC.');
@@ -2327,7 +2338,6 @@ async function loadPlan() {
   catch (e) { toast(e.message); setTimeout(loadPlan, 3000); }
 }
 // Only one Stream window works at a time. The other waits until it is asked to take over.
-let mine = null;
 const holdOne = steal => new Promise(ok => { if (!DASHBOARD_LIVE || !navigator.locks) return ok(true);
   navigator.locks.request('stream', steal ? { steal: true } : { ifAvailable: true }, l => { ok(!!l); return l && new Promise(() => {}); }).catch(() => { leaving = true; location.reload(); }); }); // taken by another window, so this one starts over and waits
 (async () => {

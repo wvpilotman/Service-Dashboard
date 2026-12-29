@@ -1,6 +1,15 @@
 SERVICE DASHBOARD - VERSION HISTORY
 Built by Blue Ridge Communications
 
+VERSION 1.28.0 - December 29, 2026
+  - Start service over: a button above the service order goes back to the welcome slide and
+    marks every part not done. Songs, names and the sermon stay. It waits if you are live.
+  - Everything was checked and tidied. It works the same way, and is harder to break.
+  - Updates: if the power goes out during one, the dashboard offers to finish it.
+  - Next: if something fails while changing parts, the button always comes back.
+  - Closing up: "Turn them off" leaves the music, phone and computer channels alone.
+  - Practice: automatic mics now switch there too.
+
 VERSION 1.27.0 - December 29, 2026
   - Updates: the home screen says when a new version is ready, and one button installs it. It
     is also in Settings. It will not update during a service or in the hour before one.

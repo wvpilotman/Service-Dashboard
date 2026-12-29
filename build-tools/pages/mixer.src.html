@@ -174,7 +174,7 @@ function drawFull() {
 function drawSig() { document.querySelectorAll('[data-sig]').forEach(i => { const h = B.mtr[i.dataset.sig]?.split(' ')[+i.dataset.x], p = h ? Math.min(100, parseInt(h, 16) / 127 * 100) : 0; i.style[i.closest('.mt') ? 'height' : 'width'] = p.toFixed(0) + '%'; }); }
 // one channel or output, with everything it can do
 function drawOne() {
-  if (!one || !$('chdlg').open || $('ch-b').contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return; const [k, x] = one, src = /InCh|FxRtn/.test(k), v = val(k + '/Fader/Level', x);
+  if (!one || !$('chdlg').open || $('ch-b').contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return; const [k, x] = one, src = /InCh|FxRtn/.test(k);
   $('ch-h').textContent = `${label(k, x)}${label(k, x) === PLAIN[k](x) ? '' : ' \u00b7 ' + PLAIN[k](x)}`;
   const row = (nm, p, y, pp) => { const on = val(p + '/On', x, y); return `<div class="rw"><b title="${esc(nm)}">${esc(nm)}</b><button class="${on ? 'y' : ''}" data-tg="${p}/On|${x}|${y}" aria-pressed="${!!on}" aria-label="${esc(nm)} on">${on ? 'On' : 'Off'}</button><button data-st="${p}/Level|${x}|${y}|-1" aria-label="${esc(nm)} quieter">\u2212</button><span>${minus(val(p + '/Level', x, y))} dB</span><button data-st="${p}/Level|${x}|${y}|1" aria-label="${esc(nm)} louder">+</button>${pp ? `<button class="p5" data-tg="${p}/PrePost|${x}|${y}" style="font-size:13px">${val(p + '/PrePost', x, y) ? 'After fader' : 'Before fader'}</button>` : ''}</div>`; };
   const panP = src && !pair(k, x) ? k + '/ToSt/Pan' : /^(Mix|St)$/.test(k) ? k + '/Out/Balance' : '', pan = val(panP, x), mix = i => PLAIN.Mix(i) + (auxName(i) ? ' \u00b7 ' + auxName(i) : '');

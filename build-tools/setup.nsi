@@ -12,12 +12,12 @@ RequestExecutionLevel user
 SetCompressor /SOLID lzma
 ManifestDPIAware true
 BrandingText "Built by Blue Ridge Communications"
-VIProductVersion 1.27.0.0
+VIProductVersion 1.28.0.0
 VIAddVersionKey ProductName "Service Dashboard"
 VIAddVersionKey CompanyName "Blue Ridge Communications LLC"
 VIAddVersionKey LegalCopyright "Blue Ridge Communications LLC"
 VIAddVersionKey FileDescription "Service Dashboard Setup"
-VIAddVersionKey FileVersion "1.27.0.0"
+VIAddVersionKey FileVersion "1.28.0.0"
 !define MUI_ICON george.ico
 !define MUI_UNICON george.ico
 !define MUI_WELCOMEFINISHPAGE_BITMAP side.bmp
@@ -26,9 +26,11 @@ VIAddVersionKey FileVersion "1.27.0.0"
 !define MUI_HEADERIMAGE_RIGHT
 !define MUI_HEADERIMAGE_BITMAP head.bmp
 Var Old
+Var Mutex
+Var Bad
 Var What
 Var Done
-!define MUI_WELCOMEPAGE_TITLE "Service Dashboard 1.27.0"
+!define MUI_WELCOMEPAGE_TITLE "Service Dashboard 1.28.0"
 !define MUI_WELCOMEPAGE_TEXT "$What$\r$\n$\r$\nDo this when no service is running.$\r$\n$\r$\nBuilt by Blue Ridge Communications"
 !insertmacro MUI_PAGE_WELCOME
 ; No folder page: the Windows user's own folder is the one place other accounts cannot change.
@@ -86,6 +88,14 @@ Var Done
 !macroend
 
 Function .onInit
+  ; one setup at a time; the program looks for this too, so it does not start half way through
+  System::Call 'kernel32::CreateMutex(p 0, i 0, t "ServiceDashboardSetup") p .r1 ?e'
+  Pop $0
+  StrCpy $Mutex $1
+  ${If} $0 = 183
+    MessageBox MB_OK|MB_ICONEXCLAMATION "Service Dashboard is already being installed or updated. Give it a minute." /SD IDOK
+    Abort
+  ${EndIf}
   StrCpy $What "This installs Service Dashboard for George Street Church of Christ. Stream, the app that runs the service, is included."
   StrCpy $Done "installed"
   ReadRegStr $Old HKCU "${KEY}" "DisplayVersion"
@@ -94,6 +104,13 @@ Function .onInit
     StrCpy $Done "updated"
   ${EndIf}
 FunctionEnd
+
+!macro LETGO
+  ${If} $Mutex <> 0
+    System::Call 'kernel32::CloseHandle(p $Mutex)'
+    StrCpy $Mutex 0
+  ${EndIf}
+!macroend
 
 ; Started by the Update button with /OPEN, so it opens the dashboard again, also if it could not finish.
 Function REOPEN
@@ -111,6 +128,7 @@ Function .onInstSuccess
   Call REOPEN
 FunctionEnd
 Function .onInstFailed
+  !insertmacro LETGO
   Call REOPEN
 FunctionEnd
 
@@ -126,9 +144,19 @@ Section
       FileClose $1
     ${EndIf}
   ${EndIf}
+  ; this setup file is kept, so the app can go back to this version later
+  CreateDirectory "$INSTDIR\Updates"
+  ${If} $EXEPATH != "$INSTDIR\Updates\Service Dashboard Setup 1.28.0.exe"
+    CopyFiles /SILENT "$EXEPATH" "$INSTDIR\Updates\Service Dashboard Setup 1.28.0.exe"
+  ${EndIf}
+  ; if the power goes out from here on, the program finds this and offers to finish the job
+  CreateDirectory "$INSTDIR\app"
+  FileOpen $1 "$INSTDIR\app\updating.txt" w
+  FileWriteUTF16LE $1 "$INSTDIR\Updates\Service Dashboard Setup 1.28.0.exe"
+  FileClose $1
+  StrCpy $Bad 0
+  ClearErrors
   SetOutPath "$INSTDIR"
-  !insertmacro FREEEXE
-  File "${SRC}/Service Dashboard.exe"
   File "${SRC}/Start Dashboard.bat"
   File "${SRC}/READ ME FIRST.txt"
   File "${SRC}/Version history.txt"
@@ -136,6 +164,7 @@ Section
   File "/home/claude/George Street dashboard guide.pdf"
   SetOutPath "$INSTDIR\app"
   File "${SRC}/app/server.ps1"
+  File "${SRC}/app/earlier.json"
   File "${SRC}/app/home.html"
   File "${SRC}/app/index.html"
   File "${SRC}/app/pamphlet.html"
@@ -154,16 +183,26 @@ Section
   File "${SRC}/Media/*.png"
   SetOutPath "$INSTDIR\Stream Deck buttons"
   File "${SRC}/Stream Deck buttons/*.png"
+  ${If} ${Errors}
+    StrCpy $Bad 1
+  ${EndIf}
+  ; the program itself goes last, so an old one is there to say so if this is cut short
+  SetOutPath "$INSTDIR"
+  ClearErrors
+  File "/oname=new.exe" "${SRC}/Service Dashboard.exe"
+  ${IfNot} ${Errors}
+    !insertmacro FREEEXE
+    ClearErrors
+    Rename "$INSTDIR\new.exe" "$INSTDIR\Service Dashboard.exe"
+  ${EndIf}
+  ${If} ${Errors}
+    StrCpy $Bad 1
+  ${EndIf}
   CreateDirectory "$INSTDIR\Slides"
   CreateDirectory "$INSTDIR\Songs"
   CreateDirectory "$INSTDIR\Apps"
   SetOutPath "$INSTDIR"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
-  ; this setup file is kept, so the app can go back to this version later
-  CreateDirectory "$INSTDIR\Updates"
-  ${If} $EXEPATH != "$INSTDIR\Updates\Service Dashboard Setup 1.27.0.exe"
-    CopyFiles /SILENT "$EXEPATH" "$INSTDIR\Updates\Service Dashboard Setup 1.27.0.exe"
-  ${EndIf}
   ; earlier versions were called George Street
   Delete "$INSTDIR\George Street.exe"
   Delete "$DESKTOP\George Street.lnk"
@@ -175,13 +214,20 @@ Section
   CreateShortcut "$SMPROGRAMS\George Street\Desk sheet.lnk" "$INSTDIR\Desk sheet.pdf"
   WriteRegStr HKCU "Software\Blue Ridge Communications\George Street" "Folder" "$INSTDIR"
   WriteRegStr HKCU "${KEY}" "DisplayName" "Service Dashboard"
-  WriteRegStr HKCU "${KEY}" "DisplayVersion" "1.27.0"
+  WriteRegStr HKCU "${KEY}" "DisplayVersion" "1.28.0"
   WriteRegStr HKCU "${KEY}" "Publisher" "Blue Ridge Communications LLC"
   WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\Service Dashboard.exe"
   WriteRegStr HKCU "${KEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
   WriteRegDWORD HKCU "${KEY}" "NoModify" 1
   WriteRegDWORD HKCU "${KEY}" "NoRepair" 1
+  ${If} $Bad = 0
+    Delete "$INSTDIR\app\updating.txt"
+  ${Else}
+    SetErrorLevel 3
+    MessageBox MB_OK|MB_ICONSTOP "Some files could not be replaced. Restart the PC, then open Service Dashboard and let it finish." /SD IDOK
+  ${EndIf}
+  !insertmacro LETGO
 SectionEnd
 
 ; Removes only the files setup put there. Plans, settings, slides, songs and added apps stay.
@@ -193,6 +239,7 @@ Section Uninstall
   Delete "$INSTDIR\Version history.txt"
   Delete "$INSTDIR\Desk sheet.pdf"
   Delete "$INSTDIR\George Street dashboard guide.pdf"
+  Delete "$INSTDIR\app\earlier.json"
   Delete "$INSTDIR\app\server.ps1"
   Delete "$INSTDIR\app\home.html"
   Delete "$INSTDIR\app\index.html"
@@ -206,6 +253,7 @@ Section Uninstall
   Delete "$INSTDIR\app\bible-web.txt"
   Delete "$INSTDIR\app\bible-asv.txt"
   Delete "$INSTDIR\app\session.key"
+  Delete "$INSTDIR\app\updating.txt"
   Delete "$INSTDIR\app\youtube.ps1"
   Delete "$INSTDIR\app\camera.html"
   Delete "$INSTDIR\app\welcome-start.jpg"
