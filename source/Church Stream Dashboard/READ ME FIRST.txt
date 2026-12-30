@@ -1,6 +1,6 @@
 GEORGE STREET CHURCH OF CHRIST
 SERVICE DASHBOARD
-Version 1.34.0
+Version 1.34.1
 Built by Blue Ridge Communications
 
 SET UP ONCE (on the streaming PC, not during a service)
@@ -407,8 +407,8 @@ KEYBOARD (when the dashboard window is selected)
   B                         blank the projector, or bring it back
 
 IF SOMETHING IS WRONG
-  To report a bug or an idea, fill out "Feedback form.pdf" in this folder. It can be printed
-  or typed in.
+  Write bugs and ideas on the sheet by the computer. To print another, open "Feedback form.pdf"
+  in this folder.
   It will not open          Open "Start Dashboard.bat" in the George Street folder. It
                             does the same job and shows the reason.
   "Can't reach vMix"        Is vMix open, and is its Web Controller on?
