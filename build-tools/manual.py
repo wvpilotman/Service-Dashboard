@@ -26,7 +26,7 @@ for s in secs:
     h=re.sub(r'<ul>(\s*<li>\s*(?:<p>)?\[ \])',r'<ul class="check">\1',h); h=re.sub(r'(<li>\s*(?:<p>)?)\[ \]\s*',r'\1',h); h=h.replace('<ol>','<ol class="flow">')
     if n==3: h=re.sub(r'</p>','</p>'+dia,h,count=1)
     if n in PIC: h=re.sub(r'</p>',lambda m:'</p>'+PIC[n],h,count=1)
-    if n==7: i=h.index('Change something later'); i=h.rindex('<h3',0,i); h=h[:i]+im(M+'songs.jpg','The songs step: choose files, or search for a song already on the PC')+h[i:]
+    if n==7: i=h.index('Change something later'); i=h.rindex('<h3',0,i); h=h[:i]+im(M+'songs.jpg','The songs step: search by number or title, or add a PowerPoint from somewhere else')+h[i:]
     if n==14: i=h.index('Old pamphlets'); i=h.rindex('<h3',0,i); h=h[:i]+'<div class="grid2">'+im(G+'pam-1.png','Outside','slide')+im(G+'pam-2.png','Inside','slide')+'</div>'+h[i:]
     h=re.sub(r'<table>(.*?)</table>',lambda m:('<table class="keep">' if m[1].count('<tr>')<=11 else '<table>')+m[1]+'</table>',h,flags=re.S)
     if n==21: h=h.replace('<table class="keep">','<table class="keep nw">')

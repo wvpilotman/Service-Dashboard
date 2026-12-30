@@ -1,6 +1,6 @@
 GEORGE STREET CHURCH OF CHRIST
 SERVICE DASHBOARD
-Version 1.30.0
+Version 1.31.0
 Built by Blue Ridge Communications
 
 SET UP ONCE (on the streaming PC, not during a service)
@@ -217,6 +217,8 @@ EACH SERVICE: SET IT UP FIRST
   checked each time the app starts. To choose it: Settings > PowerPoint > Choose folder.
   If the songs came in a zip file, right-click the zip, choose Properties, tick Unblock,
   and press OK before extracting it. Otherwise Windows may not let PowerPoint open them.
+  If the checklist says the songs folder was not found, plug its drive back in or press Choose
+  folder. The songs already in the order stay there.
   A song that is not in the list: search for it, press Skip PowerPoint, and type its number and
   title. The screen shows just those, for singing from the book.
 
@@ -340,10 +342,13 @@ THE MIXER APP
 
 SAFE COPY
   When everything works, open Settings on the home screen and press "Save a safe copy". It keeps
-  the vMix preset and settings, the mixer and this dashboard. The last ten are kept.
+  the vMix preset and settings, the mixer and this dashboard, with your signs, pamphlets and
+  duties schedules. The last ten are kept. PowerPoints are not in it.
   - Save your preset in vMix first, so the copy has your latest changes.
   - To put something back, pick the copy, then press "Put it back" beside the part you need.
   - Close vMix before putting back the vMix settings. Turn the amps down before the mixer.
+  - Putting the dashboard back keeps what it replaced, in a "replaced" folder in that copy. It
+    never replaces a newer pamphlet or schedule.
   - EQ and gain are not in it. Save a scene on the mixer too, in Mixer, under Scenes.
   - Copy the Backups folder to a USB drive in case this PC is lost. Keep the drive private,
     since the copy can hold the stream key.
@@ -361,7 +366,7 @@ YAMAHA TF1 (OPTIONAL)
        - set both rooms just right on the mixer, then press "Save the levels now as normal"
        - pick the mics the minister uses, so you are warned if they are off in the sermon
   ROOM VOLUME: each room shows a number out of 10, and normal is 7. Each press of - or +
-  is one number, which is 2 dB on the mixer. They stop at 6 dB over
+  is one number, which is 2 dB on the mixer. Below 1 is off. They stop at 6 dB over
   normal, or at 0 dB if no normal is saved. Reset goes back to normal. Test these with
   nobody in the room first. If the stream is fed from the same output, its sound changes
   too. If the hall hears only the TV's own speakers, use the TV remote instead.

@@ -4,7 +4,7 @@
 param([int]$Port = 8770, [switch]$NoBrowser, [switch]$Resume)
 
 $ErrorActionPreference = 'Stop'
-$Version   = '1.30.0'
+$Version   = '1.31.0'
 $AppDir    = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root      = Split-Path -Parent $AppDir
 $SlidesDir = Join-Path $Root 'Slides'
@@ -28,7 +28,7 @@ $MediaTypes = @{ '.mp4'='Video'; '.mov'='Video'; '.wmv'='Video'; '.avi'='Video';
 # Only these vMix functions can be sent.
 $AllowedFn = 'PreviewInput','Fade','Cut','FadeToBlack','StartStreaming','StopStreaming',
   'StopRecording','AudioOn','AudioOff','SetVolume','SetMasterVolume',
-  'MasterAudioOn','MasterAudioOff','OverlayInput1In','OverlayInput1Out','SetText','Restart','Play','Pause','FullscreenOn'
+  'MasterAudioOn','MasterAudioOff','OverlayInput1In','OverlayInput1Out','SetText','FullscreenOn'
 
 $script:VmixHost = '127.0.0.1'
 $script:VmixPort = 8088
@@ -39,7 +39,7 @@ $script:ThumbGen = [Guid]::NewGuid().ToString('N')
 $script:GenDeck = ''
 $script:Booted = $false
 $script:SongsDir = $DefaultSongs
-$script:SongList = @(); $script:SongLib = $false
+$script:SongList = @(); $script:SongLib = $false; $script:SongsGone = ''
 $script:SongOpen = @{}      # presentation name as PowerPoint reports it -> song file
 $script:MessageName = ''    # the message presentation, so songs can hand back to it
 
@@ -57,17 +57,28 @@ function Read-Object([string]$raw, [string]$needs) {
   if ($o -isnot [Management.Automation.PSCustomObject] -or ($needs -and -not $o.PSObject.Properties[$needs])) { throw 'That was not saved, because part of it was missing. Close Service Dashboard and open it again.' }
   return $o
 }
-function Test-Whole([string]$file) { try { return $null -ne ([IO.File]::ReadAllText($file, $Utf8) | ConvertFrom-Json) } catch { return $false } }
-function Repair-Whole([string]$file) {
-  if ((Test-Whole $file) -or -not (Test-Whole "$file.bak")) { return }
-  if (Test-Path -LiteralPath $file) { Copy-Item -LiteralPath $file -Destination "$file.damaged" -Force } else { return } # removed on purpose, as by a reset
-  Copy-Item -LiteralPath "$file.bak" -Destination $file -Force; Write-Log "$(Split-Path -Leaf $file) was damaged, so the copy before it was used."
+function Test-Whole([string]$file) {
+  if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { return $false }
+  $t = $null; for ($i = 0; $i -lt 5; $i++) { try { $t = [IO.File]::ReadAllText($file, $Utf8); break } catch { Start-Sleep -Milliseconds 120 } }
+  if ($null -eq $t) { return $true } # something else has it open, such as a virus check. That is not damage.
+  if ($t.Length -gt 2000000 -and $t.TrimStart().StartsWith('{') -and $t.TrimEnd().EndsWith('}')) { return $true } # Windows PowerShell may not read one this long
+  try { return $null -ne ($t | ConvertFrom-Json) } catch { return $false }
+}
+# The copy before it is used first, then any older ones given. With none of those, the damaged file is set aside so everything still opens.
+function Repair-Whole([string]$file, [string[]]$older) {
+  if (-not (Test-Path -LiteralPath $file -PathType Leaf) -or (Test-Whole $file)) { return }
+  $name = Split-Path -Leaf $file; Copy-Item -LiteralPath $file -Destination "$file.damaged" -Force
+  foreach ($f in @("$file.bak") + @($older | Where-Object { $_ })) { if (Test-Whole $f) { Copy-Item -LiteralPath $f -Destination $file -Force; Write-Log "$name was damaged, so an earlier copy was used: $f"; return } }
+  Remove-Item -LiteralPath $file -Force; Write-Log "$name was damaged and there was no earlier copy, so it starts fresh. The damaged one was kept as $name.damaged."
+}
+function Read-Whole([string]$file) { # what a page asked for, or null when there is none
+  Repair-Whole $file; if (Test-Path -LiteralPath $file -PathType Leaf) { return [IO.File]::ReadAllText($file, $Utf8) }; return 'null'
 }
 
 # ---------- Problem log ----------
 # What went wrong and when, for whoever looks after this. The same thing over and over is written once.
 $LogFile = Join-Path $AppDir 'problems.txt'
-$script:LogLast = ''; $script:LogSame = 0; $script:LogAt = [DateTime]::MinValue
+$script:LogLast = ''; $script:LogAt = [DateTime]::MinValue
 function Write-Log([string]$text) {
   try {
     $t = ($text -replace '[\x00-\x1f]+', ' ').Trim(); if ($t.Length -gt 400) { $t = $t.Substring(0, 400) }
@@ -140,7 +151,7 @@ $script:MixTry = $null
 function Read-Settings {
   $script:MixerHost = ''; $script:OpenVmix = $false
   $script:Rooms = @{ aud = @{ out = 'St/0'; normal = $null }; hall = @{ out = 'Mix/0'; normal = $null }; stream = @{ out = 'Mix/1'; normal = $null } } # as labeled on the church's mixer: AUX 1 is the hall, AUX 2 the stream
-  $script:SongsDir = $DefaultSongs
+  $script:SongsDir = $DefaultSongs; $script:SongsGone = ''
   if (-not (Test-Path -LiteralPath $PlanFile)) { return }
   try {
     $p = [IO.File]::ReadAllText($PlanFile, $Utf8) | ConvertFrom-Json
@@ -150,12 +161,12 @@ function Read-Settings {
     foreach ($k in 'aud', 'hall', 'stream') {
       $x = $p.settings.rooms.$k; if (-not $x) { continue }
       $script:Rooms[$k].out = ''; if ([string]$x.out -match '^(St/0|Mono/0|Mix/1?[0-9]|Mtrx/[0-3])$') { $script:Rooms[$k].out = [string]$x.out }
-      if ($null -ne $x.normal -and [int]$x.normal -ge -6000 -and [int]$x.normal -le 1000) { $script:Rooms[$k].normal = [int]$x.normal }
+      $n = $x.normal -as [int]; if ($null -ne $x.normal -and $null -ne $n -and $n -ge -6000 -and $n -le 1000) { $script:Rooms[$k].normal = $n }
     }
     $dir = [string]$p.settings.songsDir
-    if ($dir -and (Test-Path -LiteralPath $dir -PathType Container)) { $script:SongsDir = Get-SongRoot $dir }
-    if ([int]$p.settings.vmixPort -gt 0) { $script:VmixPort = [int]$p.settings.vmixPort }
-  } catch { Write-Host 'Could not read vMix settings from service.json; using this PC, port 8088.' }
+    $port = $p.settings.vmixPort -as [int]; if ($port -gt 0 -and $port -lt 65536) { $script:VmixPort = $port }
+    if ($dir -and (Test-Path -LiteralPath $dir -PathType Container)) { $script:SongsDir = Get-SongRoot $dir } elseif ($dir) { $script:SongsGone = $dir } # on a drive that is not plugged in, or moved
+  } catch { Write-Log "Reading the settings: $($_.Exception.Message)" }
 }
 
 # ---------- vMix ----------
@@ -207,9 +218,10 @@ function Get-VmixExe {
   foreach ($r in ${env:ProgramFiles(x86)}, $env:ProgramFiles, $env:ProgramW6432) { foreach ($n in 'vMix64.exe', 'vMix.exe') { if ($r) { $f = Join-Path $r "vMix\$n"; if (Test-Path -LiteralPath $f) { return $f } } } }
   return ''
 }
+function Test-VmixOpen { return @(Get-Process -Name 'vMix', 'vMix64' -ErrorAction SilentlyContinue).Count -gt 0 }
 function Open-Vmix {
   if ('127.0.0.1', 'localhost' -notcontains $script:VmixHost) { throw 'vMix is on another PC, so open it there.' }
-  if (@(Get-Process -Name 'vMix', 'vMix64' -ErrorAction SilentlyContinue).Count) { throw 'vMix is already open. If it is still loading, give it a minute. If not, check that its Web Controller is on.' }
+  if (Test-VmixOpen) { throw 'vMix is already open. If it is still loading, give it a minute. If not, check that its Web Controller is on.' }
   $exe = Get-VmixExe; if (-not $exe) { throw 'vMix was not found in its usual place. Open it from its own icon.' }
   if ($script:Preset -and (Test-Path -LiteralPath $script:Preset -PathType Leaf)) { Start-Process -FilePath $exe -ArgumentList "`"$($script:Preset)`"" -WorkingDirectory (Split-Path -Parent $exe) } else { Start-Process -FilePath $exe -WorkingDirectory (Split-Path -Parent $exe) }
   $script:VmixDownUntil = [DateTime]::MinValue; Watch-Front
@@ -520,7 +532,7 @@ function Read-PptState {
   $deck = Get-PptDeck $app
   if (-not $deck) { $script:GenDeck = ''; return $s }
   # A different file means new pictures, even when the slide number is the same.
-  if ([string]$deck.FullName -ne $script:GenDeck) { $script:GenDeck = [string]$deck.FullName; $script:ThumbGen = [Guid]::NewGuid().ToString('N'); $s.gen = $script:ThumbGen }
+  if ([string]$deck.FullName -ne $script:GenDeck) { $script:GenDeck = [string]$deck.FullName; $script:ThumbGen = [Guid]::NewGuid().ToString('N'); $s.gen = $script:ThumbGen; Clear-Thumbs }
   $s.open = $true
   $msg = Get-MessageDeck $app
   if ($msg) { $s.message = [string]$msg.Name; $s.messagePath = [string]$msg.FullName; $s.messageAt = Get-EditorSlide $msg }
@@ -649,6 +661,9 @@ function Invoke-PptOnce($b) {
   }
 }
 
+function Clear-Thumbs { # left open for weeks, the pictures of old slides would pile up
+  try { $old = [DateTime]::UtcNow.AddHours(-1); Get-ChildItem -LiteralPath $ThumbDir -Filter '*.png' -File | Where-Object { $_.LastWriteTimeUtc -lt $old } | Remove-Item -Force -ErrorAction SilentlyContinue } catch { }
+}
 function Get-SlidePicture([int]$n) {
   $deck = Get-PptDeck (Get-PptApp)
   if (-not $deck -or $n -lt 1 -or $n -gt [int]$deck.Slides.Count) { return $null }
@@ -931,7 +946,7 @@ function Update-Hall { # where the hall TV is can change, so it is looked up aga
 function Start-Hall {
   Update-Hall
   if (-not $script:HallRun -or [string]$script:HallRun.InvocationStateInfo.State -ne 'Running') {
-    $script:HallRun = [PowerShell]::Create(); [void]$script:HallRun.AddScript($HallScript).AddArgument($script:Hall); [void]$script:HallRun.BeginInvoke()
+    if ($script:HallRun) { $script:HallRun.Dispose() }; $script:HallRun = [PowerShell]::Create(); [void]$script:HallRun.AddScript($HallScript).AddArgument($script:Hall); [void]$script:HallRun.BeginInvoke()
   }
 }
 function Send-Hall($ctx) {
@@ -1583,8 +1598,12 @@ function Invoke-Scene($b) {
 # How everything is set when it works: the vMix preset and settings, the mixer and this dashboard.
 # Kept in the Backups folder, so it can be put back if someone changes the computer.
 $SafeDir = Join-Path $Root 'Backups'
+function Get-KeptFiles { return $PlanFile, $MixFile, $ScreenFile, $AppsFile }
+$KeptDirs = @{ Signs = (Join-Path $Root 'Signs'); Pamphlets = (Join-Path $Root 'Pamphlets') } # the pamphlets, schedules, signs and their pictures
+function Get-Kept([string]$dir) { if (Test-Path -LiteralPath $dir) { Get-ChildItem -LiteralPath $dir -File | Where-Object { '.json', '.jpg' -contains $_.Extension.ToLower() } } }
 function Test-Quiet {
   $x = ''; try { $x = Invoke-Vmix '' $false } catch { }
+  if (-not $x -and '127.0.0.1', 'localhost' -contains $script:VmixHost -and (Test-VmixOpen)) { throw 'vMix is open but not answering, so it could be live. Close vMix, or turn on its Web Controller, then try again.' }
   if ($x -match '<streaming[^>]*>\s*True') { throw 'You are live. End the stream first.' }
   if ($x -match '<recording[^>]*>\s*True') { throw 'vMix is recording. Stop the recording first.' }
   return $x
@@ -1609,7 +1628,8 @@ function Save-Safe($b) {
 }
 function Write-Safe($b, [string]$id, [string]$d) {
   $a = @{ id = $id; at = (Get-Date).ToString('o'); preset = ''; config = 0; mixer = 0; dash = $false; auto = ($b.auto -eq $true); notes = @() }
-  foreach ($f in $PlanFile, $MixFile, $ScreenFile, $AppsFile) { if (Test-Path -LiteralPath $f) { Copy-Item -LiteralPath $f -Destination $d; $a.dash = $true } }
+  foreach ($f in Get-KeptFiles) { if (Test-Path -LiteralPath $f) { Copy-Item -LiteralPath $f -Destination $d; $a.dash = $true } }
+  foreach ($k in $KeptDirs.Keys) { foreach ($f in @(Get-Kept $KeptDirs[$k])) { $to = Join-Path $d $k; if (-not (Test-Path -LiteralPath $to)) { [void](New-Item -ItemType Directory -Path $to) }; Copy-Item -LiteralPath $f.FullName -Destination $to; $a.dash = $true } }
   $x = ''; try { $x = Invoke-Vmix '' $false } catch { }
   if ($x) {
     $p = ''; try { $p = [string]([xml]$x).vmix.preset } catch { }
@@ -1629,7 +1649,7 @@ function Write-Safe($b, [string]$id, [string]$d) {
   return $a
 }
 function Restore-Safe($b) {
-  $d = Get-SafePath ([string]$b.id); $a = [IO.File]::ReadAllText((Join-Path $d 'about.json'), $Utf8) | ConvertFrom-Json; $x = Test-Quiet
+  $d = Get-SafePath ([string]$b.id); $a = [IO.File]::ReadAllText((Join-Path $d 'about.json'), $Utf8) | ConvertFrom-Json; $x = ''; if ([string]$b.part -eq 'config' -and (Test-VmixOpen)) { throw 'Close vMix first, then try again.' }; $x = Test-Quiet
   switch ([string]$b.part) {
     'preset' {
       $p = [string]$a.preset; $f = @(Get-ChildItem -LiteralPath $d -File -Filter 'preset.*')[0]
@@ -1643,7 +1663,7 @@ function Restore-Safe($b) {
     }
     'config' {
       if (-not [int]$a.config) { throw 'There are no vMix settings in that copy.' }
-      if ($x -or @(Get-Process -Name 'vMix', 'vMix64' -ErrorAction SilentlyContinue).Count) { throw 'Close vMix first, then try again.' }
+      if ($x) { throw 'Close vMix first, then try again.' }
       $n = 0; foreach ($r in @($a.paths)) {
         if ([string]$r -notmatch '^StudioCoast[^:]*[\\/]user\.config$' -or [string]$r -match '\.\.') { continue }
         $to = Join-Path $env:LOCALAPPDATA ([string]$r); $td = Split-Path -Parent $to; if (-not (Test-Path -LiteralPath $td)) { [void](New-Item -ItemType Directory -Path $td -Force) }
@@ -1667,8 +1687,16 @@ function Restore-Safe($b) {
     'dash' {
       if (-not $a.dash) { throw 'The dashboard is not in that copy.' }
       Test-CanReset # another window would save over it
-      foreach ($f in $PlanFile, $MixFile, $ScreenFile, $AppsFile) { $s = Join-Path $d (Split-Path -Leaf $f); if ((Test-Path -LiteralPath $s) -and -not (Test-Whole $s)) { throw 'That copy is damaged, so nothing was changed. Choose another one.' } }
-      foreach ($f in $PlanFile, $MixFile, $ScreenFile, $AppsFile) { $s = Join-Path $d (Split-Path -Leaf $f); if (Test-Path -LiteralPath $s) { Copy-Item -LiteralPath $s -Destination $f -Force } }
+      $put = @(); foreach ($f in Get-KeptFiles) { $put += , @((Join-Path $d (Split-Path -Leaf $f)), $f) }
+      # A pamphlet, schedule or picture made since then is never replaced. Only the ones that are gone come back.
+      foreach ($k in $KeptDirs.Keys) { foreach ($s in @(Get-Kept (Join-Path $d $k))) { $f = Join-Path $KeptDirs[$k] $s.Name; if ('signs.json', 'People.json' -contains $s.Name -or -not (Test-Path -LiteralPath $f)) { $put += , @($s.FullName, $f) } } }
+      $put = @($put | Where-Object { Test-Path -LiteralPath $_[0] })
+      foreach ($q in $put) { if ($q[0] -like '*.json' -and -not (Test-Whole $q[0])) { throw 'That copy is damaged, so nothing was changed. Choose another one.' } }
+      $was = Join-Path $d 'replaced'; if (-not (Test-Path -LiteralPath $was)) { [void](New-Item -ItemType Directory -Path $was) } # what was there, just in case
+      foreach ($q in $put) {
+        if (Test-Path -LiteralPath $q[1]) { Copy-Item -LiteralPath $q[1] -Destination $was -Force }
+        $to = Split-Path -Parent $q[1]; if (-not (Test-Path -LiteralPath $to)) { [void](New-Item -ItemType Directory -Path $to) }; Copy-Item -LiteralPath $q[0] -Destination $q[1] -Force
+      }
       $script:MixSet = $null; Read-ScreenSet; Use-NewPlan
       return 'The dashboard is back to the way it was.'
     }
@@ -1808,10 +1836,9 @@ function Get-MixerState {
 }
 
 function Set-MixerChannel($b) {
-  $n = [int]$b.n
-  if ($n -lt 0 -or $n -ge $MixerChannels) { throw 'There is no such mixer channel.' }
+  $n = Test-MixerNumber $b.n
   $on = 0; if ($b.on -eq $true) { $on = 1 }
-  if (-not $script:MixerHost) { throw 'Enter the mixer address in Settings.' }
+  if (-not $script:MixerHost) { throw 'Connect the mixer first.' }
   Connect-Mixer
   try { Send-Mixer "set MIXER:Current/InCh/Fader/On $n 0 $on`nget MIXER:Current/InCh/Fader/On $n 0`n" }
   catch { Close-Mixer; throw 'The mixer connection dropped. Check the mixer, then try again.' }
@@ -1828,6 +1855,12 @@ function Get-OutParts([string]$id) { # the main output, and AUX 9 to 20, are lef
 function Get-RoomLimit($room) { # never more than 6 dB over normal, or 0 dB when no normal is saved
   $max = 0; if ($null -ne $room.normal) { $max = [Math]::Min(1000, $room.normal + 600) }
   return $max
+}
+# The page shows each room out of 10. Each press is one number, and below 1 it is silent.
+function Get-RoomStep([int]$now, [int]$max, [string]$do) {
+  $one = [Math]::Max(-5800, $max - 1800)
+  if ($do -eq 'up') { if ($now -lt $one) { return $one }; return [Math]::Min($max, $now + 200) }
+  if ($now -le $one) { return -6000 }; return [Math]::Max($one, $now - 200)
 }
 function Get-RoomState {
   $list = @()
@@ -1850,8 +1883,8 @@ function Set-Room($b) {
     'on'  { $what = 'On'; $val = 1 }
     'off' { $what = 'On'; $val = 0 }
     'up'  { if ($now -ge $max) { throw 'That is as loud as it goes from here. Use the mixer to go higher.' }
-            $val = [Math]::Min($max, $now + 200); if ($now -lt -4000) { $val = [Math]::Min($max, -4000) } }
-    'down' { if ($now -le -6000) { return }; $val = [Math]::Max(-6000, $now - 200) }
+            $val = Get-RoomStep $now $max 'up' }
+    'down' { if ($now -le -6000) { return }; $val = Get-RoomStep $now $max 'down' }
     'normal' { if ($null -eq $r.normal) { throw 'Save the normal level in Settings first.' }; $val = [int]$r.normal }
     default { throw 'Unknown volume button.' }
   }
@@ -1932,7 +1965,7 @@ function Save-Upload($ctx) {
   $name = [IO.Path]::GetFileName($name.Replace('\', '/'))
   foreach ($c in [IO.Path]::GetInvalidFileNameChars()) { $name = $name.Replace([string]$c, '') }
   $name = ($name -replace '[<>:"/\\|?*]', '').Trim()
-  $ext = [IO.Path]::GetExtension($name).ToLower(); $stem = [IO.Path]::GetFileNameWithoutExtension($name).Trim()
+  $ext = [IO.Path]::GetExtension($name).ToLower(); $stem = [IO.Path]::GetFileNameWithoutExtension($name).Trim(); if ($stem.Length -gt 120) { $stem = $stem.Substring(0, 120).Trim() }
   if ('.pptx', '.ppsx', '.ppt' -notcontains $ext -or -not $stem -or $name.StartsWith('~$')) { throw 'Choose a PowerPoint file.' }
   if ($ctx.Request.ContentLength64 -gt 300MB) { throw 'That file is too large.' }
   $dir = $SlidesDir
@@ -2347,6 +2380,7 @@ function Invoke-Route($ctx) {
     return
   }
   if ($isPost -and $req.Headers['X-Dashboard'] -ne '1') { Send-Json $ctx @{ error = 'Not allowed.' } 403; return }
+  if ($get -and $path -eq '/api/live') { $live = Test-Live; Send-Json $ctx @{ live = $live } $(if ($live) { 423 } else { 200 }); return } # setup asks this, and will not run during a stream
   if ($get -and $path -match '^/apps/(.+)$') { Send-AppFile $ctx ([Uri]::UnescapeDataString($Matches[1])); return }
   $route = $req.HttpMethod + ' ' + $req.Url.AbsolutePath
   switch ($route) {
@@ -2382,7 +2416,7 @@ function Invoke-Route($ctx) {
     'GET /signs'      { Send-Page $ctx 'signs.html' }
     'GET /signs/show' { Send-Page $ctx 'signs.html' $true 'show' }
     'GET /api/signs'  { Send-Json $ctx (Get-SignState) }
-    'GET /api/signs/data' { $t = 'null'; if (Test-Path -LiteralPath $SignFile) { $t = [IO.File]::ReadAllText($SignFile, $Utf8) }; Send-Text $ctx 200 'application/json' $t }
+    'GET /api/signs/data' { Send-Text $ctx 200 'application/json' (Read-Whole $SignFile) }
     'POST /api/signs' { Save-Signs (Read-Body $ctx); Send-Json $ctx @{ ok = $true } }
     'POST /api/signs/show' { Show-Signs (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx @{ ok = $true } }
     'POST /api/signs/stop' { Stop-Signs '' ''; Send-Json $ctx @{ ok = $true } }
@@ -2395,19 +2429,14 @@ function Invoke-Route($ctx) {
     }
     'GET /pamphlet' { Send-Page $ctx 'pamphlet.html' }
     'GET /api/pamphlets' { Send-Json $ctx @{ list = @(Get-Pamphlets) } }
-    'GET /api/pamphlet'  {
-      $f = Get-PamFile ([string]$req.QueryString['date']); $t = 'null'
-      if (Test-Path -LiteralPath $f) { $t = [IO.File]::ReadAllText($f, $Utf8) }
-      Send-Text $ctx 200 'application/json' $t
-    }
+    'GET /api/pamphlet'  { Send-Text $ctx 200 'application/json' (Read-Whole (Get-PamFile ([string]$req.QueryString['date']))) }
     'POST /api/pamphlet' { Save-Pamphlet (Read-Body $ctx); Send-Json $ctx @{ ok = $true } }
     'POST /api/pamphlet/remove' { $f = Get-PamFile ([string](Read-Body $ctx | ConvertFrom-Json).date); if (Test-Path -LiteralPath $f) { Send-ToBin $f }; Send-Json $ctx @{ ok = $true } }
-    'GET /api/duties/people' { $t = 'null'; if (Test-Path -LiteralPath $PeopleFile) { $t = [IO.File]::ReadAllText($PeopleFile, $Utf8) }; Send-Text $ctx 200 'application/json' $t }
+    'GET /api/duties/people' { Send-Text $ctx 200 'application/json' (Read-Whole $PeopleFile) }
     'POST /api/duties/people' { Save-People (Read-Body $ctx); Send-Json $ctx @{ ok = $true } }
     'GET /api/duties' {
       $q = [string]$req.QueryString['month']; if (-not $q) { Send-Json $ctx @{ list = @(Get-Duties) }; break }
-      $f = Get-DutyFile $q; $t = 'null'; if (Test-Path -LiteralPath $f) { $t = [IO.File]::ReadAllText($f, $Utf8) }
-      Send-Text $ctx 200 'application/json' $t
+      Send-Text $ctx 200 'application/json' (Read-Whole (Get-DutyFile $q))
     }
     'POST /api/duties' { Save-Duties (Read-Body $ctx); Send-Json $ctx @{ ok = $true } }
     'POST /api/duties/remove' { $f = Get-DutyFile ([string](Read-Body $ctx | ConvertFrom-Json).month); if (Test-Path -LiteralPath $f) { Send-ToBin $f }; Send-Json $ctx @{ ok = $true } }
@@ -2451,10 +2480,10 @@ function Invoke-Route($ctx) {
     'GET /api/sermon'  { Send-Json $ctx (Get-Sermons) }
     'POST /api/sermon' { Send-Json $ctx (Save-Sermon (Read-Body $ctx | ConvertFrom-Json)) }
     'POST /api/upload' { Send-Json $ctx (Save-Upload $ctx) }
-    'GET /api/songs'  { Send-Json $ctx @{ songs = @($script:SongList); songsDir = $script:SongsDir; book = @($script:SongBook); lib = $script:SongLib } }
+    'GET /api/songs'  { Send-Json $ctx @{ songs = @($script:SongList); songsDir = $script:SongsDir; book = @($script:SongBook); lib = $script:SongLib; gone = $script:SongsGone } }
     'GET /api/folder/pick'  { Send-Json $ctx @{ state = $script:Pick.state; path = $script:Pick.path } }
     'POST /api/folder/pick' { Start-Pick; Send-Json $ctx @{ ok = $true } }
-    'POST /api/songs' { Read-Songs; Send-Json $ctx @{ ok = $true } }
+    'POST /api/songs' { Read-Settings; Read-Songs; Send-Json $ctx @{ ok = $true } }
     'POST /api/folder' {
       $dir = @{ slides = $SlidesDir; media = $MediaDir; songs = $script:SongsDir; program = $Root; signs = $SignDir; pamphlets = $PamDir; backups = $SafeDir }[[string](Read-Body $ctx | ConvertFrom-Json).which]
       if (-not $dir) { $dir = $SlidesDir }; if (-not (Test-Path -LiteralPath $dir)) { [void](New-Item -ItemType Directory -Path $dir) }
@@ -2463,10 +2492,7 @@ function Invoke-Route($ctx) {
     'GET /api/reset'  { Send-Json $ctx @{ undo = (Get-Undo) } }
     'POST /api/reset' { Send-Json $ctx (Invoke-Reset (Read-Body $ctx | ConvertFrom-Json)) }
     'POST /api/undo'  { Undo-Reset; Send-Json $ctx @{ ok = $true } }
-    'GET /api/plan' {
-      if (Test-Path -LiteralPath $PlanFile) { Send-Text $ctx 200 'application/json' ([IO.File]::ReadAllText($PlanFile, $Utf8)) }
-      else { Send-Text $ctx 200 'application/json' 'null' }
-    }
+    'GET /api/plan' { Send-Text $ctx 200 'application/json' (Read-Whole $PlanFile) }
     'POST /api/plan' {
       $raw = Read-Body $ctx
       [void](Read-Object $raw 'items')
@@ -2482,7 +2508,8 @@ function Invoke-Route($ctx) {
   }
 }
 
-foreach ($f in $PlanFile, $MixFile, $ScreenFile, $SignFile, $SermonFile, $AppsFile, $YtFile, $PeopleFile) { Repair-Whole $f }
+Repair-Whole $PlanFile (@(Join-Path $AppDir 'service before update.json') + @(Get-ChildItem -LiteralPath $SafeDir -Directory -ErrorAction SilentlyContinue | Sort-Object Name -Descending | ForEach-Object { Join-Path $_.FullName 'service.json' }))
+foreach ($f in $MixFile, $ScreenFile, $SignFile, $SermonFile, $AppsFile, $YtFile, $PeopleFile) { Repair-Whole $f }
 Read-Settings
 Read-ScreenSet
 Get-ChildItem -LiteralPath $ThumbDir -File | Where-Object { -not ($Resume -and $_.Name -eq 'run.json') } | Remove-Item -Force -ErrorAction SilentlyContinue
@@ -2513,7 +2540,7 @@ Write-Host ''
 if ($Resume) { Write-Log 'Service Dashboard stopped by itself and was started again.'; Read-Run; $script:ResumeBy = [DateTime]::UtcNow.AddSeconds(90) }
 elseif (-not $NoBrowser) {
   Initialize-Updates; Open-Dashboard ($url + 'open?t=' + (New-Ticket)); Watch-Front
-  if ($script:OpenVmix -and -not @(Get-Process -Name 'vMix', 'vMix64' -ErrorAction SilentlyContinue).Count) { try { Open-Vmix } catch { Write-Log "Opening vMix: $($_.Exception.Message)" } }
+  if ($script:OpenVmix -and -not (Test-VmixOpen)) { try { Open-Vmix } catch { Write-Log "Opening vMix: $($_.Exception.Message)" } }
 }
 
 Read-Songs # done while the window is opening, and every time it starts, so new songs are found

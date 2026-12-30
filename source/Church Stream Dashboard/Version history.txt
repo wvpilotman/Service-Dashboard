@@ -1,6 +1,21 @@
 SERVICE DASHBOARD - VERSION HISTORY
 Built by Blue Ridge Communications
 
+VERSION 1.31.0 - December 30, 2026
+  - Safe copy: it now holds your signs, pamphlets and duties schedules too. Putting a copy
+    back keeps what it replaced, and never replaces a newer pamphlet.
+  - Damaged files: if the PC loses power while saving, the dashboard goes back to the last
+    good copy by itself.
+  - Songs: if the songs folder cannot be found, such as when its drive is unplugged, the
+    checklist says so and your songs stay in the order. In Set up, song search comes first.
+  - Volume: every press of - or + is one number, all the way down to off.
+  - Mixer: it can be connected before Stream is set up. Scene names no longer overlap Recall.
+  - Pamphlet and Signs: they tell you if they are already open in another window, and pressing
+    buttons quickly no longer trips them up.
+  - Updates: setup will not run while the church is live. A reset, update or restore also waits
+    if vMix is open but not answering.
+  - Many small fixes to wording, spacing and keys.
+
 VERSION 1.30.0 - December 29, 2026
   - Songs by number: type a song's number in Set up, or press Song by number during the
     service. If its slides are in "1 - READY TO USE\Slides", they open on the projector. If

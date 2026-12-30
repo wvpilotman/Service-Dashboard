@@ -1,6 +1,7 @@
 // Service Dashboard.exe - starts the local helper, which opens the home screen.
 //   (nothing)   start, or reopen the window if it is already running; stays to restart the helper if it crashes
 //   /running    exit 0 if it is running, 1 if not
+//   /live       exit 1 if it is streaming now, 0 if not
 //   /stop       ask it to close, exit 0 once it has
 //   /stage and /number are in stage.h
 #include <windows.h>
@@ -45,11 +46,11 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE p, PWSTR args, int show) {
   if (extra(h)) return 0;
   // /api/apps answers 200 in versions before 1.7
   if (wcsstr(args, L"/running")) return ask(L"GET", L"/api/hello") == 200 || ask(L"GET", L"/api/apps") == 200 ? 0 : 1;
-  const wchar_t *stop = wcsstr(args, L"/stop");
-  if (stop) {
-    const wchar_t *q = wcschr(stop, L'"'); // /stop "folder"
-    const wchar_t *f = q ? q + 1 : stop + 5; while (!q && *f == L' ') f++;
+  const wchar_t *stop = wcsstr(args, L"/stop"), *live = wcsstr(args, L"/live");
+  if (live || stop) { // followed by "folder"
+    const wchar_t *w = live ? live : stop, *q = wcschr(w, L'"'), *f = q ? q + 1 : w + 5; while (!q && *f == L' ') f++;
     if (*f) { wchar_t d[MAX_PATH]; wcsncpy(d, f, MAX_PATH - 1); d[MAX_PATH - 1] = 0; wchar_t *e = q ? wcschr(d, L'"') : NULL; if (e) *e = 0; key(d); }
+    if (live) return ask(L"GET", L"/api/live") == 423;
     // Its last act is to delete its key file, so that is watched; older copies are asked over the web.
     int had = keyFile[0] && GetFileAttributesW(keyFile) != INVALID_FILE_ATTRIBUTES;
     ask(L"POST", L"/api/quit");

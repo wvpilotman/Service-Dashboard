@@ -329,7 +329,7 @@ nav button[aria-pressed=true]{color:var(--blue);box-shadow:inset 0 3px var(--blu
 .slide-nav button{min-height:66px;border-radius:14px}
 #notesec{background:var(--panel);border-radius:14px;padding:2px 16px}
 
-#ord-b{display:flex;gap:6px;margin:0 0 10px}#ord-b button{flex:1;padding:9px 6px;font-size:14px;white-space:nowrap}#b-restart{color:var(--soft)}#numdlg{width:min(600px,calc(100vw - 24px));padding:24px 26px}#numdlg h2{font-size:26px;margin:0 0 10px}#num-q{font:600 30px var(--num);min-height:64px}#num-l{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px;max-height:46vh;overflow:auto}#num-l li{display:flex;align-items:center;gap:8px;background:var(--raise);border-radius:12px;padding:10px 12px}#num-l b{font:600 22px var(--num);min-width:52px}#num-l li button{background:var(--panel)}#num-l li button.key{background:var(--blue)}#num-l .grow{line-height:1.25}#num-l .grow span{display:block}#num-l .msg{background:none;padding:4px 0;color:var(--soft)}#ordersec .head{gap:2px}#ordersec .head h2{white-space:nowrap}#ordersec .head button{padding-left:9px;padding-right:9px}#mics small,#inputs small{font-size:13.5px}#s-next.dim{opacity:.38!important}
+#ord-b{display:flex;gap:6px;margin:0 0 10px}#ord-b button{flex:1;padding:9px 6px;font-size:14px;white-space:nowrap}#b-restart{color:var(--soft)}#wz-body .drop~p{margin-top:16px}#wiz .drop.slim{min-height:0;padding:14px;margin-top:18px}#wiz .drop.slim b{font-size:17px}#numdlg{width:min(600px,calc(100vw - 24px));padding:24px 26px}#numdlg h2{font-size:26px;margin:0 0 10px}#num-q{font:600 30px var(--num);min-height:64px}#num-l{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px;max-height:46vh;overflow:auto}#num-l li{display:flex;align-items:center;gap:8px;background:var(--raise);border-radius:12px;padding:10px 12px}#num-l b{font:600 22px var(--num);min-width:52px}#num-l li button{background:var(--panel)}#num-l li button.key{background:var(--blue)}#num-l .grow{line-height:1.25}#num-l .grow span{display:block}#num-l .msg{background:none;padding:4px 0;color:var(--soft)}#ordersec .head{gap:2px}#ordersec .head h2{white-space:nowrap}#ordersec .head button{padding-left:9px;padding-right:9px}#mics small,#inputs small{font-size:13.5px}#s-next.dim{opacity:.38!important}
 #s-next:disabled{background:var(--raise);color:var(--soft);opacity:1;font-weight:400}
 #hero:has(#after[hidden])>#notesec{grid-column:1/-1}
 #hero:has(#after[hidden])>.curwrap{grid-column:1/-1;width:72%;justify-self:center}
@@ -437,7 +437,6 @@ dialog .sec>div:not(.two){display:grid;gap:12px;padding:2px 0 20px}
 #camflag{position:absolute;inset:0;border-radius:inherit;overflow:hidden;background:#000}#camflag[hidden]{display:none}#camflag svg,#camflag img{width:100%;height:100%;object-fit:cover;display:block;border-radius:12px}#camflag span{position:absolute;left:14px;bottom:14px;background:#0c1316e0;color:#fff;border-radius:20px;padding:7px 14px;font-weight:600}
 #wz-body .drop{width:100%;min-height:104px;border:2px dashed var(--blue);background:color-mix(in srgb,var(--blue) 10%,var(--bg));border-radius:16px;display:grid;place-content:center;gap:4px;text-align:center}
 #wz-body .drop b{font-size:22px}#wz-body .drop span{color:var(--soft);font-size:15px}#wz-body .drop:hover,#wz-body .drop.over{background:color-mix(in srgb,var(--blue) 24%,var(--bg))}
-#wz-body .or{margin:18px 0 8px;font-size:16px;color:var(--soft)}
 html:not(.simple) .tvhead .row{flex-wrap:wrap}
 .ytsteps{margin:10px 0 0;padding-left:22px;display:grid;gap:12px}.ytsteps a{color:var(--blue)}#yt-on,#yt-off{display:block}#yt-on[hidden],#yt-off[hidden]{display:none}#yt-on button{margin-top:10px}#yt-msg{color:var(--warn);min-height:1.3em;margin:0}#wz-ytn{margin:-8px 0 0!important}#wz-ytn button{min-height:0;padding:0;font-size:14px}
 #b-view{background:none;display:flex;align-items:center;gap:7px;min-width:0!important;cursor:default}#b-view[hidden]{display:none}#b-view::before{display:none!important}#b-view b{font-variant-numeric:tabular-nums}
@@ -624,7 +623,7 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
   <details class="sec" name="sec"><summary>Stream Deck</summary><div><p class="soft">For each button, add a Website action in the Stream Deck app, paste its link, and turn on the background request option. Button pictures are in the Stream Deck buttons folder. Keep this dashboard open and visible.</p>
     <ul class="flist" id="o-deck"></ul></div></details>
   <details class="sec" name="sec"><summary>Keyboard</summary><div><p class="soft">Space, right arrow or Page Down: next slide. Left arrow or Page Up: back. N: next part. B: blank the projector.</p></div></details>
-  <div class="foot"><span id="ver">Version 1.30.0</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
+  <div class="foot"><span id="ver">Version 1.31.0</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
 </form></dialog>
 <dialog id="ckdlg" aria-labelledby="ck-h"><h2 id="ck-h"></h2><ul class="ytests" id="ck-l"></ul><div id="ck-cams"></div><div class="foot"><button id="ck-again">Check again</button><button class="key" id="ck-done">Done</button></div></dialog>
 <dialog id="testdlg" aria-labelledby="test-h"><h2 id="test-h">Start test mode?</h2><p>Run a whole service with the real projector, hall TV, cameras, sound and PowerPoints. <b>Nothing is streamed or recorded.</b> The Go live button only pretends.</p><p class="soft">When you end the test, the service order starts over. It also ends if you close the dashboard, or after three hours.</p><p id="test-err" role="alert" class="missing"></p><div class="foot"><button id="test-no">Cancel</button><button class="key" id="test-yes">Start test mode</button></div></dialog>
@@ -741,7 +740,7 @@ let saving = null, saveMore = false, saveRetry = 0;
 async function savePlan() { // one at a time, always ending with the newest, and tried again if it fails
   if (!planLoaded) { toast('Not saved: the saved service has not loaded yet.'); return; }
   if (saving) { saveMore = true; return saving; }
-  clearTimeout(saveRetry); let bad = '';
+  clearTimeout(saveRetry); let bad = ''; const seen = new Set(); plan.settings.names = Object.fromEntries(Object.entries(S().names || {}).filter(([t]) => t && !seen.has(t.toLowerCase()) && seen.add(t.toLowerCase())));
   saving = (async () => { do { saveMore = false; bad = ''; try { await call('POST', '/api/plan', plan); } catch (e) { bad = e.message; } } while (saveMore && !bad); })();
   await saving; saving = null; if (bad) { toast('Not saved yet. ' + bad); saveRetry = setTimeout(savePlan, 3000); }
 }
@@ -801,9 +800,9 @@ async function openSermon(name) { if (await slide('open', name)) { choosing = tr
 const pollP = once('p', async () => { try { ppt = await call('GET', '/api/ppt'); pptErr = ''; if (DASHBOARD_LIVE) sawTest(!!ppt.test); if (ppt.show && !ppt.song) msgSlide = ppt.slide; keepSermon(); } catch (e) { pptErr = e.message; } drawSlides(); drawLooks(); drawOrder(); drawTop(); tellTv(); if ($('overdlg').open) drawOver(); });
 const pollM = once('m', async () => { try { mix = await call('GET', '/api/mixer'); mixErr = ''; } catch (e) { mixErr = e.message; } drawMics(); drawMics2(); drawRooms(); if (sy?.step === 'sound') drawRoomForms(); });
 async function loadSongs() { try { files = { ...files, ...await call('GET', '/api/songs') }; refreshBook(); } catch {} }
-// Songs chosen by number follow the folder. One that was only a title gets its slides once they are ready.
+// Songs chosen by number follow the folder, but a folder that is missing for now does not turn them into titles. One that was only a title gets its slides once they are ready.
 function refreshBook() {
-  if (!planLoaded || !files.book.length) return; let n = 0; const fix = c => { if (!isSong(c) || !c.book) return; const l = files.book.filter(b => String(b.n) === c.num), b = l.find(b => b.f === c.file) || l[0]; if (!b) return; if (b.f !== c.file) { c.file = b.f; n++; } };
+  if (!planLoaded || !files.book.length || files.gone) return; let n = 0; const fix = c => { if (!isSong(c) || !c.book) return; const l = files.book.filter(b => String(b.n) === c.num), b = l.find(b => b.f === c.file) || l[0]; if (!b) return; if (b.f !== c.file) { c.file = b.f; n++; } };
   plan.items.forEach((c, i) => { if (i !== cue) fix(c); }); for (const x of Object.values(plan.saved || {})) x.items?.forEach(fix); if (n) { drawPlan(); drawOrder(); savePlan(); }
 }
 const bookOf = b => ({ file: b.f, song: b.t, num: String(b.n), book: 1 }), bookTag = b => `<span class="soft small">${b.f ? 'Slides' : 'Number and title'}</span>`;
@@ -849,6 +848,7 @@ function checks() {
     ...(!off && !techInput() ? [[false, '', 'The technical difficulties picture is not in vMix', 'addtech', 'Add it']] : []),
     ...(S().mixerHost ? [[mix?.set && !mixErr, 'Mixer is connected', mixErr || 'The mixer is not connected', 'set', 'Settings']] : []),
     ...(vm?.tv ? [[vm.tv === 'True', 'Hall TV is on', 'The hall TV is off in vMix', 'tvon', 'Turn it on']] : []),
+    ...(files.gone ? [[false, '', `The songs folder was not found: ${files.gone}. Plug in its drive, or choose it again`, 'songdir', 'Choose folder']] : []),
     ...(miss.length ? [[false, '', 'Not in vMix: ' + miss.map(nick).join(', '), 'setup', 'Fix']] : [])];
 }
 const TITLE = document.title;
@@ -1162,7 +1162,7 @@ let msgSlide = 0; // where the message was, in case its slides close unexpectedl
 let stuck = -1, lastBad = '';
 // The song's own file, or the same song somewhere else in the songs folder if it was moved or renamed.
 function songFile(c) {
-  const flat = f => f.replace(/\\/g, '/').toLowerCase(), l = files.songs; if (!l.length || l.includes(c.file)) return c.file;
+  if (!c.file) return ''; const flat = f => f.replace(/\\/g, '/').toLowerCase(), l = files.songs; if (!l.length || l.includes(c.file)) return c.file;
   const same = l.find(f => flat(f) === flat(c.file)); if (same) return same;
   const base = f => flat(f).split('/').pop(), me = songName(c.file), t = plain(me.t), hit = l.filter(f => base(f) === base(c.file)), by = hit.length ? hit : l.filter(f => { const s = songName(f); return plain(s.t) === t && (!me.n || !s.n || s.n === me.n); });
   return by[0] || '';
@@ -1292,6 +1292,7 @@ let vmOpening = 0;
 function fix(f) {
   const rm = f.match(/^(aud|hall)-(on|normal)$/); if (rm) return room_(rm[1], rm[2]);
   if (f === 'vmix') return openVmix(); if (f === 'tvon') return v('FullscreenOn');
+  if (f === 'songdir') return pickFolder(null, t => t && toast(t));
   if (f === 'sayoff') return sayTo('');
   if (f === 'signs-stop') return send('/api/signs/stop', {}).then(pollP);
   if (f === 'line') return lineIn() && v('AudioOn', { Input: lineIn().key });
@@ -1404,13 +1405,13 @@ $('re-yes').onclick = () => { $('redlg').close(); if (vm?.live) return toast('Yo
 const askTest = () => { $('test-err').textContent = vm?.live && !testOn ? 'You are live now. End the stream before testing.' : ''; $('test-yes').disabled = !!vm?.live; $('testdlg').showModal(); };
 $('b-test').onclick = () => testOn ? endTest() : askTest(); $('b-endtest').onclick = () => endTest(); $('test-no').onclick = () => $('testdlg').close(); $('test-yes').onclick = startTest; drawTest();
 if (!DASHBOARD_LIVE && PAGE !== 'practice') $('b-test').hidden = true;
-$('wz-body').addEventListener('click', e => { if (e.target.dataset.z === 'test') askTest(); });
+$('wz-body').addEventListener('click', e => { if (e.target.dataset.z === 'test') askTest(); if (e.target.dataset.z === 'songdir') fix('songdir'); });
 // Names often change once the service has started, so they can be changed from the Service page at any time.
 $('b-who').onclick = () => {
   const near = Math.max(0, cue), rows = plan.items.map((c, i) => [c, i]).filter(([c]) => !isSong(c) && c.show !== 'welcome');
   $('roster').innerHTML = plan.roster.map(n => `<option value="${esc(n)}">`).join('');
-  const box = (id, t, val, now) => `<label class="${now ? 'now' : ''}"><span>${esc(t)}${now ? ' <b>Now</b>' : ''}</span><input list="roster" data-who="${id}" value="${esc(val)}" autocomplete="off"></label>`;
-  $('who-l').innerHTML = box('leader', 'Song Leader', plan.leader, isSong(plan.items[cue] || {})) + rows.map(([c, i]) => c.show === 'message' ? `<label class="${i === cue ? 'now' : ''}"><span>${esc(c.title)}${i === cue ? ' <b>Now</b>' : ''}</span><select data-who="speaker">${plan.preachers.map((p, k) => `<option value="${k}" ${k === plan.welcome.who ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>` : box(i, c.title, c.who || '', i === cue)).join('');
+  const box = (id, t, val, now, hint = '') => `<label class="${now ? 'now' : ''}"><span>${esc(t)}${now ? ' <b>Now</b>' : ''}</span><input list="roster" data-who="${id}" value="${esc(val)}" placeholder="${esc(hint)}" autocomplete="off"></label>`;
+  $('who-l').innerHTML = box('leader', 'Song Leader', plan.leader, isSong(plan.items[cue] || {})) + rows.map(([c, i]) => c.show === 'message' ? `<label class="${i === cue ? 'now' : ''}"><span>${esc(c.title)}${i === cue ? ' <b>Now</b>' : ''}</span><select data-who="speaker">${plan.preachers.map((p, k) => `<option value="${k}" ${k === plan.welcome.who ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>` : box(i, c.title, c.who || '', i === cue, GIVE.test(c.title) ? partWho(c) : '')).join('');
   $('whodlg').showModal(); const at = rows.find(([, i]) => i >= near)?.[1], f = $('who-l').querySelector(`[data-who="${at}"]`); if (f) { f.scrollIntoView({ block: 'center' }); f.focus(); f.select?.(); }
 };
 $('who-no').onclick = () => $('whodlg').close();
@@ -1623,13 +1624,16 @@ $('w-who').onchange = e => { plan.welcome.who = +e.target.value; fillWelcome(); 
 $('w-x').oninput = e => { plan.preachers[plan.welcome.who].x = +e.target.value; keepWelcome(); };
 $('w-photo').onclick = () => $('w-file').click();
 $('w-nophoto').onclick = () => { plan.preachers[plan.welcome.who].photo = ''; fillWelcome(); keepWelcome(); };
+const smallPhoto = i => { // twice the size it is ever shown, so the plans stay quick to save
+  const k = Math.min(1, 900 / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = i.width * k; c.height = i.height * k;
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(i, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .85);
+};
+async function shrinkPhotos() { let n = 0; for (const p of plan.preachers) if (p.photo?.length > 500000) { const i = await pic(p.photo); if (i) { p.photo = smallPhoto(i); n++; } } if (n) { fillWelcome(); savePlan(); } }
 $('w-file').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   const url = URL.createObjectURL(f), i = await pic(url); URL.revokeObjectURL(url); delete photoCache[url];
   if (!i) return toast('That photo could not be opened. Try a JPG or PNG.');
-  const k = Math.min(1, 1400 / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = i.width * k; c.height = i.height * k;
-  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(i, 0, 0, c.width, c.height);
-  plan.preachers[plan.welcome.who].photo = c.toDataURL('image/jpeg', .85); fillWelcome(); keepWelcome();
+  plan.preachers[plan.welcome.who].photo = smallPhoto(i); fillWelcome(); keepWelcome();
   if (wz?.step === 'speak') drawWiz();
 };
 
@@ -1764,7 +1768,7 @@ function fullChecks() {
     ...(lineIn() && vm && !vmErr && camSound().length ? [[false, '', `${camSound().map(i => nick(i.title)).join(' and ')} is also sending its own sound, which can echo`, 'camsound', 'Turn it off', 1]] : []),
     ...(!f ? [[null, '', 'Checking the internet and this PC\u2026']] : f.err ? [[false, '', f.err]] : [
       ...(plan.stream ? [[f.net === 'ok', 'YouTube can be reached', f.net === 'blocked' ? 'The internet works, but this network blocks streaming to YouTube' : 'No internet. Check the network cable and the router']] : []),
-      [!low.length, 'There is room to record' + (f.disks?.length ? ` (${Math.min(...f.disks.map(d => d.free))} GB free)` : ''), low.map(d => `Drive ${d.name} has only ${d.free} GB free, so the recording may stop`).join('. ')],
+      [!low.length, 'There is room on the disk' + (f.disks?.length ? ` (${Math.min(...f.disks.map(d => d.free))} GB free)` : ''), low.map(d => `Drive ${d.name} is nearly full, with ${d.free} GB free. Clear some room`).join('. '), '', '', 1],
       ...((S().screens || 0) > f.screens ? [[false, '', `Only ${f.screens} ${f.screens === 1 ? 'screen is' : 'screens are'} connected. There are usually ${S().screens}`]] : []),
       ...(f.battery ? [[false, '', 'This PC is running on its battery. Plug it in']] : []),
       ...(f.restart ? [[false, '', 'Windows wants to restart for an update. Do it now if there is time, or wait until after the service', '', '', 1]] : [])]),
@@ -1840,7 +1844,7 @@ function openWiz(o) {
   loadFiles(); send('/api/songs', {}).then(loadSongs).then(() => { if (wz?.step === 'songs') wzHits(); }); drawWiz(); drawTop();
 }
 function closeWiz() { wz = null; document.body.classList.remove('wizard'); $('wiz').hidden = true; $('stats').inert = false; $('wz-body').innerHTML = ''; drawOrder(); drawPlan(); fillWelcome(); drawTop(); }
-function wzHits() { const h = $('wz-hits'); if (h) h.innerHTML = wz.q ? hitsFor(wz.q) : ''; if ($('wz-n')) $('wz-n').textContent = files.songs.length ? (files.lib ? files.book.length : files.songs.length).toLocaleString() + ' songs to search' : 'No song files found yet. Choose the songs folder in Settings.'; }
+function wzHits() { const h = $('wz-hits'); if (h) h.innerHTML = wz.q ? hitsFor(wz.q) : ''; if ($('wz-n')) put2($('wz-n'), files.songs.length ? (files.lib ? files.book.length : files.songs.length).toLocaleString() + ' songs to search' : `${files.gone ? 'The songs folder was not found.' : 'No song PowerPoints were found yet, so songs show their number and title.'} <button class="quiet" data-z="songdir">Choose the songs folder</button>`); }
 function wzChosen() {
   const m = plan.items.indexOf(splitPart()), l = plan.items.map((c, i) => [c, i]).filter(([c]) => isSong(c));
   const after = i => { const p = plan.items.slice(0, i).findLast(x => !isSong(x)); return plan.current === 'am' && p && p.show !== 'welcome' && p.show !== 'message' ? `<span class="soft small">after ${esc(p.title)}</span>` : ''; };
@@ -1897,11 +1901,11 @@ function drawWiz() {
       <label>${cap} name<input id="wz-title" value="${esc(w.title)}" autocomplete="off"></label><label>Scripture, if there is one<input id="wz-ref" value="${esc(w.ref)}" placeholder="Such as 1 Timothy 6:11-21" autocomplete="off"></label>
       ${plan.preachers[w.who] ? `<button class="quiet" id="wz-photo">${plan.preachers[w.who].photo ? 'Change photo' : 'Add a photo'}</button>` : ''}${plan.stream ? `<label>YouTube name<input id="wz-yt" maxlength="100" value="${esc(plan.ytName || '')}" placeholder="${esc(ytAuto())}" autocomplete="off"></label><p class="small soft" id="wz-ytn">${yt?.connected ? 'Set by itself when you go live. Type here only to change it.' : '<button class="quiet" id="wz-ytc">Copy the name</button> or connect YouTube in Settings to set it by itself.'}</p>` : ''}<p id="wz-err" role="alert"></p></div><div><canvas id="wz-pic" width="960" height="540" role="img" aria-label="Welcome slide"></canvas><p class="small soft">This is the welcome slide.</p></div></div>`,
     serve: () => `<h2>Who is serving?</h2><p class="soft">These come from the pamphlet or the monthly schedule. Leave a name blank if you do not know it yet.</p>${plan.current !== 'wed' && DASHBOARD_LIVE ? '<p><button id="wz-pam">Fill the blanks from the Pamphlet app</button></p>' : ''}<div class="zserve">${servingRows(true)}</div>`,
-    songs: () => `<h2>Which songs?</h2>${splitPart() ? `<div class="kinds two2">${[['before', 'Before the ' + word], ['after', 'After the ' + word]].map(([k, t]) => `<button data-where="${k}" aria-pressed="${k === wz.where}">${t}</button>`).join('')}</div>` : ''}<button class="drop" data-pick="song"><b>Choose the song PowerPoints</b><span>Pick several at once, or drop them here</span></button><input type="file" id="wz-file" data-kind2="song" accept=".pptx,.ppsx,.ppt" multiple hidden><div id="wz-find"><p class="or">Or find a song already on this PC</p><input id="wz-q" type="search" placeholder="Type a song title or number" aria-label="Find a song" autocomplete="off"><p class="small soft" id="wz-n"></p><ul id="wz-hits"></ul></div><div id="wz-list"></div>`,
+    songs: () => `<h2>Which songs?</h2>${splitPart() ? `<div class="kinds two2">${[['before', 'Before the ' + word], ['after', 'After the ' + word]].map(([k, t]) => `<button data-where="${k}" aria-pressed="${k === wz.where}">${t}</button>`).join('')}</div>` : ''}<div id="wz-find"><input id="wz-q" type="search" placeholder="Type a song number or title" aria-label="Find a song" autocomplete="off"><p class="small soft" id="wz-n"></p><ul id="wz-hits"></ul></div><div id="wz-list"></div><button class="drop slim" data-pick="song"><b>Add a song PowerPoint from somewhere else</b><span>Pick several at once, or drop them here</span></button><input type="file" id="wz-file" data-kind2="song" accept=".pptx,.ppsx,.ppt" multiple hidden>`,
     slides: () => `<h2>${wz.need !== undefined ? `Choose the ${word} PowerPoint` : isWed() ? 'Is there a PowerPoint?' : `Open the ${word} PowerPoint`}</h2>${isWed() && wz.need === undefined ? `<p class="soft">Only if the teacher has one. Without it, the projector shows the Bible Study slide.</p>${plan.sermon ? '<p><button data-wedno="1">Do not use a PowerPoint</button></p>' : ''}` : ''}${wz.need !== undefined ? `<p class="soft">It is not open${plan.sermon ? `, and ${esc(sermonName())} was not found` : ''}. Choose it here, press Done, then press the big button again.</p>` : ''}<div id="wz-msg"></div><button class="drop" data-pick="sermon"><b>Choose the ${word} PowerPoint</b><span>Or drop it here. You can also open it in PowerPoint yourself</span></button><input type="file" id="wz-file" data-kind2="sermon" accept=".pptx,.ppsx,.ppt"  hidden>${files.slides.length ? `<p>Or choose one from the Slides folder:</p><ul class="flist">${files.slides.slice(0, 6).map(f => `<li><span class="grow cut">${esc(f.name)}</span><button data-open="${esc(f.name)}">Open</button></li>`).join('')}</ul>` : ''}<button class="quiet" data-folder="slides">Open the Slides folder</button>${isWed() ? '' : '<p class="soft">Not here yet? Press Finish. You will be reminded before the service.</p>'}`
   }[wz.step];
   $('wz-body').innerHTML = body(); $('wiz').scrollTop = 0; wzFoot();
-  if (wz.step === 'speak') paintWelcome(); if (wz.step === 'songs') { wzHits(); wzChosen(); } if (wz.step === 'slides') drawSlides();
+  if (wz.step === 'speak') paintWelcome(); if (wz.step === 'songs') { wzHits(); wzChosen(); $('wz-q').focus({ preventScroll: true }); } if (wz.step === 'slides') drawSlides();
 }
 function wzGo(k) { wz.step = k; drawWiz(); }
 async function showWelcome() { // the finished welcome slide on the projector and hall TV
@@ -2101,7 +2105,7 @@ const TOUR = [
   { s: nextBtn, t: 'Set up comes first', x: 'Stream will not run a service until it is set up. Press <b>Set it up</b>.', w: () => wz?.step === 'speak' },
   { s: '#wiz', t: 'Who is speaking', x: 'This makes the welcome slide. It is filled in for you here. Look it over, then press <b>Next</b>.', w: () => wz?.step === 'serve' },
   { s: '#wiz', t: 'Who is serving', x: 'At church these fill in from the Pamphlet app. The names go on the slides, and the passage brings up its own words. Press <b>Next</b>.', w: () => wz?.step === 'songs' },
-  { s: '#wz-find', t: 'Add a song', x: 'Type <b>grace</b> in the search box, then tap a song under it. At church you can also choose PowerPoint files with the big box.', w: () => plan.items.filter(isSong).length > tourBase, p: () => { tourBase = plan.items.filter(isSong).length; $('wz-q')?.focus({ preventScroll: true }); } },
+  { s: '#wz-find', t: 'Add a song', x: 'Type a song\u2019s number or part of its title. For now, type <b>grace</b>, then tap a song under it.', w: () => plan.items.filter(isSong).length > tourBase, p: () => { tourBase = plan.items.filter(isSong).length; $('wz-q')?.focus({ preventScroll: true }); } },
   { s: nextBtn, t: 'Song added', x: 'If the songs are not known yet, there is a button for that too. Press <b>Next</b>.', w: () => wz?.step === 'slides' },
   { s: nextBtn, t: 'The sermon PowerPoint', x: 'The minister can add it from the home screen, so it is often here already. If not, press the big box or drop the file on it. On Wednesday this step is optional. Press <b>Finish</b>.', w: () => !wz },
   { s: '#ordersec', t: 'The service order', x: 'Every part of the service, from top to bottom. The red line shows what is live streamed. A finished part gets a check. Tap the check to mark it not done. <b>Start service over</b> goes back to the first part and keeps the songs and names.' },
@@ -2238,14 +2242,14 @@ function openSettings(at) {
   $('o-mics').innerHTML = (mix?.ch || []).map(c => `<label class="check"><input type="checkbox" data-n="${c.n}" ${micShown(c) ? 'checked' : ''}><span class="cut">${esc(micName(c))}</span></label>`).join('');
   drawRoomForms(); $('dlg').returnValue = ''; $('dlg').showModal(); $('dlg').scrollTop = 0; if (at === 'mixer') { $('o-tf').open = true; $('o-mix').focus(); }
 }
-const songsSay = () => files.lib ? `${files.songs.length.toLocaleString()} songs have slides ready. ${files.book.filter(b => !b.f).length.toLocaleString()} more show their number and title. In ${files.songsDir}` : `${files.songs.length.toLocaleString()} song files found in ${files.songsDir}`;
-async function pickFolder(box, say) { // a Windows box opens, and this waits for it
+const songsSay = () => files.gone ? `Not found: ${files.gone}. Plug in its drive, or choose it again.` : files.lib ? `${files.songs.length.toLocaleString()} songs have slides ready. ${files.book.filter(b => !b.f).length.toLocaleString()} more show their number and title. In ${files.songsDir}` : `${files.songs.length.toLocaleString()} song files found in ${files.songsDir}`;
+async function pickFolder(box, say) { box ||= { value: '' }; // a Windows box opens, and this waits for it
   if (!DASHBOARD_LIVE) return say('At church, a Windows box opens to choose it.');
   try {
     await call('POST', '/api/folder/pick', {}); say('Choose it in the box that opened. It may be behind this window.'); let r;
     do { await new Promise(ok => setTimeout(ok, 500)); r = await call('GET', '/api/folder/pick'); } while (r.state === 'open');
     if (r.state === 'bad') return say('The box did not open. Paste the folder\u2019s address instead.'); if (r.state !== 'done') return say('');
-    box.value = r.path; plan.settings.songsDir = r.path; await savePlan(); await loadSongs(); plan.settings.songsDir = box.value = files.songsDir; savePlan(); $('o-songs-n').textContent = songsSay(); say(files.songs.length ? 'Saved' : 'Saved, but there are no PowerPoint files in it.'); drawHits();
+    box.value = r.path; plan.settings.songsDir = r.path; await savePlan(); await loadSongs(); plan.settings.songsDir = box.value = files.songsDir; savePlan(); $('o-songs-n').textContent = songsSay(); say(files.songs.length ? 'Saved' : 'Saved, but there are no PowerPoint files in it.'); drawHits(); if (wz?.step === 'songs') wzHits();
   } catch (e) { say(e.message); }
 }
 $('o-pick').onclick = () => pickFolder($('o-songs'), t => { $('o-pick-s').textContent = t; });
@@ -2281,7 +2285,7 @@ document.addEventListener('keydown', e => {
   if (k === 'F5' && ppt?.show) return e.preventDefault(); // some clickers send F5; do not reload mid-service
   if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
   const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName);
-  if ((typing || $('dlg').open || wz || sy) && !/^Page(Up|Down)$/.test(k)) return; // Page Up and Down are the clicker, even while typing
+  if ((typing || wz || sy || document.querySelector('dialog[open]')) && !/^Page(Up|Down)$/.test(k)) return; // Page Up and Down are the clicker, even while typing
   if (k === ' ' && document.activeElement !== document.body) return; // on a button, the space bar presses it
   if (k === 'ArrowRight' || k === 'PageDown' || k === ' ') { e.preventDefault(); if (ppt?.show && !ppt.last) slide('next'); }
   else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); if (ppt?.show) slide('prev'); }
@@ -2321,7 +2325,7 @@ async function demo(method, path, b) {
   if (path === '/api/camera') { D.cam = b.on ? 'on' : ''; return {}; }
   if (path === '/api/mixer') { if (method === 'POST') { D.mics[b.n].on = b.on; return {}; } return { set: true, ch: D.mics.map(c => ({ ...c })), rooms: Object.keys(D.rooms).filter(k => roomCfg(k).out).map(k => { const n = roomCfg(k).normal; return { ...D.rooms[k], normal: n, max: n == null ? 0 : n + 600 }; }), outs: [{ id: 'St/0', name: 'ST L' }, { id: 'Mix/0', name: 'Stage' }, { id: 'Mtrx/0', name: 'Hall' }] }; }
   if (path === '/api/mixer/mics') { for (const c of D.mics) if (b.on.includes(c.n)) c.on = true; else if (b.off.includes(c.n)) c.on = false; return {}; }
-  if (path === '/api/room') { const r = D.rooms[b.room], n = roomCfg(b.room).normal, x = b.do; if (x === 'on' || x === 'off') r.on = x === 'on'; if (x === 'up') r.level = Math.min(n == null ? 0 : n + 600, r.level + 200); if (x === 'down') r.level -= 200; if (x === 'normal') r.level = n; return {}; }
+  if (path === '/api/room') { const r = D.rooms[b.room], n = roomCfg(b.room).normal, x = b.do; if (x === 'on' || x === 'off') r.on = x === 'on'; const top = n == null ? 0 : n + 600, one = top - 1800; if (x === 'up') r.level = r.level < one ? one : Math.min(top, r.level + 200); if (x === 'down') r.level = r.level <= one ? -6000 : Math.max(one, r.level - 200); if (x === 'normal') r.level = n; return {}; }
   if (path === '/api/precheck') { await new Promise(ok => setTimeout(ok, 900)); return { net: 'ok', disks: [{ name: 'C:', free: 212 }], battery: false, restart: false, screens: 3 }; }
   if (path === '/api/folder') throw Error('Opens the folder on the streaming PC.');
   if (path === '/api/media') { D.inputs.push({ title: b.name, vol: null }); return {}; }
@@ -2408,7 +2412,7 @@ function upgrade(p) { // earlier versions kept songs apart from the rundown
   const { songs: _, ...rest } = p; return cards(bulletin({ ...rest, items: start(items) }));
 }
 async function loadPlan() {
-  try { const p = await call('GET', '/api/plan'); if (p) { const u = upgrade(p); plan = { ...plan, ...u, settings: { ...DEFAULT.settings, ...u.settings } }; } for (const x of [plan, ...Object.values(plan.saved || {})]) x.items?.forEach(c => { delete c.off; }); applyMap(); planLoaded = true; theme(); drawOrder(); fillWelcome(); drawPlan(); drawNames(); }
+  try { const p = await call('GET', '/api/plan'); if (p) { const u = upgrade(p); if (!u.items?.length && (u.current || 'am') !== 'other') u.items = starter(u.current || 'am'); plan = { ...plan, ...u, settings: { ...DEFAULT.settings, ...u.settings } }; } for (const x of [plan, ...Object.values(plan.saved || {})]) x.items?.forEach(c => { delete c.off; }); applyMap(); planLoaded = true; theme(); drawOrder(); fillWelcome(); drawPlan(); drawNames(); }
   catch (e) { toast(e.message); setTimeout(loadPlan, 3000); }
 }
 // Only one Stream window works at a time. The other waits until it is asked to take over.
@@ -2423,7 +2427,7 @@ const holdOne = steal => new Promise(ok => { if (!DASHBOARD_LIVE || !navigator.l
     Object.assign(plan.welcome, { title: 'The King of Kings', ref: '1 Timothy 6:11\u201321', time: '10:15' });
     plan.people = [];
   }
-  theme(); await loadPlan();
+  theme(); await loadPlan(); if (DASHBOARD_LIVE && planLoaded) shrinkPhotos();
   if (DASHBOARD_LIVE) try { const [c, t] = JSON.parse(store.get('cue')); if (c < plan.items.length && Date.now() - t < 3 * 3600e3) { cue = c; cueStart = t; } } catch {}
   if (DASHBOARD_LIVE && planLoaded && cue < 0) { if (!(isEvent() && isReady())) useKind(kindNow()); freshOrder(); drawOrder(); fillWelcome(); drawPlan(); drawNames(); }
   await Promise.all([pollV(), pollP(), pollM(), loadFiles(), loadSongs(), DASHBOARD_LIVE && loadShots()]);

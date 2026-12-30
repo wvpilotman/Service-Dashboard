@@ -60,7 +60,7 @@ nav{display:flex;gap:4px;background:#0c1316;border-radius:12px;padding:4px}nav b
 .note2{color:var(--soft);font-size:15px;margin-top:12px}
 .rows{display:grid;gap:6px;margin-top:8px}.rw{display:grid;grid-template-columns:minmax(0,1fr) 74px 46px 84px 46px 74px;gap:6px;align-items:center;background:var(--raise);border-radius:10px;padding:4px 6px 4px 12px}.rw button{min-height:42px;padding:2px 6px;background:var(--panel)}.rw .y{background:var(--air);color:var(--on-air);font-weight:600}.rw span{text-align:center;font-variant-numeric:tabular-nums}.rw b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pan{display:flex;align-items:center;gap:8px}.pan span{min-width:86px;text-align:center}.cols{display:flex;gap:8px;flex-wrap:wrap}.cols button{width:44px;height:44px;padding:0;background:var(--c)}.cols [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}#chdlg{width:min(720px,calc(100vw - 24px))}
-#scl{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}.sc{display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:12px;padding:6px 8px 6px 14px;min-height:56px}.sc b{font:600 17px var(--num);min-width:42px}.sc.now{box-shadow:inset 0 0 0 2px var(--air)}.sc.none{opacity:.6}
+#scl{display:grid;grid-template-columns:repeat(auto-fill,minmax(370px,1fr));gap:8px}.sc{display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:12px;padding:6px 8px 6px 14px;min-height:56px}.sc b{font:600 17px var(--num);min-width:42px}.sc.now{box-shadow:inset 0 0 0 2px var(--air)}.sc.none{opacity:.6}
 #toast{z-index:9;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#13181b;padding:12px 20px;border-radius:12px;font-weight:600;max-width:calc(100vw - 32px)}#toast:empty{display:none}
 @media(max-width:1000px){#board{grid-template-columns:1fr}#rooms{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}#side{order:-1}}
 @media(max-width:1000px){header{flex-wrap:wrap}}@media(max-width:760px){nav{order:9;width:100%}nav button{flex:1;padding:6px 4px}.rw{grid-template-columns:minmax(0,1fr) 60px 42px 64px 42px}.rw .p5{grid-column:2/-1}#desk{gap:6px}.strip.master{flex-basis:76px}#sets{grid-template-columns:1fr 1fr}#sets button{min-height:64px}main,header{padding-left:14px;padding-right:14px}#mics{grid-template-columns:1fr 1fr}.lv{grid-template-columns:44px minmax(0,1fr) 44px;gap:4px}header p{display:none}.seg{grid-template-columns:1fr 1fr}#state span{display:none}}
@@ -283,7 +283,7 @@ async function settings(x) {
   try {
     if (beside()) { parent.postMessage({ mixer: x }, location.origin); await new Promise(ok => setTimeout(ok, 500)); }
     else if (DASHBOARD_LIVE && (await navigator.locks?.query())?.held.some(l => l.name === 'stream')) { const c = new BroadcastChannel('gs'); c.postMessage({ mixer: x }); await new Promise(ok => setTimeout(ok, 500)); c.close(); } // Stream is open somewhere else, and saves it with its own
-    else { const p = await call('GET', '/api/plan') || { v: 14 }; p.settings = { ...p.settings, ...x }; await call('POST', '/api/plan', p); }
+    else { const p = await call('GET', '/api/plan') || { v: 15, current: 'am', items: [] }; p.settings = { ...p.settings, ...x }; await call('POST', '/api/plan', p); }
     set = { ...set, ...x }; poll(); return true;
   } catch (e) { toast(e.message); return false; }
 }
@@ -304,7 +304,7 @@ addEventListener('keydown', e => { const k = { PageDown: 'next', PageUp: 'prev' 
 $('b-home').onclick = () => /^http/.test(location.protocol) ? location.href = '/' : parent !== window ? parent.postMessage('apps', '*') : 0;
 /* ---------- preview ---------- */
 const D = { v: {}, scene: 'a1', scenes: { a0: 'Initial', a1: 'Sunday AM', a2: 'Sunday PM', a3: 'Wednesday', b0: 'VBS' }, ch: ['W/L 1', 'W/L 2', 'LAV 1', 'LAV 2', 'W/L 5', 'W/L 6', 'W/L 7', 'PULPIT', 'STAGE', 'PC'].map((board, n) => ({ n, board, on: n === 7 || n === 9, level: [-500, -500, -300, -300, -600, -600, -600, -200, -900, -800][n] })), rooms: { aud: { out: 'St/0', on: true, level: -500 }, hall: { out: 'Mix/0', on: true, level: -1000 }, stream: { out: 'Mix/1', on: true, level: -300 } }, set: { mixerHost: 'x', rooms: { aud: { out: 'St/0', normal: -500 }, hall: { out: 'Mix/0', normal: -1000 }, stream: { out: 'Mix/1', normal: -300 } }, sermonMics: [2], handMics: [0, 1] }, own: { names: {}, shown: null, normal: Object.fromEntries([-500, -500, -300, -300, -600, -600, -600, -200, -900, -800].map((l, n) => [n, l])), sets: { songs: [7], prayers: [0, 7] } } };
-const top_ = n => n == null ? 0 : Math.min(1000, n + 600), step = (x, d, n) => { x.level = d === 'normal' ? n : d === 'up' ? Math.min(top_(n), Math.max(-4000, x.level + 200)) : Math.max(-6000, x.level - 200); };
+const top_ = n => n == null ? 0 : Math.min(1000, n + 600), step = (x, d, n, room) => { const one = room ? top_(n) - 1800 : -4000; x.level = d === 'normal' ? n : d === 'up' ? x.level < one ? one : Math.min(top_(n), x.level + 200) : room && x.level <= one ? -6000 : Math.max(room ? one : -6000, x.level - 200); };
 async function demo(m, p, b) {
   if (p === '/api/plan') { if (b) { D.set = b.settings; for (const k in D.rooms) if (D.set.rooms?.[k]) D.rooms[k].out = D.set.rooms[k].out; } return { v: 14, settings: D.set }; }
   if (p === '/api/mixer/set') { D.v[`${b.p}|${b.x}|${b.y}`] = b.v; if (/^InCh\/Fader/.test(b.p) && D.ch[b.x]) D.ch[b.x][/On$/.test(b.p) ? 'on' : 'level'] = /On$/.test(b.p) ? !!b.v : b.v; return {}; }
@@ -315,7 +315,7 @@ async function demo(m, p, b) {
   if (p === '/api/mixer/mics') { b.on.forEach(n => { D.ch[n].on = true; }); b.off.forEach(n => { D.ch[n].on = false; }); }
   if (p === '/api/mixer/level') step(D.ch[b.n], b.do, D.own.normal[b.n]);
   if (p === '/api/mixer' && b) D.ch[b.n].on = b.on;
-  if (p === '/api/room') { const r = D.rooms[b.room]; if (/^o/.test(b.do)) r.on = b.do === 'on'; else step(r, b.do, D.set.rooms?.[b.room]?.normal); }
+  if (p === '/api/room') { const r = D.rooms[b.room]; if (/^o/.test(b.do)) r.on = b.do === 'on'; else step(r, b.do, D.set.rooms?.[b.room]?.normal, true); }
   return { set: true, ch: D.ch.map(c => ({ ...c, name: D.own.names[c.n] || c.board, normal: D.own.normal[c.n] ?? null, max: top_(D.own.normal[c.n]) })), rooms: Object.entries(D.rooms).filter(([, r]) => r.out).map(([id, r]) => ({ id, ...r, normal: D.set.rooms?.[id]?.normal ?? null, max: top_(D.set.rooms?.[id]?.normal) })), outs: [{ id: 'St/0', name: '' }, { id: 'Mix/0', name: '' }, { id: 'Mix/1', name: '' }, { id: 'Mtrx/0', name: '' }] };
 }
 (async () => {

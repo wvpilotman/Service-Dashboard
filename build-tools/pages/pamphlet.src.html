@@ -214,8 +214,8 @@ const COORD = [{ id: 'build', keep: true, name: 'Build it for me', ask: 'Build i
 // Learns who does what from the schedules already saved. Ticks made by hand are kept and win over that.
 let serve = { v: 1, people: {} }, past = [], whoAt = '', seed = 0;
 const SLOTS = [...AM.map(([k, t]) => ['am', k, t]), ...PM.map(([k, t]) => ['pm', k, 'Evening ' + t.toLowerCase()])], slotName = Object.fromEntries(SLOTS.map(([a, k, t]) => [a + '.' + k, t]));
-const cut = t => (t || '').split('/').map(x => x.trim()).filter(Boolean);
-async function loadServe() { serve = await call('GET', '/api/duties/people').catch(() => null) || { v: 1, people: {} }; serve.people ||= {}; past = (await Promise.all(months.filter(m => m !== P.month).slice(0, 6).map(m => call('GET', '/api/duties?month=' + m).catch(() => null)))).filter(p => p?.days); }
+const known = {}, same = n => known[n.toLowerCase()] ||= n, cut = t => (t || '').split('/').map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean).map(same); // paul miller and Paul Miller are one man
+async function loadServe() { serve = await call('GET', '/api/duties/people').catch(() => null) || { v: 1, people: {} }; serve.people ||= {}; for (const n of Object.keys(serve.people)) same(n); past = (await Promise.all(months.filter(m => m !== P.month).slice(0, 6).map(m => call('GET', '/api/duties?month=' + m).catch(() => null)))).filter(p => p?.days); }
 function doers() { // name: the jobs he does
   const out = {}; for (const p of [...past, P]) for (const d of p.days) for (const [a, k] of SLOTS) for (const n of cut(d[a]?.[k])) (out[n] ||= new Set()).add(a + '.' + k);
   for (const [n, x] of Object.entries(serve.people)) if (Array.isArray(x.jobs)) out[n] = new Set(x.jobs); return out;
@@ -247,7 +247,7 @@ const mine = n => serve.people[n] ||= {};
 function whoAct(act, d) {
   if (act === 'w-build') return buildNow(false); if (act === 'w-again') return buildNow(true); if (act === 'w-who') return openStep('who'); if (act === 'w-hand') return openStep('d0', true); if (act === 'w-look') return closePop();
   if (act === 'w-open') { whoAt = whoAt === d.n ? '' : d.n; const y = $('pp-b').scrollTop; drawPop('none'); $('pp-b').scrollTop = y; return; }
-  if (act === 'w-add') { const n = $('w-new').value.replace(/[\s/]+/g, ' ').trim(); if (!n) return $('w-new').focus(); if (!doers()[n]) mine(n).jobs = []; if (serve.people[n]) delete serve.people[n].gone; whoAt = n; addNames([n]); saveServe(); drawPop('none'); return $('pp-b').querySelector('.box')?.scrollIntoView({ block: 'center' }); }
+  if (act === 'w-add') { const n = same($('w-new').value.replace(/[\s/]+/g, ' ').trim()); if (!n) return $('w-new').focus(); if (!doers()[n]) mine(n).jobs = []; if (serve.people[n]) delete serve.people[n].gone; whoAt = n; addNames([n]); saveServe(); drawPop('none'); return $('pp-b').querySelector('.box')?.scrollIntoView({ block: 'center' }); }
   if (act === 'w-drop') { const was = copy(serve); mine(d.n).jobs = []; mine(d.n).gone = true; whoAt = ''; saveServe(); drawPop('none'); toast(d.n + ' was taken off the list', () => { serve = was; saveServe(); if (at?.id === 'who') drawPop('none'); }); }
 }
 function whoTick(t) { const n = whoAt, j = doers()[n] || new Set(); if (t.dataset.j) { t.checked ? j.add(t.dataset.j) : j.delete(t.dataset.j); mine(n).jobs = [...j]; delete mine(n).gone; } else { const a = new Set(mine(n).away || []); t.checked ? a.add(t.dataset.aw) : a.delete(t.dataset.aw); mine(n).away = [...a].filter(x => x >= plus(today(), -40)); } saveServe(); }
@@ -268,9 +268,9 @@ function mark() {
 /* ---------- one thing at a time ---------- */
 let at = null; // { id, all }: all walks through every step, otherwise just the one
 const cur = () => at && at.id !== 'end' ? stepOf(at.id) : null;
-function openStep(id, all, field, then) { leave(); at = { id, all, then }; evAt = -1; if (!$('pop').open) { $('pop').showModal(); document.body.classList.add('pop'); size(); } drawPop(field); }
+function openStep(id, all, field, then) { if (!P) return; leave(); at = { id, all, then }; evAt = -1; if (!$('pop').open) { $('pop').showModal(); document.body.classList.add('pop'); size(); } drawPop(field); }
 function leave() { // an event that was added and never filled in goes away again
-  if (!at || doc === 'sch') return; const n = P.events.length; P.events = P.events.filter(e => e.name == null || e.name.trim() || e.time?.trim() || e.text?.trim() || e.date); if (P.events.length !== n) { draw(); keep(); }
+  if (!at || !P || doc === 'sch') return; const n = P.events.length; P.events = P.events.filter(e => e.name == null || e.name.trim() || e.time?.trim() || e.text?.trim() || e.date); if (P.events.length !== n) { draw(); keep(); }
 }
 function label() {
   const x = cur(), b = $('pp-next'); if (!x) return; const l = x.blank(); b.textContent = at.then ? 'Next' : !at.all ? 'Done' : l.length ? 'Skip for now' : 'Next'; b.classList.toggle('key', !at.all || !l.length);
@@ -290,10 +290,10 @@ function show_() { // the part of the paper being filled in is outlined and in v
   const e = doc === 'sch' ? document.querySelector(`#mon tr[data-day="${x.id}"]`) : document.querySelector(`.pn[data-go="${x.go}"]`); if (!e) return; for (const n of doc === 'sch' ? document.querySelectorAll(`#mon tr[data-day="${x.id}"]`) : [e]) n.classList.add('now'); if (innerWidth >= 1100) e.closest('.wrap').scrollIntoView({ block: 'nearest' });
 }
 const closePop = () => $('pop').close();
-$('pop').addEventListener('close', () => { document.body.append($('toast')); leave(); at = null; document.body.classList.remove('pop'); show_(); drawForm(); size(); });
+$('pop').addEventListener('close', () => { document.body.append($('toast')); leave(); at = null; document.body.classList.remove('pop'); show_(); if (P) drawForm(); size(); });
 $('pp-x').onclick = closePop;
-$('pp-next').onclick = () => { if (at.id === 'end') { closePop(); return $('b-print').click(); } if (at.then) return at.then === 'build' ? openStep('build', false, '', 'd0') : openStep(at.then, true); if (!at.all) return closePop(); const l = steps(), i = l.findIndex(x => x.id === at.id); openStep(l[i + 1]?.id || 'end', true); };
-$('pp-back').onclick = () => { const l = steps(), i = at.id === 'end' ? l.length : l.findIndex(x => x.id === at.id); openStep(l[i - 1].id, true); };
+$('pp-next').onclick = () => { if (!at) return; if (at.id === 'end') { closePop(); return $('b-print').click(); } if (at.then) return at.then === 'build' ? openStep('build', false, '', 'd0') : openStep(at.then, true); if (!at.all) return closePop(); const l = steps(), i = l.findIndex(x => x.id === at.id); openStep(l[i + 1]?.id || 'end', true); };
+$('pp-back').onclick = () => { if (!at) return; const l = steps(), i = at.id === 'end' ? l.length : l.findIndex(x => x.id === at.id); if (i > 0) openStep(l[i - 1].id, true); };
 $('form').onclick = e => { if (e.target.id === 'f-go') return openStep(missing()[0][0].id, true); const id = e.target.closest('[data-step]')?.dataset.step; if (id) openStep(id); };
 $('zoom').onclick = e => { const t = e.target.closest('[data-go]'); if (!t) return; const id = t.dataset.go; openStep(id === 'cover' ? 'ser' : id, false, t.dataset.at); };
 const touch = () => { draw(); label(); show_(); keep(); }, again = f => { draw(); drawPop(f); keep(); };
@@ -369,8 +369,11 @@ addEventListener('beforeunload', e => { if (dirty) { saveNow(); e.preventDefault
 /* ---------- start screen ---------- */
 let list = [], months = [];
 const nextMonth = m => { const d = D(m + '-15'); d.setMonth(d.getMonth() + 1); return iso(d).slice(0, 7); };
-async function start() {
-  if (!await saveNow()) return; P = null; $('edit').hidden = true; $('start').hidden = false; $('b-print').hidden = $('b-list').hidden = true; $('state').textContent = ''; $('sub').textContent = 'George Street Church of Christ';
+// Opening something takes a moment. Until it is done, nothing else can be pressed.
+let turning = false;
+const turn = f => async (...a) => { if (turning) return; turning = true; $('start').inert = $('edit').inert = $('b-list').inert = $('b-print').inert = true; try { return await f(...a); } finally { turning = false; $('start').inert = $('edit').inert = $('b-list').inert = $('b-print').inert = false; } };
+const start = turn(async () => {
+  if (!await saveNow()) return; if ($('pop').open) closePop(); $('toast').textContent = ''; P = null; $('edit').hidden = true; $('start').hidden = false; $('b-print').hidden = $('b-list').hidden = true; $('state').textContent = ''; $('sub').textContent = 'George Street Church of Christ';
   try { list = (await call('GET', '/api/pamphlets')).list || []; months = (await call('GET', '/api/duties')).list || []; } catch (e) { toast(e.message); list = []; months = []; }
   const d = nextSunday(), has = list.includes(d); $('s-date').textContent = `Pamphlet for ${long(d).replace(/^\w+, |, \d+$/g, '')}`; $('s-go').textContent = has ? 'Keep working' : 'Start'; $('s-go').dataset.d = d; $('s-note').textContent = has ? 'Already started.' : 'It asks for what is new this week. Everything else is already there.';
   // This month's schedule, until it is made and the month is nearly over. Then the next one.
@@ -378,7 +381,7 @@ async function start() {
   let x = nextMonth(nextMonth(nextMonth(d.slice(0, 7)))), o = ''; for (let i = 0; i < 16; i++) { o += `<option value="${x}" ${x === m ? 'selected' : ''}>${mName(x)}</option>`; const p = D(x + '-15'); p.setMonth(p.getMonth() - 1); x = iso(p).slice(0, 7); } $('m-other').innerHTML = o;
   $('s-p').textContent = 'Answer a few short questions, then print it.'; $('s-old').hidden = !list.length && !months.length;
   $('old').innerHTML = [...list.map(x => [x, long(x), 'open', 'rm']), ...months.map(x => [x + '-32', `Schedule, ${mName(x)}`, 'mopen', 'mrm', x])].sort((a, b) => a[0] < b[0] ? 1 : -1).map(([k, t, op, rm, v = k]) => `<li><span class="grow">${t}</span><button data-${op}="${v}">Open</button><button class="quiet" data-${rm}="${v}" aria-label="Remove ${t}">Remove</button></li>`).join('');
-}
+});
 function addNames(l = []) { const names = new Set([...roster, ...l]); if (doc === 'sch' && P) for (const d of P.days) for (const n of [...Object.values(d.am), ...Object.values(d.pm)]) if (n.trim()) names.add(n.trim()); roster = [...names].filter(n => n && !n.includes('/')).sort(); $('names').innerHTML = roster.map(n => `<option value="${esc(n)}">`).join(''); }
 async function gather() { // everyone who has served, for the name lists
   const names = [...MEN]; if (DASHBOARD_LIVE) { const plan = await call('GET', '/api/plan').catch(() => null); names.push(...(plan?.roster || []), ...(plan?.preachers || []).map(x => x.name)); if (BIBLES[plan?.settings?.bible]) wide = plan.settings.bible; }
@@ -390,7 +393,7 @@ async function shown(kind, title, print_) {
   $('start').hidden = true; $('edit').hidden = false; $('b-print').hidden = $('b-list').hidden = false; $('sub').textContent = title; $('state').textContent = ''; $('view').scrollTop = 0;
   drawForm(); size(); await document.fonts.ready; await Promise.all([...document.fonts].map(f => f.load().catch(() => {}))); draw(); size();
 }
-async function open_(d) {
+const open_ = turn(async d => {
   let fresh = false, changed = false;
   try {
     let p = await call('GET', '/api/pamphlet?date=' + d);
@@ -403,12 +406,12 @@ async function open_(d) {
     }
   } catch (e) { return toast(e.message); }
   await shown('pam', long(d)); if (changed) keep(); if (d >= today() && missing().length) openStep(fresh ? 'ser' : missing()[0][0].id, true);
-}
-async function openMonth(m) {
+});
+const openMonth = turn(async m => {
   let fresh = false;
   try { let p = await call('GET', '/api/duties?month=' + m); if (!p) { const from = months.find(x => x < m) || months[0], o = from && await call('GET', '/api/duties?month=' + from); p = MONTH(m, o?.coord || ''); fresh = true; } doc = 'sch'; schSteps = null; built = null; whoAt = ''; seed = 0; P = p; dirty = false; await gather(); await loadServe(); } catch (e) { return toast(e.message); }
   await shown('sch', `Duties schedule, ${mName(m)}`); if (fresh && !P.coord) return openStep('coord', false, '', 'build'); if (fresh) openStep('build', false, '', 'd0');
-}
+});
 $('s-go').onclick = e => open_(e.target.dataset.d); $('m-go').onclick = e => openMonth(e.target.dataset.m); $('m-ogo').onclick = () => openMonth($('m-other').value);
 $('s-ogo').onclick = () => { const d = $('s-other').value; if (!d) return toast('Pick a date first.'); open_(d); };
 $('old').onclick = async e => {
@@ -429,6 +432,8 @@ function paper(side) { document.body.classList.remove('only-out', 'only-in'); if
 $('p-no').onclick = () => $('pdlg').close(); $('p-yes').onclick = () => { $('pdlg').close(); paper(); }; $('p-one').onclick = () => { $('pdlg').close(); $('odlg').showModal(); };
 $('odlg').onclick = e => { const s = e.target.dataset.side; if (s) paper(s); }; $('o-no').onclick = () => $('odlg').close();
 
+// Two windows of this would save over each other, so the second one says so until the first is closed.
+if (DASHBOARD_LIVE && navigator.locks) navigator.locks.request('pamphlet', { ifAvailable: true }, l => { if (l) return new Promise(() => {}); $('demo').innerHTML = '<b>Pamphlet is open in another window.</b> Close one of them, or they will save over each other.'; $('demo').hidden = false; return navigator.locks.request('pamphlet', () => { if (!dirty) location.reload(); return new Promise(() => {}); }); });
 if (!DASHBOARD_LIVE) { $('demo').hidden = false; const s = SAMPLE(); store[s.date] = s; }
 start();
 </script>
