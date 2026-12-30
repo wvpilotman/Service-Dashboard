@@ -1,6 +1,26 @@
 SERVICE DASHBOARD - VERSION HISTORY
 Built by Blue Ridge Communications
 
+VERSION 1.29.0 - December 29, 2026
+  - Printing: the dashboard no longer stops while the print window is open.
+  - PowerPoint: if it is still starting or busy, the dashboard waits and tries again instead of
+    showing error 0x80048240. If it still cannot, it says what to do.
+  - Duties schedule: "Build it for me" fills a month from who has done what before, and "Who
+    does what" keeps the list. In progress until the sign-up sheets are in.
+  - Pamphlet: "Write it for me" writes a new devotional from the scripture with AI. It needs a
+    Claude key once. Read it over before you print.
+  - Signs: scripture, a photo with words, who is serving, a code to scan and a clock. Christmas,
+    Spring, Fall and Simple looks, or your own colors and photo. Words can roll along the
+    bottom, slides can change with an effect, and each slide has its own size, time and hours.
+  - Cameras: the pictures on the right come from the real cameras and refresh by themselves.
+  - Volume: the auditorium and fellowship hall show the number from the mixer.
+  - Mixer: it shows as a tab inside Stream now, not in a second window.
+  - Wednesday: Add a sermon has a Wednesday choice, and set up asks if there is a PowerPoint.
+  - Other event: a PowerPoint can be dropped on the screen.
+  - Practice: a PowerPoint you choose now opens there too.
+  - Stream: nothing is recorded any more. YouTube keeps the video.
+  - Service order: Offering is now called Prayer for the Giving.
+
 VERSION 1.28.0 - December 29, 2026
   - Start service over: a button above the service order goes back to the welcome slide and
     marks every part not done. Songs, names and the sermon stay. It waits if you are live.

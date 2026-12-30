@@ -1,6 +1,6 @@
 GEORGE STREET CHURCH OF CHRIST
 SERVICE DASHBOARD
-Version 1.28.0
+Version 1.29.0
 Built by Blue Ridge Communications
 
 SET UP ONCE (on the streaming PC, not during a service)
@@ -57,7 +57,7 @@ UPDATING OR REMOVING
 
 SIMPLE VIEW AND MORE CONTROLS
   Stream opens in a simple view with only what a normal service needs. "More controls"
-  adds Settings, Sound, Cameras, recording, Fade to black, speaker notes and typed names.
+  adds Settings, Sound, Cameras, Fade to black, speaker notes and typed names.
   "Simple view" puts it back. Anything below that you cannot see is under More controls.
 
 SYSTEM SETUP (ONCE, AT CHURCH)
@@ -115,8 +115,12 @@ PAMPHLET
     scripture, devotional, who is serving, and events. Everything else stays the same as
     last week, and the dates move ahead. It saves by itself.
   - Duties schedule: press Start beside the month and fill in each Sunday. Pamphlets and
-    Stream then take their names from it. To use one already typed in Word or Excel, press
+    Stream then take their names from it. "Build it for me" fills in the blanks from who has
+    done what before. That part is in progress until the sign-up sheets are in. To use one already typed in Word or Excel, press
     Bring in a schedule, then paste it. It prints on one side of one page.
+  - Devotional: "Write it for me" writes a new one from the scripture with AI. The first time,
+    it asks for a Claude key, which costs about 2 cents a devotional. Without a key, press Copy
+    the request and paste it into Claude yourself. Always read it over before printing.
   - Print: Letter, Landscape, Margins None, Scale 100%, both sides, flip on SHORT edge.
     Print one and fold it before printing the rest. "One side at a time" is for a printer
     that cannot print both sides. "Save as PDF" is in the printer list.
@@ -126,12 +130,16 @@ PAMPHLET
 
 NOT A CHURCH SERVICE
   - In Stream, choose "Other event" for VBS, a meeting or a wedding. Nothing has to be set up.
-    The cameras, hall TV, sound, recording, slides and Go live all work. It lasts until
+    The cameras, hall TV, sound, slides and Go live all work. Drop a PowerPoint anywhere on
+    the screen, or choose one, and it opens ready to show. It lasts until
     midnight, then Stream goes back to church services.
 
 SIGNS
   - Click Signs on the home screen for slides on the fellowship hall TV and the projector:
-    words, events, a schedule, a countdown, pictures and events from the pamphlet.
+    words, events, a schedule, a countdown, pictures, a photo with words, a scripture, who is
+    serving Sunday, a code to scan, a clock and events from the pamphlet.
+  - Pick a look, or My own for your own colors and background photo. More options on a slide
+    sets the size of the words, how long it stays, and the days and hours it shows.
   - Pick VBS, Announcements or a meal to start from, change the words, then Show.
   - Slides marked Example must be changed or hidden before you show them.
   - Signs cover what is on the screen. Stop signs brings it back. They stop by themselves
@@ -183,12 +191,14 @@ TEST MODE
   - Practice is different: it is not connected to anything.
 
 THE SERMON POWERPOINT
-  - The minister can press "Add a sermon" on the home screen, choose the service and the file,
+  - The minister can press "Add a sermon" on the home screen, choose Sunday morning, Sunday
+    evening or Wednesday, choose the file,
     type the sermon name, and leave the dashboard open. Stream fills all of it in.
   - Choose it in Set up. Each service remembers its own file and the slide it starts on, and
     opens it again by itself on the day. Do not move or rename the file after choosing it.
   - If it is missing at the sermon, the dashboard asks for it. "Go on without slides" shows a
     plain sermon slide and still goes live.
+  - Wednesday does not need one. Without it, the projector shows the Bible Study slide.
 
 EACH SERVICE: SET IT UP FIRST
   Stream will not run a service until that service is set up. It asks for the speaker and
@@ -248,8 +258,8 @@ DURING THE SERVICE: THE SERVICE PAGE
   - Press Next when Bible study lets out. The welcome slide goes on the projector and the
     hall TV, and stays up until you press Next. Nothing is live yet.
   - The live stream starts at the SERMON. When you press Next for it, the button turns
-    red and asks. Press again to start the sermon, the stream and the recording.
-  - After the closing prayer, the same button ends the stream and the recording, again
+    red and asks. Press again to start the sermon and the stream.
+  - After the closing prayer, the same button ends the stream, again
     with a second press.
     To end it earlier, press Edit on a part and set Live stream to "End here".
   - The checklist at the top says what still needs attention before you go live.
@@ -305,7 +315,7 @@ WHERE THINGS GO
   to vMix's own PowerPoint input: it will not follow along.
 
 THE MIXER APP
-  Click Mixer on the home screen, or Mixer at the top of Stream, where it opens in its own window.
+  Click Mixer on the home screen, or Mixer at the top of Stream, where it shows as a tab.
   - The first time, it walks you through connecting the TF1.
   - Each mic has a big On and Off button, and - and + for louder and quieter, 2 dB at a time.
   - Singing, Prayers, Sermon and Announcements turn on the right mics with one press and the
@@ -366,8 +376,8 @@ STREAM DECK (OPTIONAL)
   "Go live or end" needs two presses, like the button on screen.
 
 CAMERA PICTURES
-  The camera buttons use photos taken from the church's own cameras. They do not change by
-  themselves. Input 3 (SDI 00-2) is the baptistry camera.
+  The camera buttons show real pictures from vMix, taken again every half minute, or every two
+  minutes while live. If a camera sends none, a photo of the church stands in. Input 3 (SDI 00-2) is the baptistry camera.
 
 LOGO SCREEN
   The Media folder has a full-screen George Street logo. On the Set up page, press

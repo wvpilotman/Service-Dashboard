@@ -4,7 +4,7 @@
 param([int]$Port = 8770, [switch]$NoBrowser, [switch]$Resume)
 
 $ErrorActionPreference = 'Stop'
-$Version   = '1.28.0'
+$Version   = '1.29.0'
 $AppDir    = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root      = Split-Path -Parent $AppDir
 $SlidesDir = Join-Path $Root 'Slides'
@@ -27,7 +27,7 @@ $MediaTypes = @{ '.mp4'='Video'; '.mov'='Video'; '.wmv'='Video'; '.avi'='Video';
 
 # Only these vMix functions can be sent.
 $AllowedFn = 'PreviewInput','Fade','Cut','FadeToBlack','StartStreaming','StopStreaming',
-  'StartRecording','StopRecording','AudioOn','AudioOff','SetVolume','SetMasterVolume',
+  'StopRecording','AudioOn','AudioOff','SetVolume','SetMasterVolume',
   'MasterAudioOn','MasterAudioOff','OverlayInput1In','OverlayInput1Out','SetText','Restart','Play','Pause','FullscreenOn'
 
 $script:VmixHost = '127.0.0.1'
@@ -178,7 +178,7 @@ function Get-DashWindow {
   for ($i = 0; $i -lt 200; $i++) { # front to back
     $h = [Gs.Win]::FindWindowEx([IntPtr]::Zero, $h, 'Chrome_WidgetWin_1', [NullString]::Value); if ($h -eq [IntPtr]::Zero) { break }
     if (-not [Gs.Win]::IsWindowVisible($h)) { continue }; [void][Gs.Win]::GetWindowText($h, $t, 200); $n = $t.ToString()
-    if ('Service Dashboard', 'Pamphlet', 'Signs', 'Mixer' -ccontains $n -or $n.StartsWith([string][char]0x26A0)) { return $h }
+    if ('Service Dashboard', 'Pamphlet', 'Signs', 'Mixer' -ccontains $n -or $n -cmatch '^(Pamphlet \d|Worship duties )' -or $n.StartsWith([string][char]0x26A0)) { return $h }
   }
   return [IntPtr]::Zero
 }
@@ -259,6 +259,26 @@ function Get-PptShow($app) {
   return $null
 }
 
+# PowerPoint says 0x80048240 when it cannot do something yet: it is still starting, its window is hidden,
+# or it is in the middle of a change. Waiting a moment and asking again nearly always works.
+$PptAsk = 'PowerPoint is not ready. Look for a PowerPoint window that is asking something and close it, then try again. If it keeps happening, close PowerPoint.'
+function Test-NotYet($err) {
+  for ($e = $err.Exception; $e; $e = $e.InnerException) { if (-2147188160, -2147418111, -2147417846 -contains [int]$e.HResult -or $e.Message -match '0x80048240|0x80010001|0x8001010A|Invalid request') { return $true } }
+  return $false
+}
+function Step-Ppt([string]$what, [scriptblock]$do) { # one step, tried for about two seconds
+  for ($i = 1;; $i++) {
+    try { return (& $do) }
+    catch { if (-not (Test-NotYet $_)) { throw }; if ($i -eq 1 -or $i -eq 5) { Write-Log "PowerPoint, $what, try ${i}: $($_.Exception.Message)" }; if ($i -ge 5) { throw $PptAsk }; Start-Sleep -Milliseconds (150 * $i) }
+  }
+}
+function Get-PptReady { # nothing can be opened or shown while its window is hidden or it is still starting
+  $app = Get-PptApp
+  if (-not $app) { $app = New-Object -ComObject PowerPoint.Application }
+  Step-Ppt 'getting ready' { if ([int]$app.Visible -ne -1) { $app.Visible = -1 }; [void][int]$app.Presentations.Count }
+  return $app
+}
+
 function Find-Deck($app, [string]$fullName) {
   for ($i = 1; $i -le [int]$app.Presentations.Count; $i++) {
     $d = $app.Presentations.Item($i)
@@ -273,7 +293,7 @@ function Open-Deck($app, [string]$Path, [int]$ReadOnly, [int]$Window) {
   $was = $null; $off = $false
   try { $was = [int]$app.AutomationSecurity; $app.AutomationSecurity = 3; $off = ([int]$app.AutomationSecurity -eq 3) } catch { }
   if (-not $off -and '.pptx', '.ppsx' -notcontains [IO.Path]::GetExtension($Path).ToLower()) { throw 'This older or macro file could not be opened safely. Save it as .pptx and try again.' }
-  try { return $app.Presentations.Open($Path, $ReadOnly, 0, $Window) }
+  try { return (Step-Ppt 'opening a file' { $app.Presentations.Open($Path, $ReadOnly, 0, $Window) }) }
   catch { if ($_.Exception.Message -match $PptBusy) { throw }; Write-Log "PowerPoint could not open $Path. $($_.Exception.Message)"; throw "PowerPoint could not open $([IO.Path]::GetFileName($Path)). Open it in PowerPoint yourself to see why." }
   finally { if ($null -ne $was) { try { $app.AutomationSecurity = $was } catch { } } }
 }
@@ -292,8 +312,7 @@ function Open-Sermon([string]$path, [int]$at) {
   $app = Get-PptApp
   if ($app) { $d = Find-Deck $app $path; if ($d) { $script:MessageName = [string]$d.FullName; return $d } }
   if (-not (Test-SermonPath $path)) { return $null }
-  if (-not $app) { $app = New-Object -ComObject PowerPoint.Application }
-  $app.Visible = -1
+  $app = Get-PptReady
   $d = Open-Deck $app $path 0 -1
   $script:MessageName = [string]$d.FullName; $script:Shown[$script:MessageName] = $true
   if ($at -gt 1 -and $at -le [int]$d.Slides.Count) { try { [void]$d.Windows.Item(1).View.GotoSlide($at) } catch { } }
@@ -348,18 +367,18 @@ function Start-Show($app, $deck, [string]$mode, [int]$from) {
     try { $deck.SlideShowSettings.ShowPresenterView = 0 } catch { }
   }
   if (-not $one) { Set-SlideScreen }
-  $window = $deck.SlideShowSettings.Run()
-  if (-not $one -and $mode -ne 'keep') { Move-SlideShow $window }
+  $window = Step-Ppt 'starting a slide show' { $deck.SlideShowSettings.Run() }
+  if (-not $one -and $mode -ne 'keep') { try { Move-SlideShow $window } catch { Write-Log "Moving the slide show: $($_.Exception.Message)" } }
   if ($one) { try { $window.Width = 480; $window.Height = 300; $window.Left = 20; $window.Top = 20 } catch { } }
-  $deck.Saved = $wasSaved
-  if ($from -gt 1) { [void]$window.View.GotoSlide($from) }
+  try { $deck.Saved = $wasSaved } catch { }
+  if ($from -gt 1) { Step-Ppt 'going to the first slide' { [void]$window.View.GotoSlide($from) } }
   for ($i = [int]$app.SlideShowWindows.Count; $i -ge 1; $i--) {
     $w = $app.SlideShowWindows.Item($i)
     $old = $w.Presentation
     if ([string]$old.FullName -eq $name) { continue }
     $at = 0
     try { $at = [int]$w.View.Slide.SlideIndex } catch { }
-    [void]$w.View.Exit()
+    Step-Ppt 'ending the last slide show' { [void]$w.View.Exit() }
     if (-not $script:SongOpen.ContainsKey([string]$old.FullName)) {
       $script:MessageName = [string]$old.FullName
       # Leave the editor on the same slide; that is where the message picks up again.
@@ -370,7 +389,7 @@ function Start-Show($app, $deck, [string]$mode, [int]$from) {
   foreach ($k in @($script:SongOpen.Keys)) {
     if ($k -eq $name) { continue }
     $d = Find-Deck $app $k
-    if ($d -and -not (Test-Theirs $d)) { $d.Saved = -1; [void]$d.Close() }
+    if ($d -and -not (Test-Theirs $d)) { try { $d.Saved = -1; [void]$d.Close() } catch { Write-Log "Closing a song: $($_.Exception.Message)" } }
     $script:SongOpen.Remove($k)
   }
   $script:ThumbGen = [Guid]::NewGuid().ToString('N')
@@ -439,7 +458,13 @@ function Test-LastClick($deck, $view) {
 # Bring slides back if the projector was blanked.
 function Clear-Black($show) { if ($show -and [int]$show.View.State -eq 3) { $show.View.State = 1 } }
 
+# PowerPoint can be between two shows for a moment, so what was true a second ago is used until it answers.
+$script:PptLast = $null; $script:PptLastAt = [DateTime]::MinValue
 function Get-PptState {
+  try { $script:PptLast = Read-PptState; $script:PptLastAt = [DateTime]::UtcNow; return $script:PptLast }
+  catch { if (-not (Test-NotYet $_)) { throw }; if ($script:PptLast -and ([DateTime]::UtcNow - $script:PptLastAt).TotalSeconds -lt 10) { return $script:PptLast }; throw $PptAsk }
+}
+function Read-PptState {
   try { Update-Camera } catch { Write-Log "Camera window: $($_.Exception.Message)" }
   try { Update-Signs } catch { Write-Log "Signs: $($_.Exception.Message)" }
   Update-Hall
@@ -480,14 +505,26 @@ function Get-PptState {
   return $s
 }
 
+function Get-ShowSpot { try { $v = (Get-PptShow (Get-PptApp)).View; return "$([int]$v.State)|$([int]$v.Slide.SlideIndex)|$([int]$v.GetClickIndex())" } catch { return '' } }
 function Invoke-Ppt($b) {
+  $action = [string]$b.action; $turn = ('next', 'prev', 'black' -contains $action); $was = ''; if ($turn) { $was = Get-ShowSpot }
+  for ($i = 1;; $i++) {
+    try { Invoke-PptOnce $b; return }
+    catch {
+      if (-not (Test-NotYet $_)) { throw }
+      Write-Log "PowerPoint, $action, try ${i}: $($_.Exception.Message) $([string]$_.InvocationInfo.Line.Trim())"
+      if ($turn -and (Get-ShowSpot) -ne $was) { return } # it did turn, so it is not turned twice
+      if ($i -ge 4) { throw $PptAsk }
+      Start-Sleep -Milliseconds (200 * $i)
+    }
+  }
+}
+function Invoke-PptOnce($b) {
   $action = [string]$b.action
   if ($action -eq 'open') {
     $file = Get-ChildItem -LiteralPath $SlidesDir -File | Where-Object { $_.Name -eq [string]$b.value -and $SlideExt -contains $_.Extension.ToLower() } | Select-Object -First 1
     if (-not $file) { throw 'That file is no longer in the Slides folder.' }
-    $app = Get-PptApp
-    if (-not $app) { $app = New-Object -ComObject PowerPoint.Application }
-    $app.Visible = -1
+    $app = Get-PptReady
     $deck = Open-Deck $app $file.FullName 0 -1
     $script:MessageName = [string]$deck.FullName; $script:Shown[$script:MessageName] = $true
     $script:ThumbGen = [Guid]::NewGuid().ToString('N')
@@ -496,8 +533,7 @@ function Invoke-Ppt($b) {
   if ($action -eq 'sermon') { if (-not (Open-Sermon ([string]$b.path) ([int]$b.at))) { throw 'The sermon file was not found. It may have been moved. Choose it again.' }; return }
   if ($action -eq 'welcome') {
     if (-not (Test-Path -LiteralPath $WelcomeFile)) { throw 'Fill in the welcome slide on the Set up page first.' }
-    $app = Get-PptApp
-    if (-not $app) { $app = New-Object -ComObject PowerPoint.Application; $app.Visible = -1 }
+    $app = Get-PptReady
     # A one-slide show made from the welcome picture. It loops so a clicker cannot end it.
     $deck = $app.Presentations.Add(0)
     $deck.PageSetup.SlideWidth = 960; $deck.PageSetup.SlideHeight = 540
@@ -513,8 +549,7 @@ function Invoke-Ppt($b) {
   if ($action -eq 'song') {
     $rel = [string]$b.value
     if ($script:SongList -notcontains $rel) { throw 'That song file was not found. Check the Songs folder in Settings.' }
-    $app = Get-PptApp
-    if (-not $app) { $app = New-Object -ComObject PowerPoint.Application; $app.Visible = -1 }
+    $app = Get-PptReady
     $deck = $null
     foreach ($k in @($script:SongOpen.Keys)) { if ($script:SongOpen[$k] -eq $rel) { $deck = Find-Deck $app $k } }
     if ($deck -and (Get-PptShow $app) -and [string](Get-PptShow $app).Presentation.FullName -eq [string]$deck.FullName) { Clear-Black (Get-PptShow $app); return }
@@ -544,7 +579,7 @@ function Invoke-Ppt($b) {
   if (-not $show -and $action -eq 'goto') {
     $n = [int]$b.value
     if ($n -lt 1 -or $n -gt [int]$deck.Slides.Count) { throw "There is no slide $n." }
-    [void]$deck.Windows.Item(1).View.GotoSlide($n)
+    try { [void]$deck.Windows.Item(1).View.GotoSlide($n) } catch { $deck.Windows.Item(1).ViewType = 9; [void]$deck.Windows.Item(1).View.GotoSlide($n) } # it may be in another view, such as the slide sorter
     return
   }
   if (-not $show) { throw 'Start the slide show first.' }
@@ -575,7 +610,7 @@ function Get-SlidePicture([int]$n) {
   $path = Join-Path $ThumbDir ('{0}-{1}.png' -f $script:ThumbGen, [int]$slide.SlideID)
   if (-not (Test-Path -LiteralPath $path)) {
     $h = [int](640 * $deck.PageSetup.SlideHeight / $deck.PageSetup.SlideWidth)
-    [void]$slide.Export($path, 'PNG', 640, $h)
+    try { [void]$slide.Export($path, 'PNG', 640, $h) } catch { if (Test-NotYet $_) { return $null }; throw } # the page asks for it again
   }
   return $path
 }
@@ -1825,6 +1860,77 @@ function Save-Duties([string]$raw) {
   Write-Whole $f $raw
 }
 
+# Who does what: the jobs each man has said yes to, kept beside the schedules.
+$PeopleFile = Join-Path $PamDir 'People.json'
+function Save-People([string]$raw) {
+  [void](Read-Object $raw 'people')
+  if (-not (Test-Path -LiteralPath $PamDir)) { [void](New-Item -ItemType Directory -Path $PamDir) }
+  Write-Whole $PeopleFile $raw
+}
+
+# ---------- Writing the devotional ----------
+# Claude writes it from the scripture, on a background thread. Only the passage and the last few
+# devotionals are sent, never anyone's name. The key is encrypted by Windows for this user.
+$AiFile = Join-Path $AppDir 'ai.json'
+$script:Ai = [hashtable]::Synchronized(@{ state = ''; text = ''; why = ''; job = 0; url = 'https://api.anthropic.com/v1/' })
+$script:AiRun = $null
+$AiScript = @'
+param($A, [int]$Job, [string]$Key, [string]$Ask)
+function Send-Ai([string]$path, [string]$body) {
+  $r = [Net.HttpWebRequest][Net.WebRequest]::Create($A.url + $path); $r.Timeout = 90000; $r.ReadWriteTimeout = 90000; $r.UserAgent = 'Service-Dashboard'; $r.AllowAutoRedirect = $false
+  $r.Headers['x-api-key'] = $Key; $r.Headers['anthropic-version'] = '2023-06-01'
+  if ($body) { $r.Method = 'POST'; $r.ContentType = 'application/json'; $b = [Text.Encoding]::UTF8.GetBytes($body); $s = $r.GetRequestStream(); $s.Write($b, 0, $b.Length); $s.Close() }
+  $code = 0
+  try { $a = $r.GetResponse(); $code = 200 }
+  catch { $w = $_.Exception; while ($w -and -not ($w -is [Net.WebException])) { $w = $w.InnerException }; if (-not $w -or -not $w.Response) { throw 'Claude could not be reached. Check the internet, then try again.' }; $a = $w.Response; $code = [int]$a.StatusCode }
+  try { $sr = New-Object IO.StreamReader($a.GetResponseStream(), [Text.Encoding]::UTF8); return @{ code = $code; text = $sr.ReadToEnd() } } finally { $a.Close() }
+}
+function New-Ask([string]$model) {
+  $system = 'You write the short devotional for the printed Sunday handout of a Church of Christ congregation in a small West Virginia town. Write one paragraph of 75 to 105 words that explains and applies the scripture you are given. Be warm, plain and faithful to what the passage says in its own setting. Speak to everyone, from children to older members. Do not quote other verses, authors or songs, do not make up stories or facts, and stay away from politics and from points churches disagree about. Do not open with "In a world", "Have you ever" or "Each new day". Reply with the paragraph only: no title, no greeting, no reference and no formatting.'
+  return (ConvertTo-Json -Compress -Depth 5 @{ model = $model; max_tokens = 4000; system = $system; messages = @(@{ role = 'user'; content = $Ask }) })
+}
+try {
+  [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+  $r = Send-Ai 'messages' (New-Ask 'claude-sonnet-5-6')
+  if ($r.code -eq 404) { # that model has been retired, so use the newest one of its kind
+    $m = Send-Ai 'models?limit=100' ''; $id = [string](@((ConvertFrom-Json $m.text).data | Where-Object { $_.id -like 'claude-sonnet-*' } | Sort-Object { [string]$_.created_at } -Descending)[0].id)
+    if ($id) { $r = Send-Ai 'messages' (New-Ask $id) }
+  }
+  if ($r.code -eq 401 -or $r.code -eq 403) { throw 'Claude did not accept the key. Put it in again.' }
+  if ($r.code -eq 429) { throw 'Claude has had too many requests. Wait a minute, then try again.' }
+  if ($r.text -match 'credit balance') { throw 'The Claude account is out of credit. Add some at platform.claude.com, under Billing.' }
+  if ($r.code -ge 500) { throw 'Claude is busy right now. Try again in a minute.' }
+  if ($r.code -ne 200) { throw 'Claude did not take that. Try again, or type the devotional.' }
+  $j = ConvertFrom-Json $r.text; $t = ((@($j.content | Where-Object { $_.type -eq 'text' } | ForEach-Object { $_.text }) -join ' ') -replace '[*_#]', '' -replace '\s+', ' ').Trim()
+  if ([string]$j.stop_reason -ne 'end_turn' -or $t.Length -lt 120 -or $t.Length -gt 1500) { throw 'What came back was not a devotional. Try again.' }
+  if ($A.job -eq $Job) { $A.text = $t; $A.why = ''; $A.state = 'done' }
+} catch { if ($A.job -eq $Job) { $A.why = ($_.Exception.Message -replace '^Exception calling.*?: "?', ''); $A.state = 'bad' } }
+'@
+function Get-AiKey { if (Test-Path -LiteralPath $AiFile) { try { return (Unprotect-Text ([string]([IO.File]::ReadAllText($AiFile, $Utf8) | ConvertFrom-Json).key)) } catch { } }; return '' }
+function Get-AiState { return @{ key = (Test-Path -LiteralPath $AiFile); state = $script:Ai.state; text = $script:Ai.text; why = $script:Ai.why } }
+function Invoke-Ai($b) {
+  switch ([string]$b.do) {
+    'key' {
+      $k = ([string]$b.key).Trim(); if ($k -notmatch '^sk-ant-[A-Za-z0-9_\-]{20,300}$') { throw 'That is not a Claude key. It starts with sk-ant-.' }
+      Write-Whole $AiFile (ConvertTo-Json @{ key = (Protect-Text $k) }); Remove-Item -LiteralPath "$AiFile.bak" -Force -ErrorAction SilentlyContinue; $script:Ai.state = ''
+    }
+    'forget' { foreach ($f in $AiFile, "$AiFile.bak") { Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue }; $script:Ai.state = '' }
+    'write' {
+      $k = Get-AiKey; if (-not $k) { throw 'Put in the Claude key first.' }
+      $cut = { param($t, $n) $t = ([string]$t -replace '[\x00-\x1f]+', ' ').Trim(); if ($t.Length -gt $n) { $t.Substring(0, $n) } else { $t } }
+      $ref = & $cut $b.ref 120; if (-not $ref) { throw 'Type the scripture first.' }
+      $ask = "Scripture: $ref`n" + (& $cut $b.words 3000)
+      $old = @($b.avoid | Select-Object -First 8 | ForEach-Object { & $cut $_ 700 } | Where-Object { $_ })
+      if ($old.Count) { $ask += "`n`nThese were already printed. Write something new: a different opening, a different main thought and different wording.`n- " + ($old -join "`n- ") }
+      if ($script:AiRun) { if ([string]$script:AiRun.InvocationStateInfo.State -ne 'Running') { $script:AiRun.Dispose() } }
+      $script:Ai.job++; $script:Ai.text = ''; $script:Ai.why = ''; $script:Ai.state = 'writing'
+      $ps = [PowerShell]::Create(); [void]$ps.AddScript($AiScript).AddArgument($script:Ai).AddArgument($script:Ai.job).AddArgument($k).AddArgument($ask); $script:AiRun = $ps; [void]$ps.BeginInvoke()
+    }
+    'stop' { $script:Ai.job++; $script:Ai.state = '' }
+    default { throw 'Unknown request.' }
+  }
+}
+
 # ---------- Files ----------
 function Get-FileLists {
   $slides = @(Get-ChildItem -LiteralPath $SlidesDir -File | Where-Object { $SlideExt -contains $_.Extension.ToLower() -and $_.Name -notlike '~$*' } |
@@ -1873,12 +1979,12 @@ function Save-Upload($ctx) {
 # The minister adds the file and a few words before the service. Stream picks it up for that day.
 $SermonFile = Join-Path $AppDir 'sermons.json'
 function Get-Sermons {
-  $o = @{ am = $null; pm = $null }
-  try { if (Test-Path -LiteralPath $SermonFile) { $j = [IO.File]::ReadAllText($SermonFile, $Utf8) | ConvertFrom-Json; foreach ($k in 'am', 'pm') { if ($j.$k -and [string]$j.$k.date -ge (Get-Date).ToString('yyyy-MM-dd')) { $o[$k] = $j.$k } } } } catch { }
+  $o = @{ am = $null; pm = $null; wed = $null }
+  try { if (Test-Path -LiteralPath $SermonFile) { $j = [IO.File]::ReadAllText($SermonFile, $Utf8) | ConvertFrom-Json; foreach ($k in 'am', 'pm', 'wed') { if ($j.$k -and [string]$j.$k.date -ge (Get-Date).ToString('yyyy-MM-dd')) { $o[$k] = $j.$k } } } } catch { }
   return $o
 }
 function Save-Sermon($b) {
-  $k = [string]$b.kind; if ('am', 'pm' -notcontains $k) { throw 'Choose Sunday morning or Sunday evening.' }
+  $k = [string]$b.kind; if ('am', 'pm', 'wed' -notcontains $k) { throw 'Choose which service it is for.' }
   $all = Get-Sermons
   if ($b.remove -eq $true) { $all[$k] = $null }
   else {
@@ -2024,6 +2130,9 @@ $PageScript = @'
 <script>{
 const id = Math.random().toString(36).slice(2), say = s => fetch('/api/page', { method: 'POST', keepalive: true, headers: { 'X-Dashboard': '1' }, body: JSON.stringify({ id, s }) }).catch(() => {});
 let gone = false; const now = () => gone || say(document.hidden ? 'hidden' : 'open');
+for (const f of ['print', 'prompt']) { const old = window[f]; window[f] = (...a) => { say('busy'); try { return old.apply(window, a); } finally { now(); } }; } // these stop the page until they close
+addEventListener('beforeprint', () => say('busy')); addEventListener('afterprint', now);
+for (const t of ['dragover', 'drop']) addEventListener(t, e => { if (e.dataTransfer?.types?.includes('Files')) e.preventDefault(); }); // a file dropped in the wrong place must not replace the page
 now(); addEventListener('pageshow', e => { if (e.persisted) { gone = false; now(); } }); addEventListener('visibilitychange', now); setInterval(now, 10000); for (const t of ['pagehide', 'retired']) addEventListener(t, () => { gone = true; say('closed'); }); // hiding is reported after this, so ignore it
 }</script>
 '@
@@ -2054,7 +2163,7 @@ function Set-Page($b) {
     if ($script:Pages.Count -eq 0) { $script:QuitIn = 20 }
     return
   }
-  $script:Pages[$id] = @{ at = [DateTime]::UtcNow; hidden = ([string]$b.s -eq 'hidden') }
+  $script:Pages[$id] = @{ at = [DateTime]::UtcNow; hidden = ('hidden', 'busy' -contains [string]$b.s) }
   $script:QuitIn = -1
 }
 
@@ -2065,7 +2174,9 @@ function Test-Closed {
   if ($script:QuitIn -gt 0) { $script:QuitIn--; if ($script:QuitIn -eq 0) { $script:Tidy = $true; return $true } }
   $script:Quiet++
   # The window vanished without saying so. A minimized one may simply be asleep, so leave that.
-  return ($script:Quiet -gt 160 -and $script:Pages.Count -gt 0 -and -not @($script:Pages.Values | Where-Object { $_.hidden }).Count)
+  if ($script:Quiet -le 160 -or $script:Quiet % 40 -ne 1 -or -not $script:Pages.Count -or @($script:Pages.Values | Where-Object { $_.hidden }).Count) { return $false }
+  # Windows can also stop a page from answering, such as while its print window is open. It only counts as closed when no window is left.
+  try { Add-WindowTools; return ((Get-DashWindow) -eq [IntPtr]::Zero) } catch { return $true }
 }
 
 function Send-Page($ctx, [string]$file, [bool]$Live = $true, [string]$Page = 'practice') {
@@ -2082,7 +2193,7 @@ function Send-Bytes($ctx, [int]$code, [string]$type, [byte[]]$bytes) {
   $r.StatusCode = $code; $r.ContentType = $type; $r.ContentLength64 = $bytes.Length
   $r.Headers['Cache-Control'] = 'no-store'
   $r.Headers['X-Content-Type-Options'] = 'nosniff'
-  $r.Headers['X-Frame-Options'] = 'DENY'
+  $r.Headers['X-Frame-Options'] = $(if ($ctx.Request.Url.AbsolutePath -like '/mixer*') { 'SAMEORIGIN' } else { 'DENY' }) # only Stream shows the Mixer inside itself
   $r.Headers['Referrer-Policy'] = 'no-referrer'
   $r.Headers['Cross-Origin-Resource-Policy'] = 'same-origin'
   $r.Headers['Cross-Origin-Opener-Policy'] = 'same-origin'
@@ -2092,8 +2203,9 @@ function Send-Bytes($ctx, [int]$code, [string]$type, [byte[]]$bytes) {
 }
 function Send-Text($ctx, [int]$code, [string]$type, [string]$text) { Send-Bytes $ctx $code "$type; charset=utf-8" $Utf8.GetBytes($text) }
 function Send-Html($ctx, [string]$html) {
-  $n = New-Code
-  $ctx.Response.Headers['Content-Security-Policy'] = "default-src 'none'; script-src 'nonce-$n'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+  $n = New-Code; $path = $ctx.Request.Url.AbsolutePath
+  $by = $(if ($path -like '/mixer*') { "'self'" } else { "'none'" }); $in = $(if ('/stream', '/practice', '/tutorial' -contains $path) { "frame-src 'self'; " } else { '' })
+  $ctx.Response.Headers['Content-Security-Policy'] = "default-src 'none'; script-src 'nonce-$n'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self'; ${in}frame-ancestors $by; base-uri 'none'; form-action 'none'"
   Send-Text $ctx 200 'text/html' ([regex]::Replace($html, '<script(?=[ >])', "<script nonce=`"$n`""))
 }
 function Send-Json($ctx, $obj, [int]$code = 200) { Send-Text $ctx $code 'application/json' (ConvertTo-Json $obj -Depth 8 -Compress) }
@@ -2278,6 +2390,7 @@ function Invoke-Route($ctx) {
     'POST /api/safe'         { Send-Json $ctx (Save-Safe (Read-Body $ctx | ConvertFrom-Json)) }
     'POST /api/safe/restore' { Send-Json $ctx @{ say = (Restore-Safe (Read-Body $ctx | ConvertFrom-Json)) } }
     'GET /mixer'      { Send-Page $ctx 'mixer.html' }
+    'GET /mixer/practice' { Send-Page $ctx 'mixer.html' $false }
     'GET /api/mixer/setup'  { Send-Json $ctx (Get-MixSet) }
     'POST /api/mixer/setup' { Save-MixSet (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx (Get-MixSet) }
     'POST /api/mixer/level' { Set-MixerLevel (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx @{ ok = $true } }
@@ -2306,6 +2419,10 @@ function Invoke-Route($ctx) {
     }
     'POST /api/pamphlet' { Save-Pamphlet (Read-Body $ctx); Send-Json $ctx @{ ok = $true } }
     'POST /api/pamphlet/remove' { $f = Get-PamFile ([string](Read-Body $ctx | ConvertFrom-Json).date); if (Test-Path -LiteralPath $f) { Send-ToBin $f }; Send-Json $ctx @{ ok = $true } }
+    'GET /api/duties/people' { $t = 'null'; if (Test-Path -LiteralPath $PeopleFile) { $t = [IO.File]::ReadAllText($PeopleFile, $Utf8) }; Send-Text $ctx 200 'application/json' $t }
+    'POST /api/duties/people' { Save-People (Read-Body $ctx); Send-Json $ctx @{ ok = $true } }
+    'GET /api/ai'  { Send-Json $ctx (Get-AiState) }
+    'POST /api/ai' { Invoke-Ai (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx (Get-AiState) }
     'GET /api/duties' {
       $q = [string]$req.QueryString['month']; if (-not $q) { Send-Json $ctx @{ list = @(Get-Duties) }; break }
       $f = Get-DutyFile $q; $t = 'null'; if (Test-Path -LiteralPath $f) { $t = [IO.File]::ReadAllText($f, $Utf8) }
@@ -2382,7 +2499,7 @@ function Invoke-Route($ctx) {
   }
 }
 
-foreach ($f in $PlanFile, $MixFile, $ScreenFile, $SignFile, $SermonFile, $AppsFile, $YtFile) { Repair-Whole $f }
+foreach ($f in $PlanFile, $MixFile, $ScreenFile, $SignFile, $SermonFile, $AppsFile, $YtFile, $PeopleFile) { Repair-Whole $f }
 Read-Settings
 Read-ScreenSet
 Get-ChildItem -LiteralPath $ThumbDir -File | Where-Object { -not ($Resume -and $_.Name -eq 'run.json') } | Remove-Item -Force -ErrorAction SilentlyContinue
@@ -2432,7 +2549,8 @@ try {
     try { Invoke-Route $ctx }
     catch {
       $msg = $_.Exception.Message
-      if ($msg -match $PptBusy) { $msg = 'PowerPoint is busy. Close any window it is asking about and try again.' }
+      if ((Test-NotYet $_) -and $what -match '/api/(ppt|boot|slide|welcome)') { $msg = $PptAsk }
+      elseif ($msg -match $PptBusy) { $msg = 'PowerPoint is busy. Close any window it is asking about and try again.' }
       elseif ($msg -match '0x80040154|0x80080005|class factory') { $msg = 'PowerPoint did not start. Open PowerPoint once by hand, close anything it asks about, then try again.' }
       elseif ($msg -match '0x800706B[AE]|RPC server') { $msg = 'PowerPoint closed. Try again and it will open.' }
       if ($msg -notmatch "^Can't reach|^No picture|^That passage was not found|different network") { Write-Log "$($ctx.Request.HttpMethod) $($ctx.Request.Url.AbsolutePath): $($_.Exception.Message)" }

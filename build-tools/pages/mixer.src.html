@@ -64,6 +64,7 @@ nav{display:flex;gap:4px;background:#0c1316;border-radius:12px;padding:4px}nav b
 #toast{z-index:9;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#13181b;padding:12px 20px;border-radius:12px;font-weight:600;max-width:calc(100vw - 32px)}#toast:empty{display:none}
 @media(max-width:1000px){#board{grid-template-columns:1fr}#rooms{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}#side{order:-1}}
 @media(max-width:1000px){header{flex-wrap:wrap}}@media(max-width:760px){nav{order:9;width:100%}nav button{flex:1;padding:6px 4px}.rw{grid-template-columns:minmax(0,1fr) 60px 42px 64px 42px}.rw .p5{grid-column:2/-1}#desk{gap:6px}.strip.master{flex-basis:76px}#sets{grid-template-columns:1fr 1fr}#sets button{min-height:64px}main,header{padding-left:14px;padding-right:14px}#mics{grid-template-columns:1fr 1fr}.lv{grid-template-columns:44px minmax(0,1fr) 44px;gap:4px}header p{display:none}.seg{grid-template-columns:1fr 1fr}#state span{display:none}}
+body.inside #b-home,body.inside header img{display:none}
 </style>
 </head>
 <body>
@@ -273,10 +274,10 @@ $('b-normal').onclick = async () => {
 };
 $('b-back').onclick = () => arm('back', async () => { for (const c of chans().filter(offNormal)) await act('/api/mixer/level', { n: c.n, do: 'normal' }); for (const r of (mix.rooms || []).filter(offNormal)) await act('/api/room', { room: r.id, do: 'normal' }); toast('Everything is back to normal'); });
 // The address and the rooms are kept with Stream's settings. If Stream is open beside this, it saves them itself.
-const beside = () => { try { return DASHBOARD_LIVE && opener && !opener.closed && opener.location.pathname === '/stream'; } catch { return false; } };
+const inside = (() => { try { return parent !== window && /^\/(stream|practice|tutorial)$/.test(parent.location.pathname); } catch { return false; } })(), beside = () => DASHBOARD_LIVE && inside; // shown as a tab in Stream
 async function settings(x) {
   try {
-    if (beside()) { opener.postMessage({ mixer: x }, location.origin); await new Promise(ok => setTimeout(ok, 500)); }
+    if (beside()) { parent.postMessage({ mixer: x }, location.origin); await new Promise(ok => setTimeout(ok, 500)); }
     else if (DASHBOARD_LIVE && (await navigator.locks?.query())?.held.some(l => l.name === 'stream')) { const c = new BroadcastChannel('gs'); c.postMessage({ mixer: x }); await new Promise(ok => setTimeout(ok, 500)); c.close(); } // Stream is open somewhere else, and saves it with its own
     else { const p = await call('GET', '/api/plan') || { v: 14 }; p.settings = { ...p.settings, ...x }; await call('POST', '/api/plan', p); }
     set = { ...set, ...x }; poll(); return true;
@@ -294,9 +295,9 @@ $('j-find').onclick = async () => {
 };
 $('j-list').onclick = e => { if (e.target.dataset.ip) use(e.target.dataset.ip); };
 $('j-use').onclick = () => { const ip = $('j-ip').value.trim(); /^[A-Za-z0-9.\-]+$/.test(ip) ? use(ip) : say('Type the address from the mixer, such as 192.168.1.50.'); };
-const besideNow = beside(); if (besideNow) $('b-home').textContent = 'Close';
-addEventListener('keydown', e => { const k = { PageDown: 'next', PageUp: 'prev' }[e.key]; if (k && beside()) { e.preventDefault(); opener.postMessage({ clicker: k }, location.origin); } }); // the minister's clicker still reaches the slides
-$('b-home').onclick = () => besideNow ? close() : /^http/.test(location.protocol) ? location.href = '/' : parent !== window ? parent.postMessage('apps', '*') : 0;
+if (inside) document.body.classList.add('inside');
+addEventListener('keydown', e => { const k = { PageDown: 'next', PageUp: 'prev' }[e.key]; if (k && beside()) { e.preventDefault(); parent.postMessage({ clicker: k }, location.origin); } }); // the minister's clicker still reaches the slides
+$('b-home').onclick = () => /^http/.test(location.protocol) ? location.href = '/' : parent !== window ? parent.postMessage('apps', '*') : 0;
 /* ---------- preview ---------- */
 const D = { v: {}, scene: 'a1', scenes: { a0: 'Initial', a1: 'Sunday AM', a2: 'Sunday PM', a3: 'Wednesday', b0: 'VBS' }, ch: ['W/L 1', 'W/L 2', 'LAV 1', 'LAV 2', 'W/L 5', 'W/L 6', 'W/L 7', 'PULPIT', 'STAGE', 'PC'].map((board, n) => ({ n, board, on: n === 7 || n === 9, level: [-500, -500, -300, -300, -600, -600, -600, -200, -900, -800][n] })), rooms: { aud: { out: 'St/0', on: true, level: -500 }, hall: { out: 'Mix/0', on: true, level: -1000 }, stream: { out: 'Mix/1', on: true, level: -300 } }, set: { mixerHost: 'x', rooms: { aud: { out: 'St/0', normal: -500 }, hall: { out: 'Mix/0', normal: -1000 }, stream: { out: 'Mix/1', normal: -300 } }, sermonMics: [2], handMics: [0, 1] }, own: { names: {}, shown: null, normal: Object.fromEntries([-500, -500, -300, -300, -600, -600, -600, -200, -900, -800].map((l, n) => [n, l])), sets: { songs: [7], prayers: [0, 7] } } };
 const top_ = n => n == null ? 0 : Math.min(1000, n + 600), step = (x, d, n) => { x.level = d === 'normal' ? n : d === 'up' ? Math.min(top_(n), Math.max(-4000, x.level + 200)) : Math.max(-6000, x.level - 200); };

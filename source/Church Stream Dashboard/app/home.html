@@ -125,7 +125,7 @@ main .tick{display:flex;gap:12px;align-items:center;min-height:46px;cursor:point
   <div class="row"><button class="key" id="ab-copy">Copy for support</button><button id="ab-folder">Open the program folder</button><span id="ab-msg" role="status"></span></div>
   <details id="ab-hist"><summary>What changed in each version</summary><pre></pre></details>
 </main>
-<footer><span id="ver">Version 1.28.0</span></footer>
+<footer><span id="ver">Version 1.29.0</span></footer>
 <dialog id="rdlg" aria-labelledby="r-h"><h2 id="r-h">Total reset</h2>
   <p><b>This erases:</b></p><ul><li>All three service plans, ministers and their photos</li><li>System setup and every Stream setting</li><li>The YouTube connection and the Stream Deck links</li><li>Mixer names, normal levels and buttons</li><li>Which screen is which</li></ul>
   <p><b>This stays:</b> your songs folder, pictures, pamphlets, signs, vMix and the Service Dashboard program. You can bring your plans and settings back with Undo in Settings.</p>
@@ -175,9 +175,9 @@ function hello() {
   $('next').textContent = `Next: ${up.name}, ${when} at ${up.at}`;
 }
 /* ---------- the minister adds the sermon ---------- */
-const KINDN = { am: 'Sunday morning', pm: 'Sunday evening' }, WHO = ['Danny Allen', 'Anthony Miller']; let sermons = {}, sk = 'am', sw = WHO[0], sf = null;
+const KINDN = { am: 'Sunday morning', pm: 'Sunday evening', wed: 'Wednesday evening' }, WHO = ['Danny Allen', 'Anthony Miller']; let sermons = {}, sk = 'am', sw = WHO[0], sf = null;
 const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-function sDate(k) { const n = new Date(); if (n.getDay() === 0 && k === 'am' && n.getHours() >= 12) n.setDate(n.getDate() + 7); else n.setDate(n.getDate() + (7 - n.getDay()) % 7); return isoOf(n); }
+function sDate(k) { const n = new Date(); if (k === 'wed') { n.setDate(n.getDate() + (n.getDay() === 3 && n.getHours() >= 20 ? 7 : (10 - n.getDay()) % 7)); return isoOf(n); } if (n.getDay() === 0 && k === 'am' && n.getHours() >= 12) n.setDate(n.getDate() + 7); else n.setDate(n.getDate() + (7 - n.getDay()) % 7); return isoOf(n); }
 const niceDate = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }); };
 const ready_ = k => sermons[k]?.date === sDate(k) ? sermons[k] : null;
 function drawSermons() { $('ser-s').innerHTML = Object.keys(KINDN).filter(ready_).map(k => `\u2713 ${KINDN[k]}: <b>${esc(ready_(k).title)}</b>`).join('<br>'); }
@@ -188,9 +188,9 @@ function drawSer() {
 }
 async function fillSer() { // what is already known for that service
   const had = ready_(sk), k = sk; $('s-err').textContent = ''; $('s-title').value = had?.title || ''; $('s-ref').value = had?.ref || ''; $('s-at').value = had?.at || 1; sw = had?.who && WHO.includes(had.who) ? had.who : WHO[0]; drawSer(); if (had || !DASHBOARD_LIVE) return;
-  try { const p = await call('GET', '/api/pamphlet?date=' + sDate(k)); if (!p || sk !== k || $('s-title').value) return; $('s-title').value = (p.services?.find(s => (k === 'am' ? /\bam service/i : /\bpm service/i).test(s.name)) || {}).title?.trim() || ''; const w = k === 'am' && p.serve?.find(s => /sermon/i.test(s.role))?.who; if (WHO.includes(w)) sw = w; drawSer(); } catch {}
+  try { const p = await call('GET', '/api/pamphlet?date=' + sDate(k)); if (!p || sk !== k || $('s-title').value) return; if (k !== 'wed') $('s-title').value = (p.services?.find(s => (k === 'am' ? /\bam service/i : /\bpm service/i).test(s.name)) || {}).title?.trim() || ''; const w = k === 'am' && p.serve?.find(s => /sermon/i.test(s.role))?.who; if (WHO.includes(w)) sw = w; drawSer(); } catch {}
 }
-$('b-ser').onclick = async () => { await loadSermons(); const n = new Date(); sk = n.getDay() === 0 && n.getHours() >= 11 ? 'pm' : 'am'; sf = null; $('s-form').hidden = false; $('s-done').hidden = true; fillSer(); $('sdlg').showModal(); };
+$('b-ser').onclick = async () => { await loadSermons(); const n = new Date(); sk = n.getDay() === 0 && n.getHours() >= 11 && n.getHours() < 19 ? 'pm' : n.getDay() && n.getDay() < 4 && !(n.getDay() === 3 && n.getHours() >= 19) ? 'wed' : 'am'; sf = null; $('s-form').hidden = false; $('s-done').hidden = true; fillSer(); $('sdlg').showModal(); };
 $('s-kind').onclick = e => { const k = e.target.closest('[data-sk]')?.dataset.sk; if (k && k !== sk) { sk = k; sf = null; fillSer(); } }; $('s-who').onclick = e => { const w = e.target.closest('[data-sw]')?.dataset.sw; if (w) { sw = w; drawSer(); } };
 function takeFile(f) { if (!f) return; if (!/\.(pptx|ppsx|ppt)$/i.test(f.name)) return void ($('s-err').textContent = 'That is not a PowerPoint file. In Keynote or Google Slides, save it as a PowerPoint first.'); sf = f; $('s-err').textContent = ''; drawSer(); if (!$('s-title').value) $('s-title').focus(); }
 $('s-pick').onclick = () => $('s-in').click(); $('s-in').onchange = () => { const f = $('s-in').files[0]; $('s-in').value = ''; takeFile(f); };
@@ -206,7 +206,7 @@ $('s-yes').onclick = async () => {
   } catch (e) { $('s-err').textContent = e.message; } finally { $('s-yes').disabled = $('s-no').disabled = false; drawSer(); }
 };
 $('s-rm').onclick = async () => { try { sermons = DASHBOARD_LIVE ? await call('POST', '/api/sermon', { kind: sk, remove: true }) : { ...sermons, [sk]: null }; sf = null; await fillSer(); drawSermons(); } catch (e) { $('s-err').textContent = e.message; } };
-$('s-no').onclick = $('s-ok').onclick = () => $('sdlg').close(); $('s-more').onclick = () => { sk = sk === 'am' ? 'pm' : 'am'; sf = null; $('s-form').hidden = false; $('s-done').hidden = true; fillSer(); };
+$('s-no').onclick = $('s-ok').onclick = () => $('sdlg').close(); $('s-more').onclick = () => { sk = { am: 'pm', pm: 'wed', wed: 'am' }[sk]; sf = null; $('s-form').hidden = false; $('s-done').hidden = true; fillSer(); };
 
 // After an update, one popup lists everything added since the version that was here before.
 const NEWS_PREVIEW = '';
@@ -290,7 +290,7 @@ async function openAbout() {
   try { a = DASHBOARD_LIVE ? await call('GET', '/api/about') : { pc: [['Name', 'Sample PC'], ['Windows', 'Windows 11'], ['Memory', '32 GB']], apps: [['vMix', '28.0.0.43 HD'], ['PowerPoint', '16.0']], config: [['Songs folder', 'C:\\Songs (1,240 files)'], ['YouTube channel', 'Not connected']], history: '' }; plan = DASHBOARD_LIVE ? await call('GET', '/api/plan') : null; } catch (e) { $('ab-pc').innerHTML = `<div><dd>${esc(e.message)}</dd></div>`; return; }
   const s = plan?.settings || {}, n = s.names || {}, m = s.map || {}, tag = t => t ? n[t] || t : '';
   const cams = (s.looks || []).map(t => [n[t] || 'Input', t]).concat(s.baptism ? [['Baptism', tag(s.baptism)]] : [], s.ltInput ? [['Name title', s.ltInput]] : []);
-  about = { 'This PC': a.pc, 'Set up': [['System setup', s.sys === 'done' ? 'Finished' + (s.sysAt ? ' ' + when(s.sysAt) : '') : s.sys === 'part' ? 'Partly finished' : s.sys === 'later' ? 'Not the church PC' : 'Not done yet'], ...a.config, ['Streams to', (s.dests || []).filter(d => d.on).map(d => d.name).join(', ')], ['Record while live', s.autoRec === false ? 'No' : 'Yes']], 'Cameras and inputs': cams.length ? cams : [['', 'Shown after system setup']], 'Other software': a.apps, 'Security': a.security || [['Macros in songs and sermons', 'Always off']], ...([].concat(a.problems || []).length ? { 'Recent problems': [].concat(a.problems).map(t => [t.slice(0, 19), t.slice(21)]) } : {}) };
+  about = { 'This PC': a.pc, 'Set up': [['System setup', s.sys === 'done' ? 'Finished' + (s.sysAt ? ' ' + when(s.sysAt) : '') : s.sys === 'part' ? 'Partly finished' : s.sys === 'later' ? 'Not the church PC' : 'Not done yet'], ...a.config, ['Streams to', (s.dests || []).filter(d => d.on).map(d => d.name).join(', ')]], 'Cameras and inputs': cams.length ? cams : [['', 'Shown after system setup']], 'Other software': a.apps, 'Security': a.security || [['Macros in songs and sermons', 'Always off']], ...([].concat(a.problems || []).length ? { 'Recent problems': [].concat(a.problems).map(t => [t.slice(0, 19), t.slice(21)]) } : {}) };
   $('ab-prob').hidden = !about['Recent problems']; if (about['Recent problems']) $('ab-pl').innerHTML = about['Recent problems'].slice(-12).reverse().map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('');
   for (const [id, k] of [['ab-pc', 'This PC'], ['ab-cfg', 'Set up'], ['ab-cam', 'Cameras and inputs'], ['ab-apps', 'Other software'], ['ab-sec', 'Security']]) $(id).innerHTML = about[k].map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d || 'Not found')}</dd></div>`).join('');
   $('ab-hist').hidden = !a.history; $('ab-hist').querySelector('pre').textContent = a.history.replace(/^.*\n.*\n\s*/, '');
