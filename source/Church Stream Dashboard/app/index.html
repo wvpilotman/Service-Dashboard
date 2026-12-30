@@ -329,7 +329,7 @@ nav button[aria-pressed=true]{color:var(--blue);box-shadow:inset 0 3px var(--blu
 .slide-nav button{min-height:66px;border-radius:14px}
 #notesec{background:var(--panel);border-radius:14px;padding:2px 16px}
 
-#b-restart{width:100%;margin:0 0 10px;padding:9px 12px;font-size:14px;color:var(--soft)}#ordersec .head{gap:2px}#ordersec .head h2{white-space:nowrap}#ordersec .head button{padding-left:9px;padding-right:9px}#mics small,#inputs small{font-size:13.5px}#s-next.dim{opacity:.38!important}
+#ord-b{display:flex;gap:6px;margin:0 0 10px}#ord-b button{flex:1;padding:9px 6px;font-size:14px;white-space:nowrap}#b-restart{color:var(--soft)}#numdlg{width:min(600px,calc(100vw - 24px));padding:24px 26px}#numdlg h2{font-size:26px;margin:0 0 10px}#num-q{font:600 30px var(--num);min-height:64px}#num-l{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px;max-height:46vh;overflow:auto}#num-l li{display:flex;align-items:center;gap:8px;background:var(--raise);border-radius:12px;padding:10px 12px}#num-l b{font:600 22px var(--num);min-width:52px}#num-l li button{background:var(--panel)}#num-l li button.key{background:var(--blue)}#num-l .grow{line-height:1.25}#num-l .grow span{display:block}#num-l .msg{background:none;padding:4px 0;color:var(--soft)}#ordersec .head{gap:2px}#ordersec .head h2{white-space:nowrap}#ordersec .head button{padding-left:9px;padding-right:9px}#mics small,#inputs small{font-size:13.5px}#s-next.dim{opacity:.38!important}
 #s-next:disabled{background:var(--raise);color:var(--soft);opacity:1;font-weight:400}
 #hero:has(#after[hidden])>#notesec{grid-column:1/-1}
 #hero:has(#after[hidden])>.curwrap{grid-column:1/-1;width:72%;justify-self:center}
@@ -509,8 +509,9 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
     <section id="eventsec" hidden><div class="head"><h2>Other event</h2></div><p class="soft small">No service is set up. The cameras, hall TV, sound and slides all work.</p>
       <label>Name of the event<input id="ev-name" maxlength="80" placeholder="Such as VBS or a gospel meeting" autocomplete="off"></label><p class="small soft">Used for the YouTube name if you go live.</p>
       <button class="drop" id="ev-open"><b>Choose a PowerPoint</b><span>Or drop it here. It opens ready to show</span></button><input type="file" id="ev-file" accept=".pptx,.ppsx,.ppt" hidden><button id="ev-start" class="key" hidden>Show it on the projector</button>
+      <button id="ev-num">Song by number</button>
       <button id="ev-signs">Open Signs</button></section>
-    <section id="ordersec"><div class="head"><h2 id="order-h">Service order</h2><span class="grow"></span><button class="quiet" id="b-who">Names</button><button class="quiet" data-go="setup">Change</button></div><button id="b-restart" hidden>Start service over</button><ol id="order"></ol></section>
+    <section id="ordersec"><div class="head"><h2 id="order-h">Service order</h2><span class="grow"></span><button class="quiet" id="b-who">Names</button><button class="quiet" data-go="setup">Change</button></div><div id="ord-b"><button id="b-num">Song by number</button><button id="b-restart" hidden>Start service over</button></div><ol id="order"></ol></section>
     <div id="nextbar"><button class="key" id="next"></button></div>
   </div>
   <div class="col">
@@ -607,7 +608,7 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
       <li><button id="yt-sign" class="key">Sign in to YouTube</button></li></ol></div>
     <p id="yt-msg" role="status"></p></div></details>
   <details class="sec" name="sec"><summary>PowerPoint</summary><div>
-    <label>Songs folder on this PC<input id="o-songs" placeholder="Songs folder beside the dashboard"></label><p class="small soft" id="o-songs-n"></p>
+    <label>Songs folder on this PC<input id="o-songs" placeholder="Songs folder beside the dashboard"></label><div class="row"><button type="button" id="o-pick">Choose folder</button><span class="small soft" id="o-pick-s"></span></div><p class="small soft" id="o-songs-n"></p>
     <label>Slide shows open<select id="o-mode"><option value="full">On the projector, with notes on this dashboard</option><option value="keep">As saved, with Presenter View if it is on</option></select></label></div></details>
   <details class="sec" name="sec"><summary>vMix</summary><div>
     <p class="small" id="o-vstate"></p>
@@ -623,11 +624,12 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
   <details class="sec" name="sec"><summary>Stream Deck</summary><div><p class="soft">For each button, add a Website action in the Stream Deck app, paste its link, and turn on the background request option. Button pictures are in the Stream Deck buttons folder. Keep this dashboard open and visible.</p>
     <ul class="flist" id="o-deck"></ul></div></details>
   <details class="sec" name="sec"><summary>Keyboard</summary><div><p class="soft">Space, right arrow or Page Down: next slide. Left arrow or Page Up: back. N: next part. B: blank the projector.</p></div></details>
-  <div class="foot"><span id="ver">Version 1.29.0</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
+  <div class="foot"><span id="ver">Version 1.30.0</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
 </form></dialog>
 <dialog id="ckdlg" aria-labelledby="ck-h"><h2 id="ck-h"></h2><ul class="ytests" id="ck-l"></ul><div id="ck-cams"></div><div class="foot"><button id="ck-again">Check again</button><button class="key" id="ck-done">Done</button></div></dialog>
 <dialog id="testdlg" aria-labelledby="test-h"><h2 id="test-h">Start test mode?</h2><p>Run a whole service with the real projector, hall TV, cameras, sound and PowerPoints. <b>Nothing is streamed or recorded.</b> The Go live button only pretends.</p><p class="soft">When you end the test, the service order starts over. It also ends if you close the dashboard, or after three hours.</p><p id="test-err" role="alert" class="missing"></p><div class="foot"><button id="test-no">Cancel</button><button class="key" id="test-yes">Start test mode</button></div></dialog>
 <dialog id="redlg" aria-labelledby="re-h"><h2 id="re-h">Start the service over?</h2><p id="re-t"></p><p class="soft">The songs, names and sermon stay the same.</p><p id="re-err" role="alert" class="missing"></p><div class="foot"><button id="re-no">Cancel</button><button class="key" id="re-yes">Start over</button></div></dialog>
+<dialog id="numdlg" aria-labelledby="num-h"><h2 id="num-h">Song by number</h2><input id="num-q" inputmode="numeric" maxlength="60" placeholder="Number" aria-label="Song number or title" autocomplete="off"><ul id="num-l"></ul><div class="foot"><button id="num-no">Close</button></div></dialog>
 <dialog id="whodlg" aria-labelledby="who-h"><h2 id="who-h">Change who is serving</h2><p class="soft">For today only. If the slide with that name is up, it changes too.</p><form id="who-form"><div id="who-l"></div><div class="foot"><button type="button" id="who-no">Cancel</button><button class="key">Save</button></div></form></dialog>
 <dialog id="saydlg" aria-labelledby="say-h"><h2 id="say-h">Alert the preacher</h2><p class="soft">Flashes on his TV only. It keeps flashing until you take it down.</p><div id="say-l"></div><form id="say-form"><input id="say-t" maxlength="60" placeholder="Or type your own" aria-label="Your own alert" autocomplete="off"><button class="key">Send</button></form><div class="foot"><button id="say-off" hidden>Take it down</button><button id="say-no">Close</button></div></dialog>
 <dialog id="overdlg" aria-labelledby="over-h"><h2 id="over-h"></h2><ul class="ytests" id="over-l"></ul><p class="soft">Then put the mics in their chargers and turn off the projector.</p><div class="foot"><button data-over="back">Back to the service</button><button data-over="again">Stay open</button><button class="key" data-over="close">Close the dashboard</button></div></dialog>
@@ -673,7 +675,7 @@ const DEFAULT = {
   leader: '', roster: ['Anthony Miller', 'Charlie Bower', 'Danny Allen', 'Kenny Barker', 'Nick Barker', 'Paul Miller', 'Paul Stewart', 'Roger Holmes'],
   people: []
 };
-let plan = structuredClone(DEFAULT), planLoaded = false, vm = null, vmErr = '', ppt = null, pptErr = '', mix = null, mixErr = '', files = { slides: [], media: [], songs: [], songsDir: '' };
+let plan = structuredClone(DEFAULT), planLoaded = false, vm = null, vmErr = '', ppt = null, pptErr = '', mix = null, mixErr = '', files = { slides: [], media: [], songs: [], songsDir: '', book: [], lib: false };
 let cue = -1, cueStart = 0, moving = false, liveSince = 0, lastSound = Date.now(), heard = false, holdRange = 0, openPart = -1, shownName = -1, hideT;
 const S = () => plan.settings;
 function applyMap() { const m = S().map; if (m) { WIDE = m.wide || WIDE; FRONT = m.front || FRONT; BOTH = m.both || BOTH; SLIDES = m.slides || SLIDES; } }
@@ -691,7 +693,7 @@ const isSong = c => c.show === 'song', isBare = c => c.show === 'song' && !c.fil
 const GIVE = /^(offering|prayer for the giving)/i;
 const partWho = c => (isSong(c) ? plan.leader : c.who || (c.show === 'message' ? plan.preachers[plan.welcome.who]?.name : GIVE.test(c.title) ? plan.items.find(x => /^communion/i.test(x.title))?.who : '')) || ''; // the communion speaker prays for the giving
 const partRole = c => isSong(c) ? 'Song Leader' : c.title;
-const partName = c => isBare(c) ? { n: c.num || '', t: c.song || 'Song' } : c.show === 'song' ? { ...songName(c.file), ...(c.num ? { n: c.num } : {}) } : { n: '', t: c.title };
+const partName = c => isBare(c) ? { n: c.num || '', t: c.song || 'Song' } : c.show === 'song' ? { ...songName(c.file), ...(c.book && c.song ? { t: c.song } : {}), ...(c.num ? { n: c.num } : {}) } : { n: '', t: c.title };
 
 /* ---------- connection ---------- */
 async function call(method, path, body) {
@@ -798,7 +800,20 @@ async function reopenSermon() { // on the day, before the service
 async function openSermon(name) { if (await slide('open', name)) { choosing = true; await new Promise(ok => setTimeout(ok, 50)); await pollP(); } }
 const pollP = once('p', async () => { try { ppt = await call('GET', '/api/ppt'); pptErr = ''; if (DASHBOARD_LIVE) sawTest(!!ppt.test); if (ppt.show && !ppt.song) msgSlide = ppt.slide; keepSermon(); } catch (e) { pptErr = e.message; } drawSlides(); drawLooks(); drawOrder(); drawTop(); tellTv(); if ($('overdlg').open) drawOver(); });
 const pollM = once('m', async () => { try { mix = await call('GET', '/api/mixer'); mixErr = ''; } catch (e) { mixErr = e.message; } drawMics(); drawMics2(); drawRooms(); if (sy?.step === 'sound') drawRoomForms(); });
-async function loadSongs() { try { files = { ...files, ...await call('GET', '/api/songs') }; } catch {} }
+async function loadSongs() { try { files = { ...files, ...await call('GET', '/api/songs') }; refreshBook(); } catch {} }
+// Songs chosen by number follow the folder. One that was only a title gets its slides once they are ready.
+function refreshBook() {
+  if (!planLoaded || !files.book.length) return; let n = 0; const fix = c => { if (!isSong(c) || !c.book) return; const l = files.book.filter(b => String(b.n) === c.num), b = l.find(b => b.f === c.file) || l[0]; if (!b) return; if (b.f !== c.file) { c.file = b.f; n++; } };
+  plan.items.forEach((c, i) => { if (i !== cue) fix(c); }); for (const x of Object.values(plan.saved || {})) x.items?.forEach(fix); if (n) { drawPlan(); drawOrder(); savePlan(); }
+}
+const bookOf = b => ({ file: b.f, song: b.t, num: String(b.n), book: 1 }), bookTag = b => `<span class="soft small">${b.f ? 'Slides' : 'Number and title'}</span>`;
+// A number finds that song first, then numbers that start with it. Words search the titles.
+function bookHits(text, max) {
+  const m = text.trim().match(/^#?0*(\d{1,4})$/), words = text.split(/\s+/).map(plain).filter(Boolean); if (!words.length) return [];
+  const score = b => m ? b.n === +m[1] ? 0 : String(b.n).startsWith(m[1]) ? 1 : 9 : words.every(w => (b.n + plain(b.t)).includes(w)) ? plain(b.t).startsWith(words.join('')) ? 0 : 1 : 9;
+  return files.book.map((b, i) => ({ b, i, s: score(b) })).filter(x => x.s < 9).sort((x, y) => x.s - y.s || (m ? x.b.n - y.b.n : x.b.t.localeCompare(y.b.t))).slice(0, max);
+}
+const noNumber = text => { const m = text.trim().match(/^#?0*(\d{1,4})$/); return m && files.book.length && !files.book.some(b => b.n === +m[1]) ? `Number ${m[1]} is not in the song list. It is usually a medley page or a scripture reading.` : ''; };
 async function loadFiles() { try { files = { ...files, ...await call('GET', '/api/files') }; drawFiles(); } catch {} }
 
 /* ---------- drawing ---------- */
@@ -1365,6 +1380,23 @@ addEventListener('message', e => {
 });
 const fromMixer = x => { for (const k of ['mixerHost', 'rooms']) if (x[k] !== undefined) plan.settings[k] = x[k]; savePlan().then(pollM); };
 if (DASHBOARD_LIVE && window.BroadcastChannel) new BroadcastChannel('gs').onmessage = e => { if (e.data?.mixer && planLoaded) fromMixer(e.data.mixer); };
+// A song nobody planned: type its number and it goes up. With no slides ready, the screen shows its number and title.
+const openNum = () => { $('num-q').value = ''; drawNum(); $('numdlg').showModal(); $('num-q').focus(); send('/api/songs', {}).then(loadSongs).then(drawNum); };
+function drawNum() {
+  const t = $('num-q').value, l = bookHits(t, 6), miss = noNumber(t), ev = isEvent() || !plan.items.length;
+  $('num-l').innerHTML = l.map(({ b, i }) => `<li><b>${b.n}</b><span class="grow">${esc(b.t)}${bookTag(b)}</span><button class="key" data-now="${i}">Show now</button>${ev ? '' : `<button data-put="${i}">Add</button>`}</li>`).join('') + (l.length && !miss ? '' : `<li class="msg">${miss || (t.trim() ? 'No song matches that.' : 'Type a song number, or part of the title.')}</li>`);
+}
+$('b-num').onclick = $('ev-num').onclick = openNum; $('num-no').onclick = () => $('numdlg').close(); $('num-q').oninput = drawNum;
+$('num-q').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('num-l').querySelector('button')?.focus(); } }; // Enter again shows it
+$('num-l').onclick = async e => {
+  const d = e.target.dataset, b = files.book[d.now ?? d.put]; if (!b) return; const x = bookOf(b), a = plan.items, name = `${b.n} ${b.t}`;
+  if (d.put !== undefined) { wz ||= null; const was = wz; wz = { where: a.indexOf(splitPart()) >= 0 && cue >= a.indexOf(splitPart()) ? 'after' : 'before' }; addSong(x.file, x); wz = was; $('numdlg').close(); return toast(name + ' is in the order'); }
+  if (moving) return toast('A part is still changing. Try again in a moment.'); $('numdlg').close();
+  if (isEvent() || !a.length) { const r = await showSong({ title: '', show: 'song', ...x }); return void (r || toast(lastBad || 'The song did not open.')); }
+  let i = a.findIndex((c, k) => k > cue && !c.done && c.book && c.num === x.num); // already in the order, so that one is used
+  if (i < 0) { i = cue < 0 ? +(a[0]?.show === 'welcome') : cue + 1; a.splice(i, 0, { title: '', show: 'song', ...x, input: BOTH, mins: 0, note: '' }); plan.later = false; changed(); }
+  goPart(i);
+};
 // Back to the first part, with everything that was set up left alone.
 $('b-restart').onclick = () => { const live = !!vm?.live, p = partName(plan.items[0]).t; $('re-t').textContent = `${/^welcome/i.test(p) ? 'The welcome slide' : p} goes back up, and every part is marked not done.`; $('re-err').textContent = live ? 'You are live now. End the stream first.' : ''; $('re-yes').disabled = live; $('redlg').showModal(); };
 $('re-no').onclick = () => $('redlg').close();
@@ -1415,7 +1447,7 @@ $('plan').onclick = e => {
   if (at) { const k = a.indexOf(at); cue = k >= 0 ? k : Math.min(cue, i) - 1; }
   changed();
 };
-$('plan').addEventListener('change', e => { const f = e.target.dataset.f; if (!f) return; plan.items[+e.target.closest('li').dataset.i][f] = f === 'mins' ? +e.target.value || 0 : e.target.value; drawNames(); const k = document.activeElement; if (!k?.closest('#plan') || k === e.target) drawPlan(); drawOrder(); savePlan(); });
+$('plan').addEventListener('change', e => { const f = e.target.dataset.f; if (!f) return; const it = plan.items[+e.target.closest('li').dataset.i]; if (f === 'num' || f === 'song') delete it.book; it[f] = f === 'mins' ? +e.target.value || 0 : e.target.value; drawNames(); const k = document.activeElement; if (!k?.closest('#plan') || k === e.target) drawPlan(); drawOrder(); savePlan(); });
 $('add-part').onclick = () => { plan.items.push({ title: 'New part', show: '', input: '', mins: 0, note: '' }); plan.items.at(-1).show = 'card'; openPart = plan.items.length - 1; changed(); const f = $('plan').querySelector('[data-f=title]'); f?.focus(); f?.select(); };
 function clearWeek() {
   plan.items = plan.items.filter(c => !isSong(c)).map(c => ({ ...c, who: plan.current === 'am' && WEEKLY[c.title] || '', text: '', src: '', done: false, note: /scripture/i.test(c.title) ? '' : c.note, ...(isWed() && c.show === 'message' ? { show: 'card' } : {}) }));
@@ -1428,9 +1460,10 @@ twice('clear-songs', () => 'Clears songs and names. Tap again', () => {
 function drawHits() { $('hits').innerHTML = hitsFor($('songq').value); }
 function hitsFor(text) {
   const words = text.split(/\s+/).map(plain).filter(Boolean), q = words.join(''), qn = (words[0] || '').replace(/^0+(?=\d)/, ''), num = x => { const n = x.s.n.toLowerCase(); return !/^\d/.test(qn) || !n ? 0 : n === qn ? 2 : n.replace(/[a-z]$/, '') === qn ? 1 : 0; }; // the song with that number comes first
-  const hits = !q ? [] : files.songs.map(f => { const s = songName(f), h = plain(f.split(/[\\/]/).pop().replace(/\.[^.]+$/, '')); return { f, s, h }; }).filter(x => words.every(w => x.h.includes(w)))
+  const book = bookHits(text, 40), known = new Set(files.book.map(b => b.f)), miss = noNumber(text);
+  const hits = !q ? [] : files.songs.filter(f => !known.has(f)).map(f => { const s = songName(f), h = plain(f.split(/[\\/]/).pop().replace(/\.[^.]+$/, '')); return { f, s, h }; }).filter(x => words.every(w => x.h.includes(w)))
     .sort((a, b) => num(b) - num(a) || plain(b.s.t).startsWith(q) - plain(a.s.t).startsWith(q) || a.s.t.localeCompare(b.s.t)).slice(0, 40);
-  return (hits.map(({ f, s }) => { const dir = f.split(/[\\/]/).slice(0, -1).filter(d => d.length > 1).join(' / '); return `<li><button data-f="${esc(f)}">${s.n ? `<b>${esc(s.n)}</b>` : ''}<span class="grow">${esc(s.t)}</span>${dir ? `<span class="soft small">${esc(dir)}</span>` : ''}</button></li>`; }).join('') || `<li class="soft small" style="padding:6px 0">${q ? 'No song matches that.' : files.songs.length ? files.songs.length + ' songs available' : 'No song files found. Choose your songs folder in Settings.'}</li>`) + (q.length > 1 && hits.length < 4 ? `<li class="bare"><span class="grow">${hits.length ? 'Not the right song?' : 'Skip the PowerPoint?'} The screen can show just the number and title.</span><button data-bare="${esc(text.trim())}">Skip PowerPoint</button></li>` : '');
+  return (miss ? `<li class="soft small" style="padding:6px 0">${miss}</li>` : '') + ((book.map(({ b, i }) => `<li><button data-bk="${i}" ${b.f ? `data-f="${esc(b.f)}"` : ''}><b>${b.n}</b><span class="grow">${esc(b.t)}</span>${bookTag(b)}</button></li>`).join('') + hits.map(({ f, s }) => { const dir = f.split(/[\\/]/).slice(0, -1).filter(d => d.length > 1).join(' / '); return `<li><button data-f="${esc(f)}">${s.n ? `<b>${esc(s.n)}</b>` : ''}<span class="grow">${esc(s.t)}</span>${dir ? `<span class="soft small">${esc(dir)}</span>` : ''}</button></li>`; }).join('')) || (miss ? '' : `<li class="soft small" style="padding:6px 0">${q ? 'No song matches that.' : files.songs.length ? files.songs.length + ' songs available' : 'No song files found. Choose your songs folder in Settings.'}</li>`)) + (q.length > 1 && book.length + hits.length < 4 ? `<li class="bare"><span class="grow">${book.length + hits.length ? 'Not the right song?' : 'Skip the PowerPoint?'} The screen can show just the number and title.</span><button data-bare="${esc(text.trim())}">Skip PowerPoint</button></li>` : '');
 }
 // Few or no matches: the song can go in with only its number and title.
 function bareClick(b, add) {
@@ -1449,7 +1482,7 @@ $('hits').onkeydown = bareKey;
 $('songq').oninput = drawHits;
 $('songq').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('hits').querySelector('button')?.click(); } };
 $('hits').onclick = e => {
-  const b = e.target.closest('button'); if (!b) return; if (b.dataset.f === undefined) return void bareClick(b, putSong); putSong({ file: b.dataset.f });
+  const b = e.target.closest('button'); if (!b) return; if (b.dataset.bk) return putSong(bookOf(files.book[b.dataset.bk])); if (b.dataset.f === undefined) return void bareClick(b, putSong); putSong({ file: b.dataset.f });
 };
 function putSong(x) {
   const a = plan.items, at = Math.min(a.length, (+$('after-part').value || 0) + 1), last = a.findLast(isSong);
@@ -1638,16 +1671,17 @@ const ROOMS = { aud: 'Auditorium', hall: 'Fellowship hall' };
 const roomCfg = k => ({ out: k === 'aud' ? 'St/0' : 'Mix/0', normal: null, ...(S().rooms?.[k] || {}) });
 const roomNow = k => !mixErr && mix?.rooms?.find(r => r.id === k);
 const mics4 = () => S().sermonMics || [], hands = () => S().handMics || [];
+// 0 is silent and 10 is as loud as it goes from here. Each press of the buttons is one number, and normal is 7.
+const outOf10 = r => !r.on || r.level <= -6000 ? 0 : Math.max(1, Math.min(10, Math.round(10 - ((r.normal != null ? r.normal + 600 : 0) - r.level) / 200)));
 function roomText(r) {
   if (!r.on) return 'Muted'; if (r.level <= -6000) return 'All the way down';
-  if (r.normal == null) return (r.level / 100).toFixed(0) + ' dB';
-  const d = Math.round((r.level - r.normal) / 100); return !d ? 'Normal' : d > 0 ? `Louder by ${d}` : `Quieter by ${-d}`;
+  if (r.normal == null) return ''; const d = outOf10(r) - 7; return !d ? 'Normal' : d > 0 ? 'Louder than normal' : 'Quieter than normal';
 }
 function drawRooms() {
   const l = Object.keys(ROOMS).map(roomNow).filter(Boolean);
   const html = !S().mixerHost ? '<p class="soft small">Volume for the auditorium and fellowship hall goes here.</p><button data-rm="set">Connect the mixer</button>'
     : mixErr ? `<p class="missing">${esc(mixErr)} Use the TF1 itself for now.</p>` : !l.length ? '<p class="soft small">Reading the mixer\u2026</p>'
-    : l.map(r => { const n = ROOMS[r.id]; return `<div class="room ${r.on ? '' : 'off'}"><div class="rt"><b>${n}</b><span class="rdb" title="The level on the mixer">${r.level <= -13800 ? '\u2212\u221e' : (r.level > 0 ? '+' : r.level < 0 ? '\u2212' : '') + (Math.abs(r.level) / 100).toFixed(1)}<small>dB</small></span>${r.on && r.normal != null && r.level !== r.normal ? `<button class="rn" data-rm="normal" data-room="${r.id}" title="Back to normal">${roomText(r)} \u00b7 Reset</button>` : `<span>${roomText(r)}</span>`}</div><div class="rb"><button data-rm="down" data-room="${r.id}" aria-label="${n} quieter" ${r.on && r.level > -6000 ? '' : 'disabled'}>\u2212</button><button data-rm="up" data-room="${r.id}" aria-label="${n} louder" ${r.on && r.level < r.max ? '' : 'disabled'}>+</button><button data-rm="${r.on ? 'off' : 'on'}" data-room="${r.id}" class="${r.on ? '' : 'arm'}">${r.on ? 'Mute' : 'Turn on'}</button></div></div>`; }).join('') + (roomCfg('hall').out ? '' : `<button class="quiet small addhall" data-rm="set">Add the fellowship hall</button>`);
+    : l.map(r => { const n = ROOMS[r.id]; return `<div class="room ${r.on ? '' : 'off'}"><div class="rt"><b>${n}</b><span class="rdb" title="Volume, out of 10">${outOf10(r)}<small>/10</small></span>${r.on && r.normal != null && r.level !== r.normal ? `<button class="rn" data-rm="normal" data-room="${r.id}" title="Back to normal">${roomText(r).split(' ')[0]} \u00b7 Reset</button>` : `<span>${roomText(r)}</span>`}</div><div class="rb"><button data-rm="down" data-room="${r.id}" aria-label="${n} quieter" ${r.on && r.level > -6000 ? '' : 'disabled'}>\u2212</button><button data-rm="up" data-room="${r.id}" aria-label="${n} louder" ${r.on && r.level < r.max ? '' : 'disabled'}>+</button><button data-rm="${r.on ? 'off' : 'on'}" data-room="${r.id}" class="${r.on ? '' : 'arm'}">${r.on ? 'Mute' : 'Turn on'}</button></div></div>`; }).join('') + (roomCfg('hall').out ? '' : `<button class="quiet small addhall" data-rm="set">Add the fellowship hall</button>`);
   $('roomsec').hidden = !l.length && !mixErr && (cue >= 0 || !!vm?.live); put2($('rooms'), html); put2($('rooms2'), html);
 }
 document.addEventListener('click', async e => {
@@ -1806,7 +1840,7 @@ function openWiz(o) {
   loadFiles(); send('/api/songs', {}).then(loadSongs).then(() => { if (wz?.step === 'songs') wzHits(); }); drawWiz(); drawTop();
 }
 function closeWiz() { wz = null; document.body.classList.remove('wizard'); $('wiz').hidden = true; $('stats').inert = false; $('wz-body').innerHTML = ''; drawOrder(); drawPlan(); fillWelcome(); drawTop(); }
-function wzHits() { const h = $('wz-hits'); if (h) h.innerHTML = wz.q ? hitsFor(wz.q) : ''; if ($('wz-n')) $('wz-n').textContent = files.songs.length ? files.songs.length.toLocaleString() + ' songs to search' : 'No song files found yet. Choose the songs folder in Settings.'; }
+function wzHits() { const h = $('wz-hits'); if (h) h.innerHTML = wz.q ? hitsFor(wz.q) : ''; if ($('wz-n')) $('wz-n').textContent = files.songs.length ? (files.lib ? files.book.length : files.songs.length).toLocaleString() + ' songs to search' : 'No song files found yet. Choose the songs folder in Settings.'; }
 function wzChosen() {
   const m = plan.items.indexOf(splitPart()), l = plan.items.map((c, i) => [c, i]).filter(([c]) => isSong(c));
   const after = i => { const p = plan.items.slice(0, i).findLast(x => !isSong(x)); return plan.current === 'am' && p && p.show !== 'welcome' && p.show !== 'message' ? `<span class="soft small">after ${esc(p.title)}</span>` : ''; };
@@ -1912,7 +1946,7 @@ $('wz-body').onclick = e => {
   if (b.id === 'wz-ytc') { navigator.clipboard.writeText(ytName()).then(() => toast('Copied'), () => toast('Could not copy')); return; }
   if (d.pick) return $('wz-file').click();
   const picked = (f, more) => { addSong(f, more); wz.q = $('wz-q').value = ''; wzHits(); $('wz-q').focus(); };
-  if (d.f) return picked(d.f); if (bareClick(b, x => picked('', x))) return;
+  if (d.bk) { const x = bookOf(files.book[d.bk]); return picked(x.file, x); } if (d.f) return picked(d.f); if (bareClick(b, x => picked('', x))) return;
   if (d.sm) { const i = +d.sm, j = +d.to; [a[i], a[j]] = [a[j], a[i]]; changed(); return wzChosen(); }
   if (d.sx) { const [c] = a.splice(+d.sx, 1); if (+d.sx <= cue) cue--; saveCue(); changed(); wzChosen(); return toast(partName(c).t + ' removed'); }
   if (d.open) { toast('Opening ' + d.open); return openSermon(d.open); }
@@ -1966,7 +2000,7 @@ function drawSys() {
       <h3>Which one shows the baptistry?</h3><div class="chips">${syCams().map(i => `<button data-bap="${esc(i.title)}" class="${sy.bap === i.title ? 'on' : ''}" aria-pressed="${sy.bap === i.title}">${esc(roleName(sy.map[i.title]))}</button>`).join('')}<button data-bap="" class="${sy.bap ? '' : 'on'}" aria-pressed="${!sy.bap}">None</button></div><p id="sy-need" class="soft"></p>`,
     screens: () => `<h2>Does everything appear?</h2><p>Press Show, look at the real screen, then say whether it is right.</p><ul class="ytests">${syTests().map(([t, n]) => { const s = sy.seen[t], ask = sy.now === t; return `<li class="${s || ''}"><i>${s === 'yes' ? '\u2713' : s === 'no' ? '!' : ''}</i><span class="grow"><b>${esc(n)}</b>${ask ? `<span>${{ proj: 'Is \u201cProjector test\u201d on the projector and the presenter TV?', hall: 'Is the same test picture on the hall TV?', bap: ppt?.cameraWhy ? esc(ppt.cameraWhy) : ppt?.camera === 'on' ? 'Is the baptistry on the projector?' + (ppt?.cameraNote ? ' It is copied from the hall TV, because the camera would not open here: ' + esc(ppt.cameraNote) : '') : 'Opening the camera\u2026' }[t] || 'Is the right picture on the hall TV?'}</span>` : s === 'no' ? `<span>${HELP[t] || 'Go back to Cameras and check what this input shows.'}</span>` : ''}</span>${ask ? `<button class="key" data-yes="${esc(t)}">Yes</button><button data-no="${esc(t)}">No</button>` : `<button data-test="${esc(t)}">${s ? 'Show again' : 'Show'}</button>`}</li>`; }).join('')}</ul><p id="sy-msg" class="missing">${esc(sy.msg)}</p>`,
     sound: () => `<h2>Can the stream hear the room?</h2><p>Have someone talk into the pulpit mic. The bar should move.</p><div id="sy-live"></div><h3>Mixer control, if you want it</h3><p class="soft">This lets the dashboard turn mics on and off. The Yamaha TF1 needs a network cable to the same router as this PC.</p><div class="row wrap"><input id="sy-mix" value="${esc(S().mixerHost)}" placeholder="TF1 address, such as 192.168.1.50" style="max-width:340px"><button data-y="mix">Connect</button><button type="button" data-findmix="sy-mix">Find it</button></div><p class="small soft" data-foundmix></p><div class="roomform"></div><p id="sy-mixs" class="small soft"></p>`,
-    songs: () => `<h2>Where are the songs?</h2><p>In File Explorer, open your main songs folder. Click the address bar at the top, copy it, and paste it here. Folders inside it are searched too.</p><div class="row"><input id="sy-songs" class="grow" value="${esc(S().songsDir)}" placeholder="Such as C:\\Songs"><button class="key" data-y="songs">Check</button></div><div id="sy-live"></div>`,
+    songs: () => `<h2>Where are the songs?</h2><p>Press Choose folder and pick your main songs folder, or paste its address here.</p><div class="row"><input id="sy-songs" class="grow" value="${esc(S().songsDir)}" placeholder="Such as C:\\Songs"><button data-y="pick">Choose folder</button><button class="key" data-y="songs">Check</button></div><div id="sy-live"></div>`,
     youtube: () => `<h2>Connect YouTube</h2><p>This names each video by itself and shows how many are watching. You need the Google account that runs the church\u2019s channel. Streaming works without it.</p><div id="sy-live"></div>`,
     done: () => { const l = SYK.slice(0, -1); return `<h2>${l.every(syWas) ? 'Everything is set up' : 'Almost there'}</h2><ul class="ytests">${l.map(x => `<li class="${syWas(x) ? 'yes' : 'no'}"><i>${syWas(x) ? '\u2713' : '!'}</i><span class="grow"><b>${SY[x]}</b>${syWas(x) ? '' : `<span>${x === 'youtube' ? 'Not connected. This one is optional.' : 'Not finished.'}</span>`}</span>${syWas(x) ? '' : `<button data-ys="${x}">Go to ${SY[x]}</button>`}</li>`).join('')}</ul><p>${l.some(x => x !== 'youtube' && !syWas(x)) ? 'You can finish now. The checklist will remind you about the rest.' : 'You can run this again from Settings if the equipment changes.'} Save your preset in vMix too.</p>`; }
   }[k](); $('sys').scrollTop = 0; tickSys();
@@ -1977,7 +2011,7 @@ function tickSys() { // the parts that change by themselves
   if (k === 'vmix') { put2(L, connected() ? `<p class="yok"><b>vMix is connected.</b> ${vm.inputs.length} inputs found.</p>` : `<p class="yno"><b>vMix is not answering yet.</b></p><ol><li>Open vMix and load the church\u2019s preset.</li><li>In vMix, open Settings, then Web Controller. Turn it on, with port 8088.</li><li>On that page, set a password so other PCs can\u2019t control vMix, and tick Allow software on this computer access without login.</li></ol><p>This changes by itself once it connects.</p>`); if (connected() && !Object.keys(sy.map).length) { sy.map = guessRoles(); takeShots(); } }
   if (k === 'cams') $('sy-need').textContent = syPass('cams') ? '' : 'Still needed: ' + [syCams().length ? '' : 'a camera', syHas('slides') ? '' : 'Slides only', syHas('both') ? '' : 'Camera + slides'].filter(Boolean).join(', ') + '.';
   if (k === 'sound') { const m = vm?.master, on = connected() && m && !m.muted && m.level > .015; if (on) sy.heard++; put2(L, `<div class="meter tall"><i style="transform:scaleX(${connected() && m && !m.muted && m.level > 0 ? Math.max(0, Math.min(1, (20 * Math.log10(m.level) + 60) / 60)).toFixed(2) : 0})"></i></div><p class="${sy.heard >= 3 ? 'yok' : 'yno'}">${!connected() ? 'vMix is not connected.' : m?.muted ? 'The main sound in vMix is muted. <button data-fix="unmute">Turn on</button>' : sy.heard >= 3 ? '<b>Sound is reaching the stream.</b>' : 'Nothing heard yet. Check that the mic is on and its fader is up.'}</p>`); $('sy-mixs').textContent = !S().mixerHost ? '' : mixErr || (mix?.ch.length ? `Connected. ${mix.ch.length} channels found.` : 'Connecting\u2026'); }
-  if (k === 'songs') put2(L, files.songs.length ? `<p class="yok"><b>${files.songs.length.toLocaleString()} song files found</b> in ${esc(files.songsDir)}</p>` : '<p class="yno">No PowerPoint files found there yet.</p>');
+  if (k === 'songs') put2(L, files.songs.length ? `<p class="yok"><b>${files.lib ? 'The song library was found.' : files.songs.length.toLocaleString() + ' song files found'}</b> ${esc(files.lib ? songsSay() : 'in ' + files.songsDir)}</p>` : '<p class="yno">No PowerPoint files found there yet.</p>');
   if (k === 'youtube') put2(L, yt?.connected ? `<p class="yok"><b>Connected to ${esc(yt.channel)}.</b></p>` : '<button class="key" data-y="yt">Connect YouTube</button>');
   if (k === 'screens' && sy.now === 'bap' && sy.bapWas !== (ppt?.camera || '') + (ppt?.cameraWhy || '')) { sy.bapWas = (ppt?.camera || '') + (ppt?.cameraWhy || ''); drawSys(); return; }
   const pass = syPass(k); if (pass && k !== 'done') sy.ok[k] = true; else if (k !== 'done' && !pass) sy.ok[k] = false;
@@ -2015,6 +2049,7 @@ $('sys').onclick = async e => {
   if (d.y === 'shots') return takeShots(); if (d.y === 'addtech') { if (await send('/api/media', { name: TECHFILE })) setTimeout(() => { if (!sy) return; const t = techInput()?.title; if (t) sy.map[t] = 'tech'; drawSys(); }, 1800); return; }
   if (d.y === 'host') { plan.settings.vmixHost = $('sy-host').value.trim() || '127.0.0.1'; plan.settings.vmixPort = +$('sy-port').value || 8088; await savePlan(); return pollV(); }
   if (d.y === 'mix') { plan.settings.mixerHost = $('sy-mix').value.trim(); await savePlan(); return pollM(); }
+  if (d.y === 'pick') return pickFolder($('sy-songs'), t => { if (t === 'Saved') tickSys(); else if (t) toast(t); });
   if (d.y === 'songs') { plan.settings.songsDir = $('sy-songs').value.trim().replace(/^"|"$/g, ''); await savePlan(); await loadSongs(); return tickSys(); }
   if (d.y === 'yt') { openSettings(); document.querySelectorAll('#dlg .sec').forEach(x => x.open = /YouTube name/.test(x.querySelector('summary').textContent)); return; }
   const i = SYK.indexOf(sy.step);
@@ -2079,7 +2114,7 @@ const TOUR = [
   { s: '#s-next', t: 'Turn the page', x: '<b>Next slide</b> turns the slides of a song. In the sermon, the minister\u2019s clicker does this. Press it.', w: () => ppt?.song && ppt.slide > 1 },
   { s: partBtn(later), t: 'The song leader skips ahead', x: 'It happens. Tap the song they started. The ones you passed say <b>Not done</b>, and you can still use them.', w: () => later(plan.items[cue] || {}) && !moving },
   { s: '#looks', t: 'The hall TV', x: 'The pictures come from the cameras every little while. Tap one to put it on the hall TV, and on the stream once you are live. Tap <b>Front camera</b>.', w: () => vm?.pg === 2 },
-  { s: '#roomsec', t: 'Sound in the building', x: 'Quieter, louder and mute for the auditorium and the fellowship hall. The number is the level on the mixer. It moves the real mixer, a little at a time.' },
+  { s: '#roomsec', t: 'Sound in the building', x: 'Quieter, louder and mute for the auditorium and the fellowship hall. The number is the volume out of 10. Normal is 7. It moves the real mixer, a little at a time.' },
   { s: partBtn(c => /^communion/i.test(c.title)), t: 'Jump to any part', x: 'Tap <b>Communion</b>. Its slide names the speaker and both prayers, and stays up through them.', w: () => /^communion/i.test(plan.items[cue]?.title) && !moving },
   { s: partBtn(isReading), t: 'The scripture', x: 'Tap <b>Scripture Reading</b>, the last part before the sermon.', w: () => isReading(plan.items[cue]) && !moving },
   { s: '#hero', t: 'The words are on the screen', x: 'A long passage takes more than one slide. <b>Next slide</b> turns them.' },
@@ -2193,7 +2228,7 @@ function openSettings(at) {
   s.dests.forEach((d, i) => { $('o-d' + i).checked = d.on; $('o-u' + i).value = d.url; });
   $('o-yt').innerHTML = ['d', 'a', 'b', 'c'].map(k => `<option value="${k}" ${k === (s.ytFormat || 'd') ? 'selected' : ''}>${esc({ d: 'SUNDAY AM SERVICE: Keep the Faith', a: 'Keep the Faith - Danny Allen | Sunday Morning, January 3, 2027', b: 'Sunday Morning Service, January 3, 2027: Keep the Faith', c: 'January 3, 2027 | Keep the Faith | Danny Allen' }[k])}</option>`).join(''); $('yt-msg').textContent = ''; setTimeout(pollYt);
   $('o-amics').checked = !!s.autoMics; $('o-vmopen').checked = !!s.openVmix; $('o-theme').value = s.theme; $('o-hide').value = s.hide; $('o-lt').innerHTML = inputOptions(s.ltInput, 'Not chosen'); $('o-bap').innerHTML = inputOptions(s.baptism, 'Ask me the first time');
-  $('o-mode').value = s.showMode; $('o-songs').value = s.songsDir; $('o-songs-n').textContent = `${files.songs.length} song files found in ${files.songsDir}`;
+  $('o-mode').value = s.showMode; $('o-songs').value = s.songsDir; $('o-songs-n').textContent = songsSay();
   $('o-fade').value = s.fade; $('o-host').value = s.vmixHost; $('o-port').value = s.vmixPort; $('o-mix').value = s.mixerHost; fillFields();
   $('o-vstate').textContent = vm && !vmErr ? 'Connected.' : (vmErr || 'Not connected.') + ' In vMix, turn on Settings > Web Controller.'; $('o-vstate').className = 'small ' + (vm && !vmErr ? 'soft' : 'missing');
   $('o-mstate').textContent = !s.mixerHost ? 'Not set up.' : mixErr || 'Connected.'; $('o-mstate').className = 'small ' + (mixErr ? 'missing' : 'soft');
@@ -2203,6 +2238,17 @@ function openSettings(at) {
   $('o-mics').innerHTML = (mix?.ch || []).map(c => `<label class="check"><input type="checkbox" data-n="${c.n}" ${micShown(c) ? 'checked' : ''}><span class="cut">${esc(micName(c))}</span></label>`).join('');
   drawRoomForms(); $('dlg').returnValue = ''; $('dlg').showModal(); $('dlg').scrollTop = 0; if (at === 'mixer') { $('o-tf').open = true; $('o-mix').focus(); }
 }
+const songsSay = () => files.lib ? `${files.songs.length.toLocaleString()} songs have slides ready. ${files.book.filter(b => !b.f).length.toLocaleString()} more show their number and title. In ${files.songsDir}` : `${files.songs.length.toLocaleString()} song files found in ${files.songsDir}`;
+async function pickFolder(box, say) { // a Windows box opens, and this waits for it
+  if (!DASHBOARD_LIVE) return say('At church, a Windows box opens to choose it.');
+  try {
+    await call('POST', '/api/folder/pick', {}); say('Choose it in the box that opened. It may be behind this window.'); let r;
+    do { await new Promise(ok => setTimeout(ok, 500)); r = await call('GET', '/api/folder/pick'); } while (r.state === 'open');
+    if (r.state === 'bad') return say('The box did not open. Paste the folder\u2019s address instead.'); if (r.state !== 'done') return say('');
+    box.value = r.path; plan.settings.songsDir = r.path; await savePlan(); await loadSongs(); plan.settings.songsDir = box.value = files.songsDir; savePlan(); $('o-songs-n').textContent = songsSay(); say(files.songs.length ? 'Saved' : 'Saved, but there are no PowerPoint files in it.'); drawHits();
+  } catch (e) { say(e.message); }
+}
+$('o-pick').onclick = () => pickFolder($('o-songs'), t => { $('o-pick-s').textContent = t; });
 $('b-set').onclick = () => openSettings();
 $('dlg').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); $('dlg').querySelector('button[value=yes]').click(); } });
 // Leaving stops the clicker, the Stream Deck and the warnings, so ask first during a service.
@@ -2226,7 +2272,7 @@ $('dlg').onclose = async () => {
   plan.settings = { ...S(), names, looks, dests: S().dests.map((d, i) => ({ ...d, on: $('o-d' + i).checked, url: safeUrl($('o-u' + i).value.trim()) })), ytFormat: $('o-yt').value, autoMics: $('o-amics').checked, openVmix: $('o-vmopen').checked, theme: $('o-theme').value, hide: +$('o-hide').value, showMode: $('o-mode').value, songsDir: dir, ltInput: $('o-lt').value, baptism: $('o-bap').value, f1: $('o-f1').value, f2: $('o-f2').value, fade: +$('o-fade').value,
     mixerHost: $('o-mix').value.trim(), mics: boxes.length ? boxes.filter(b => b.checked).map(b => +b.dataset.n) : S().mics, vmixHost: $('o-host').value.trim() || '127.0.0.1', vmixPort: +$('o-port').value || 8088 };
   theme(); await savePlan(); pollV(); pollM(); await loadSongs(); drawPlan(); drawHits();
-  const bare = s => s.replace(/[\\/]+$/, '').toLowerCase(); if (DASHBOARD_LIVE && dir && bare(files.songsDir) !== bare(dir)) toast('That songs folder was not found.'); else backToSettings();
+  const bare = s => s.replace(/[\\/]+$/, '').toLowerCase(); if (DASHBOARD_LIVE && dir && bare(files.songsDir) !== bare(dir) && !(files.lib && bare(dir).startsWith(bare(files.songsDir)))) toast('That songs folder was not found.'); else backToSettings();
 };
 // After a click the button lets go of the keyboard, so the space bar or Enter cannot press it again by accident.
 document.addEventListener('click', e => { const b = e.detail && e.target.closest?.('button'); if (b && document.activeElement === b && !b.closest('dialog,#wiz,#sys')) b.blur(); });
@@ -2260,12 +2306,13 @@ function demoPic(n) {
   return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><rect width="640" height="360" fill="${c[0]}"/><path d="M0 270q160-50 320 0t320 0v90H0z" fill="${c[1]}"/><text x="44" y="170" fill="#f3ead6" font-family="Georgia,serif" font-size="${s[0].length > 24 ? 34 : 44}">${esc(s[0])}</text><text x="44" y="326" fill="${c[2]}" font-family="Georgia,serif" font-size="20">${n}</text></svg>`);
 }
 const demoSongs = ['G/Glorify Thy Name.pptx', 'L/The Lily of the Valley.pptx', 'H/Hallelujah! What a Savior.pptx', 'A/Amazing Grace.pptx', 'A/Sample Song.pptx', 'FullSong/Another Sample Song.pptx'];
+const demoBook = [[23, 'Our God He is Alive', 'O/Our God He is Alive.pptx'], [47, 'Holy Holy Holy', 'H/Holy Holy Holy.pptx'], [57, 'Great is Thy Faithfulness', ''], [480, 'Blessed Assurance', ''], [489, 'Is It Well with Your Soul', 'I/Is It Well with Your Soul.pptx'], [1028, 'O Holy Night', 'O/O Holy Night.pptx']].map(([n, t, f]) => ({ n, t, f }));
 async function demo(method, path, b) {
   if (D.down && path === '/api/vmix') throw Error("Can't reach vMix at 127.0.0.1:8088.");
   if (path === '/api/plan') return method === 'GET' ? null : {};
   if (path.startsWith('/api/upload')) { const q = new URLSearchParams(path.split('?')[1]), n = q.get('name'); if (q.get('kind') === 'song' && !demoSongs.includes('Added/' + n)) demoSongs.push('Added/' + n); else if (q.get('kind') !== 'song') D.files = [n, ...(D.files || []).filter(x => x !== n)]; return { file: q.get('kind') === 'song' ? 'Added/' + n : n }; }
   if (path === '/api/files') return { slides: [...(D.files || []), 'Anchored in Hope.pptx'].map(name => ({ name })), media: [{ name: 'George Street logo screen.png' }] };
-  if (path === '/api/songs') return { songs: demoSongs, songsDir: 'the Songs folder' };
+  if (path === '/api/songs') return { songs: demoSongs, songsDir: 'the Songs folder', lib: false, book: demoBook };
   if (path === '/api/deck') return { cmds: [], key: '' };
   if (/^\/api\/welcome/.test(path)) { const n = +(path.match(/page=(\d+)/) || [])[1] || 1; demoWelcome.length = n - 1; demoWelcome.push(shown.toDataURL('image/jpeg', .85)); return {}; }
   if (/^\/api\/verse/.test(path)) { const q = new URLSearchParams(path.split('?')[1]); if (!/^1 tim\w* 6:15.16$/i.test(q.get('ref'))) throw Error('This preview only has the words for 1 Timothy 6:15-16. On the church PC it finds any passage.'); return { text: !/^(kjv|ylt|asv)$/.test(q.get('v')) ? '15 which the blessed and only Sovereign One\u2014the King of kings and Lord of lords\u2014will bring about in His own time.\n16 He alone is immortal and dwells in unapproachable light. No one has ever seen Him, nor can anyone see Him. To Him be honor and eternal dominion! Amen.' : '15 Which in his times he shall shew, who is the blessed and only Potentate, the King of kings, and Lord of lords;\n16 Who only hath immortality, dwelling in the light which no man can approach unto; whom no man hath seen, nor can see: to whom be honour and power everlasting. Amen.' }; }

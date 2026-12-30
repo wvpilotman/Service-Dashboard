@@ -4,7 +4,7 @@
 param([int]$Port = 8770, [switch]$NoBrowser, [switch]$Resume)
 
 $ErrorActionPreference = 'Stop'
-$Version   = '1.29.0'
+$Version   = '1.30.0'
 $AppDir    = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root      = Split-Path -Parent $AppDir
 $SlidesDir = Join-Path $Root 'Slides'
@@ -39,7 +39,7 @@ $script:ThumbGen = [Guid]::NewGuid().ToString('N')
 $script:GenDeck = ''
 $script:Booted = $false
 $script:SongsDir = $DefaultSongs
-$script:SongList = @()
+$script:SongList = @(); $script:SongLib = $false
 $script:SongOpen = @{}      # presentation name as PowerPoint reports it -> song file
 $script:MessageName = ''    # the message presentation, so songs can hand back to it
 
@@ -79,11 +79,57 @@ function Write-Log([string]$text) {
 }
 function Get-LogTail { try { if (Test-Path -LiteralPath $LogFile) { return @([IO.File]::ReadAllLines($LogFile, $Utf8) | Select-Object -Last 25) } } catch { }; return @() }
 
+# The church's song library has a folder of slides that are ready to use. When it is there, only those
+# are shown, along with any added from Stream. Its other folders are not checked against the book yet.
+$ReadySongs = Join-Path '1 - READY TO USE' 'Slides'
+$script:SongBook = @()
+function Get-SongRoot([string]$dir) { # someone may pick a folder inside the library, so look above it too
+  $d = Get-Item -LiteralPath $dir
+  for ($i = 0; $i -lt 3 -and $d; $i++) { if (Test-Path -LiteralPath (Join-Path $d.FullName $ReadySongs) -PathType Container) { return $d.FullName }; $d = $d.Parent }
+  return (Get-Item -LiteralPath $dir).FullName
+}
 function Read-Songs {
-  $base = $script:SongsDir.TrimEnd('\', '/')
-  $script:SongList = @(Get-ChildItem -LiteralPath $base -File -Recurse -ErrorAction SilentlyContinue |
+  $base = $script:SongsDir.TrimEnd('\', '/'); $lib = Test-Path -LiteralPath (Join-Path $base $ReadySongs) -PathType Container
+  $script:SongLib = $lib
+  $from = $(if ($lib) { (Join-Path $base $ReadySongs), (Join-Path $base 'Added') } else { $base })
+  $script:SongList = @(Get-ChildItem -LiteralPath $from -File -Recurse -ErrorAction SilentlyContinue |
     Where-Object { $SlideExt -contains $_.Extension.ToLower() -and $_.Name -notlike '~$*' } |
     Sort-Object Name | Select-Object -First 20000 | ForEach-Object { $_.FullName.Substring($base.Length + 1) })
+  # Every number in the book with its title, and its file if there is one. Files are found by the number they start with.
+  $files = @{}; foreach ($f in $script:SongList) { if ([IO.Path]::GetFileName($f) -match '^#?0*(\d{1,4})[\s._-]') { $n = [int]$Matches[1]; if (-not $files.ContainsKey($n)) { $files[$n] = @() }; $files[$n] += $f } }
+  $titles = @{}
+  foreach ($csv in (Join-Path $AppDir 'song-index.csv'), (Join-Path $base 'Song List.csv')) { # the list in the song folder wins
+    if (-not (Test-Path -LiteralPath $csv -PathType Leaf)) { continue }
+    try { foreach ($r in Import-Csv -LiteralPath $csv -Encoding UTF8) { $n = 0; $t = ([string]$r.Title -replace '[\x00-\x1f]', ' ').Trim(); if ([int]::TryParse([string]$r.Number, [ref]$n) -and $n -gt 0 -and $t) { $titles[$n] = $t.Substring(0, [Math]::Min(160, $t.Length)) } } }
+    catch { Write-Log "Song list: $($_.Exception.Message)" }
+  }
+  $book = New-Object Collections.Generic.List[object]
+  foreach ($n in @(@($titles.Keys) + @($files.Keys) | Sort-Object -Unique)) {
+    $t = $titles[$n]; $l = @($files[$n] | Where-Object { $_ })
+    if (-not $t) { $t = ([IO.Path]::GetFileNameWithoutExtension($l[0]) -replace '^#?\d+[\s._-]+', '').Trim() }
+    if ($l.Count) { foreach ($f in $l) { $book.Add(@{ n = $n; t = $t; f = $f }) } } else { $book.Add(@{ n = $n; t = $t; f = '' }) }
+  }
+  $script:SongBook = $book.ToArray()
+}
+
+# Lets someone choose the song folder in a Windows box. It waits on its own thread, so the slides never do.
+$script:Pick = [hashtable]::Synchronized(@{ state = ''; path = ''; from = '' }); $script:PickRun = $null
+$PickScript = @'
+param($P)
+try {
+  Add-Type -AssemblyName System.Windows.Forms
+  $o = New-Object Windows.Forms.Form; $o.TopMost = $true; $o.ShowInTaskbar = $false; $o.Opacity = 0; $o.StartPosition = 'CenterScreen'; $o.Show(); $o.Activate()
+  $d = New-Object Windows.Forms.FolderBrowserDialog; $d.Description = 'Choose the folder that holds the songs'; $d.ShowNewFolderButton = $false; if ($P.from) { $d.SelectedPath = $P.from }
+  if ($d.ShowDialog($o) -eq 'OK') { $P.path = $d.SelectedPath; $P.state = 'done' } else { $P.state = 'none' }
+  $d.Dispose(); $o.Close(); $o.Dispose()
+} catch { $P.state = 'bad' }
+'@
+function Start-Pick {
+  if ($script:Pick.state -eq 'open') { return }
+  if ($script:PickRun) { $script:PickRun.Runspace.Dispose(); $script:PickRun.Dispose() }
+  $script:Pick.path = ''; $script:Pick.from = $script:SongsDir; $script:Pick.state = 'open'
+  $rs = [Management.Automation.Runspaces.RunspaceFactory]::CreateRunspace(); $rs.ApartmentState = 'STA'; $rs.Open()
+  $script:PickRun = [PowerShell]::Create(); $script:PickRun.Runspace = $rs; [void]$script:PickRun.AddScript($PickScript).AddArgument($script:Pick); [void]$script:PickRun.BeginInvoke()
 }
 
 $script:MixerHost = ''
@@ -107,7 +153,7 @@ function Read-Settings {
       if ($null -ne $x.normal -and [int]$x.normal -ge -6000 -and [int]$x.normal -le 1000) { $script:Rooms[$k].normal = [int]$x.normal }
     }
     $dir = [string]$p.settings.songsDir
-    if ($dir -and (Test-Path -LiteralPath $dir -PathType Container)) { $script:SongsDir = (Get-Item -LiteralPath $dir).FullName }
+    if ($dir -and (Test-Path -LiteralPath $dir -PathType Container)) { $script:SongsDir = Get-SongRoot $dir }
     if ([int]$p.settings.vmixPort -gt 0) { $script:VmixPort = [int]$p.settings.vmixPort }
   } catch { Write-Host 'Could not read vMix settings from service.json; using this PC, port 8088.' }
 }
@@ -1868,69 +1914,6 @@ function Save-People([string]$raw) {
   Write-Whole $PeopleFile $raw
 }
 
-# ---------- Writing the devotional ----------
-# Claude writes it from the scripture, on a background thread. Only the passage and the last few
-# devotionals are sent, never anyone's name. The key is encrypted by Windows for this user.
-$AiFile = Join-Path $AppDir 'ai.json'
-$script:Ai = [hashtable]::Synchronized(@{ state = ''; text = ''; why = ''; job = 0; url = 'https://api.anthropic.com/v1/' })
-$script:AiRun = $null
-$AiScript = @'
-param($A, [int]$Job, [string]$Key, [string]$Ask)
-function Send-Ai([string]$path, [string]$body) {
-  $r = [Net.HttpWebRequest][Net.WebRequest]::Create($A.url + $path); $r.Timeout = 90000; $r.ReadWriteTimeout = 90000; $r.UserAgent = 'Service-Dashboard'; $r.AllowAutoRedirect = $false
-  $r.Headers['x-api-key'] = $Key; $r.Headers['anthropic-version'] = '2023-06-01'
-  if ($body) { $r.Method = 'POST'; $r.ContentType = 'application/json'; $b = [Text.Encoding]::UTF8.GetBytes($body); $s = $r.GetRequestStream(); $s.Write($b, 0, $b.Length); $s.Close() }
-  $code = 0
-  try { $a = $r.GetResponse(); $code = 200 }
-  catch { $w = $_.Exception; while ($w -and -not ($w -is [Net.WebException])) { $w = $w.InnerException }; if (-not $w -or -not $w.Response) { throw 'Claude could not be reached. Check the internet, then try again.' }; $a = $w.Response; $code = [int]$a.StatusCode }
-  try { $sr = New-Object IO.StreamReader($a.GetResponseStream(), [Text.Encoding]::UTF8); return @{ code = $code; text = $sr.ReadToEnd() } } finally { $a.Close() }
-}
-function New-Ask([string]$model) {
-  $system = 'You write the short devotional for the printed Sunday handout of a Church of Christ congregation in a small West Virginia town. Write one paragraph of 75 to 105 words that explains and applies the scripture you are given. Be warm, plain and faithful to what the passage says in its own setting. Speak to everyone, from children to older members. Do not quote other verses, authors or songs, do not make up stories or facts, and stay away from politics and from points churches disagree about. Do not open with "In a world", "Have you ever" or "Each new day". Reply with the paragraph only: no title, no greeting, no reference and no formatting.'
-  return (ConvertTo-Json -Compress -Depth 5 @{ model = $model; max_tokens = 4000; system = $system; messages = @(@{ role = 'user'; content = $Ask }) })
-}
-try {
-  [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-  $r = Send-Ai 'messages' (New-Ask 'claude-sonnet-5-6')
-  if ($r.code -eq 404) { # that model has been retired, so use the newest one of its kind
-    $m = Send-Ai 'models?limit=100' ''; $id = [string](@((ConvertFrom-Json $m.text).data | Where-Object { $_.id -like 'claude-sonnet-*' } | Sort-Object { [string]$_.created_at } -Descending)[0].id)
-    if ($id) { $r = Send-Ai 'messages' (New-Ask $id) }
-  }
-  if ($r.code -eq 401 -or $r.code -eq 403) { throw 'Claude did not accept the key. Put it in again.' }
-  if ($r.code -eq 429) { throw 'Claude has had too many requests. Wait a minute, then try again.' }
-  if ($r.text -match 'credit balance') { throw 'The Claude account is out of credit. Add some at platform.claude.com, under Billing.' }
-  if ($r.code -ge 500) { throw 'Claude is busy right now. Try again in a minute.' }
-  if ($r.code -ne 200) { throw 'Claude did not take that. Try again, or type the devotional.' }
-  $j = ConvertFrom-Json $r.text; $t = ((@($j.content | Where-Object { $_.type -eq 'text' } | ForEach-Object { $_.text }) -join ' ') -replace '[*_#]', '' -replace '\s+', ' ').Trim()
-  if ([string]$j.stop_reason -ne 'end_turn' -or $t.Length -lt 120 -or $t.Length -gt 1500) { throw 'What came back was not a devotional. Try again.' }
-  if ($A.job -eq $Job) { $A.text = $t; $A.why = ''; $A.state = 'done' }
-} catch { if ($A.job -eq $Job) { $A.why = ($_.Exception.Message -replace '^Exception calling.*?: "?', ''); $A.state = 'bad' } }
-'@
-function Get-AiKey { if (Test-Path -LiteralPath $AiFile) { try { return (Unprotect-Text ([string]([IO.File]::ReadAllText($AiFile, $Utf8) | ConvertFrom-Json).key)) } catch { } }; return '' }
-function Get-AiState { return @{ key = (Test-Path -LiteralPath $AiFile); state = $script:Ai.state; text = $script:Ai.text; why = $script:Ai.why } }
-function Invoke-Ai($b) {
-  switch ([string]$b.do) {
-    'key' {
-      $k = ([string]$b.key).Trim(); if ($k -notmatch '^sk-ant-[A-Za-z0-9_\-]{20,300}$') { throw 'That is not a Claude key. It starts with sk-ant-.' }
-      Write-Whole $AiFile (ConvertTo-Json @{ key = (Protect-Text $k) }); Remove-Item -LiteralPath "$AiFile.bak" -Force -ErrorAction SilentlyContinue; $script:Ai.state = ''
-    }
-    'forget' { foreach ($f in $AiFile, "$AiFile.bak") { Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue }; $script:Ai.state = '' }
-    'write' {
-      $k = Get-AiKey; if (-not $k) { throw 'Put in the Claude key first.' }
-      $cut = { param($t, $n) $t = ([string]$t -replace '[\x00-\x1f]+', ' ').Trim(); if ($t.Length -gt $n) { $t.Substring(0, $n) } else { $t } }
-      $ref = & $cut $b.ref 120; if (-not $ref) { throw 'Type the scripture first.' }
-      $ask = "Scripture: $ref`n" + (& $cut $b.words 3000)
-      $old = @($b.avoid | Select-Object -First 8 | ForEach-Object { & $cut $_ 700 } | Where-Object { $_ })
-      if ($old.Count) { $ask += "`n`nThese were already printed. Write something new: a different opening, a different main thought and different wording.`n- " + ($old -join "`n- ") }
-      if ($script:AiRun) { if ([string]$script:AiRun.InvocationStateInfo.State -ne 'Running') { $script:AiRun.Dispose() } }
-      $script:Ai.job++; $script:Ai.text = ''; $script:Ai.why = ''; $script:Ai.state = 'writing'
-      $ps = [PowerShell]::Create(); [void]$ps.AddScript($AiScript).AddArgument($script:Ai).AddArgument($script:Ai.job).AddArgument($k).AddArgument($ask); $script:AiRun = $ps; [void]$ps.BeginInvoke()
-    }
-    'stop' { $script:Ai.job++; $script:Ai.state = '' }
-    default { throw 'Unknown request.' }
-  }
-}
-
 # ---------- Files ----------
 function Get-FileLists {
   $slides = @(Get-ChildItem -LiteralPath $SlidesDir -File | Where-Object { $SlideExt -contains $_.Extension.ToLower() -and $_.Name -notlike '~$*' } |
@@ -2421,8 +2404,6 @@ function Invoke-Route($ctx) {
     'POST /api/pamphlet/remove' { $f = Get-PamFile ([string](Read-Body $ctx | ConvertFrom-Json).date); if (Test-Path -LiteralPath $f) { Send-ToBin $f }; Send-Json $ctx @{ ok = $true } }
     'GET /api/duties/people' { $t = 'null'; if (Test-Path -LiteralPath $PeopleFile) { $t = [IO.File]::ReadAllText($PeopleFile, $Utf8) }; Send-Text $ctx 200 'application/json' $t }
     'POST /api/duties/people' { Save-People (Read-Body $ctx); Send-Json $ctx @{ ok = $true } }
-    'GET /api/ai'  { Send-Json $ctx (Get-AiState) }
-    'POST /api/ai' { Invoke-Ai (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx (Get-AiState) }
     'GET /api/duties' {
       $q = [string]$req.QueryString['month']; if (-not $q) { Send-Json $ctx @{ list = @(Get-Duties) }; break }
       $f = Get-DutyFile $q; $t = 'null'; if (Test-Path -LiteralPath $f) { $t = [IO.File]::ReadAllText($f, $Utf8) }
@@ -2470,7 +2451,9 @@ function Invoke-Route($ctx) {
     'GET /api/sermon'  { Send-Json $ctx (Get-Sermons) }
     'POST /api/sermon' { Send-Json $ctx (Save-Sermon (Read-Body $ctx | ConvertFrom-Json)) }
     'POST /api/upload' { Send-Json $ctx (Save-Upload $ctx) }
-    'GET /api/songs'  { Send-Json $ctx @{ songs = @($script:SongList); songsDir = $script:SongsDir } }
+    'GET /api/songs'  { Send-Json $ctx @{ songs = @($script:SongList); songsDir = $script:SongsDir; book = @($script:SongBook); lib = $script:SongLib } }
+    'GET /api/folder/pick'  { Send-Json $ctx @{ state = $script:Pick.state; path = $script:Pick.path } }
+    'POST /api/folder/pick' { Start-Pick; Send-Json $ctx @{ ok = $true } }
     'POST /api/songs' { Read-Songs; Send-Json $ctx @{ ok = $true } }
     'POST /api/folder' {
       $dir = @{ slides = $SlidesDir; media = $MediaDir; songs = $script:SongsDir; program = $Root; signs = $SignDir; pamphlets = $PamDir; backups = $SafeDir }[[string](Read-Body $ctx | ConvertFrom-Json).which]
@@ -2533,7 +2516,8 @@ elseif (-not $NoBrowser) {
   if ($script:OpenVmix -and -not @(Get-Process -Name 'vMix', 'vMix64' -ErrorAction SilentlyContinue).Count) { try { Open-Vmix } catch { Write-Log "Opening vMix: $($_.Exception.Message)" } }
 }
 
-Read-Songs # done while the window is opening
+Read-Songs # done while the window is opening, and every time it starts, so new songs are found
+foreach ($f in 'ai.json', 'ai.json.bak') { Remove-Item -LiteralPath (Join-Path $AppDir $f) -Force -ErrorAction SilentlyContinue } # 1.29 could keep a key there, and it is not used any more
 $count = 0
 try {
   while ($listener.IsListening -and -not $script:Quit) {

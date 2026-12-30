@@ -1,14 +1,21 @@
 SERVICE DASHBOARD - VERSION HISTORY
 Built by Blue Ridge Communications
 
+VERSION 1.30.0 - December 29, 2026
+  - Songs by number: type a song's number in Set up, or press Song by number during the
+    service. If its slides are in "1 - READY TO USE\Slides", they open on the projector. If
+    not, the screen shows the number and title.
+  - Songs: the folder is checked each time the app starts, so new songs show up by themselves.
+    Choose folder in Settings picks where the songs are.
+  - Volume: the auditorium and fellowship hall show a number out of 10. Normal is 7.
+  - Pamphlet: writing the devotional with AI is gone, and so is its key.
+
 VERSION 1.29.0 - December 29, 2026
   - Printing: the dashboard no longer stops while the print window is open.
   - PowerPoint: if it is still starting or busy, the dashboard waits and tries again instead of
     showing error 0x80048240. If it still cannot, it says what to do.
   - Duties schedule: "Build it for me" fills a month from who has done what before, and "Who
     does what" keeps the list. In progress until the sign-up sheets are in.
-  - Pamphlet: "Write it for me" writes a new devotional from the scripture with AI. It needs a
-    Claude key once. Read it over before you print.
   - Signs: scripture, a photo with words, who is serving, a code to scan and a clock. Christmas,
     Spring, Fall and Simple looks, or your own colors and photo. Words can roll along the
     bottom, slides can change with an effect, and each slide has its own size, time and hours.
