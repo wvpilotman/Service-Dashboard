@@ -623,7 +623,7 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
   <details class="sec" name="sec"><summary>Stream Deck</summary><div><p class="soft">For each button, add a Website action in the Stream Deck app, paste its link, and turn on the background request option. Button pictures are in the Stream Deck buttons folder. Keep this dashboard open and visible.</p>
     <ul class="flist" id="o-deck"></ul></div></details>
   <details class="sec" name="sec"><summary>Keyboard</summary><div><p class="soft">Space, right arrow or Page Down: next slide. Left arrow or Page Up: back. N: next part. B: blank the projector.</p></div></details>
-  <div class="foot"><span id="ver">Version 1.31.0</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
+  <div class="foot"><span id="ver">Version 1.32.0</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
 </form></dialog>
 <dialog id="ckdlg" aria-labelledby="ck-h"><h2 id="ck-h"></h2><ul class="ytests" id="ck-l"></ul><div id="ck-cams"></div><div class="foot"><button id="ck-again">Check again</button><button class="key" id="ck-done">Done</button></div></dialog>
 <dialog id="testdlg" aria-labelledby="test-h"><h2 id="test-h">Start test mode?</h2><p>Run a whole service with the real projector, hall TV, cameras, sound and PowerPoints. <b>Nothing is streamed or recorded.</b> The Go live button only pretends.</p><p class="soft">When you end the test, the service order starts over. It also ends if you close the dashboard, or after three hours.</p><p id="test-err" role="alert" class="missing"></p><div class="foot"><button id="test-no">Cancel</button><button class="key" id="test-yes">Start test mode</button></div></dialog>
@@ -756,7 +756,7 @@ function parse(xml) {
       key: e.getAttribute('key'), n: +e.getAttribute('number'), title: e.getAttribute('title') || '', state: e.getAttribute('state'),
       pos: +e.getAttribute('position') || 0, dur: +e.getAttribute('duration') || 0, audio: e.hasAttribute('volume'), muted: yes(e.getAttribute('muted')), vol: slider(e), level: level(e),
       fields: [...e.querySelectorAll('text')].map(x => x.getAttribute('name')).filter(Boolean) })),
-    overlay1: +t('overlays > overlay[number="1"]') || 0, pv: +t('preview'), pg: +t('active'), ftb: yes(t('fadeToBlack')), rec: yes(t('recording')), tv: t('fullscreen'), ch: [1, 2].map(n => d.querySelector('vmix > streaming')?.getAttribute('channel' + n)).map(x => x == null ? null : yes(x)), live: yes(t('streaming')),
+    overlay1: +t('overlays > overlay[number="1"]') || 0, pv: +t('preview'), pg: +t('active'), ftb: yes(t('fadeToBlack')), rec: yes(t('recording')), recFile: d.querySelector('vmix > recording')?.getAttribute('filename1') || '', tv: t('fullscreen'), ch: [1, 2].map(n => d.querySelector('vmix > streaming')?.getAttribute('channel' + n)).map(x => x == null ? null : yes(x)), live: yes(t('streaming')),
     master: master ? { muted: yes(master.getAttribute('muted')), vol: slider(master), level: level(master) } : null };
 }
 const busy = {};
@@ -771,6 +771,7 @@ const pollV = once('v', async () => {
     if (vm.live && !liveSince) { liveSince = +store.get('liveSince') || Date.now(); store.set('liveSince', liveSince); lastSound = Date.now(); }
     if (store.get('boot') && cue < 0 && !vm.live) { const i = byTitle(SLIDES); store.set('boot', null); if (i && i.n !== vm.pg) v('Fade', { Input: i.key, Duration: S().fade }); }
     if (!vm.live) { liveSince = 0; store.set('liveSince', null); if (ending) ending = 0; }
+    checkRec();
   } catch (e) { vmErr = e.message; }
   drawTop(); drawLooks(); drawDests(); drawCameras(); drawAudio(); drawNames(); drawOrder();
 });
@@ -874,7 +875,8 @@ function drawTop() {
   else if (vmErr && (live || cue >= 0)) a.push(['bad', vmErr + (live ? ' The stream may still be running. Check vMix.' : ''), 'vmix', 'Open vMix']);
   if (!vmErr && vm?.tv === 'False' && cue >= 0) a.push(['', 'The hall TV is off in vMix.', 'tvon', 'Turn it on']);
   if (inTech && !vmErr) a.push(['', 'Technical difficulties is up and the stream sound is off.', 'tech', 'Back to the service']);
-  if (bap && !inTech) a.push(ppt?.cameraWhy ? ['bad', 'The camera is on the hall TV and stream, but not the projector. ' + ppt.cameraWhy, 'bap', 'Back to the service'] : ['', ppt?.camera === 'on' ? ppt.cameraNote ? 'The baptism camera is showing everywhere. The projector copies the hall TV, so leave the hall TV on this camera.' : 'The baptism camera is showing everywhere.' : 'Putting the baptism camera on the projector\u2026', 'bap', 'Back to the service']);
+  if (bap && recBad()) a.push(['bad', 'vMix is not recording the baptism. Check the Record settings in vMix.', 'baprec', 'Try again']);
+  if (bap && !inTech) a.push(ppt?.cameraWhy ? ['bad', 'The camera is on the hall TV and stream, but not the projector. ' + ppt.cameraWhy, 'bap', 'Back to the service'] : ['', ppt?.camera === 'on' ? ppt.cameraNote ? 'The baptism camera is showing everywhere. The projector copies the hall TV, so leave the hall TV on this camera.' + recSay() : 'The baptism camera is showing everywhere.' + recSay() : 'Putting the baptism camera on the projector\u2026' + recSay(), 'bap', 'Back to the service']);
   if (plan.later && !wz) a.push(['', 'The songs still need to be added.', 'songs', 'Add songs']);
   if (!live && !vmErr && vm && lostLive && cue >= 0) a.push(['bad', 'The live stream has stopped. If nobody ended it, start it again.', 'relive', 'Go live again']);
   else if (!live && !vmErr && vm && starting && !waitLive()) a.push(['bad', 'vMix did not start the stream. Check the internet, then try again.', 'relive', 'Try again']);
@@ -1274,11 +1276,27 @@ $('b-tech').onclick = () => tech();
 // Baptism: switch the hall TV and stream to the baptistry camera, then back to where it was.
 const bapInput = () => byTitle(S().baptism), bapMem = () => store.get('bap'), bapOn = () => !!bapMem();
 const camera = on => call('POST', '/api/camera', { on, name: S().baptism }).then(pollP).catch(e => toast(e.message));
-function endBap() { store.set('bap', null); if (ppt?.camera) camera(false); }
+// The baptism is recorded by vMix, in the folder vMix is set to. A recording someone else started is left alone.
+const recMem = () => { try { const r = JSON.parse(store.get('baprec')); return Date.now() - r.at < 6 * 3600e3 ? r : null; } catch { return null; } };
+let recStop = 0;
+async function startRec() { if (vm?.rec || !bapOn()) return; store.set('baprec', JSON.stringify({ at: Date.now(), file: '' })); await v('StartRecording'); }
+function stopRec() { if (!recMem()) return; recStop = Date.now(); v('StopRecording'); }
+function checkRec() { // after every look at vMix
+  const r = recMem(); if (!r) return;
+  if (vm.rec && vm.recFile && !r.file) { r.file = vm.recFile; store.set('baprec', JSON.stringify(r)); }
+  if (bapOn()) { if (vm.rec && !r.ok) { r.ok = true; store.set('baprec', JSON.stringify(r)); } return; }
+  if (vm.rec && r.file && vm.recFile && vm.recFile !== r.file) return store.set('baprec', null); // somebody else is recording now
+  if (vm.rec) { if (Date.now() - recStop > 4000) stopRec(); return; }
+  if (!r.ok && Date.now() - r.at < 5000) return; // vMix may still be starting it
+  store.set('baprec', null); if (r.ok) toast(r.file ? 'The baptism was recorded. It is saved as ' + r.file : 'The baptism was recorded. It is in the vMix recordings folder.');
+}
+const recSay = () => testOn ? ' Test mode is on, so it is not being recorded.' : vm?.rec ? ' It is being recorded.' : '', recBad = () => { const r = recMem(); return !testOn && !vmErr && vm && !vm.rec && (r ? Date.now() - r.at > 6000 : Date.now() - (bapAt || 0) > 8000); };
+let bapAt = 0;
+function endBap() { stopRec(); store.set('bap', null); if (ppt?.camera) camera(false); }
 async function baptism() {
   if (bapOn()) { const to = vm?.inputs.find(i => i.key === bapMem()) || byTitle(plan.items[cue]?.input) || byTitle(S().looks[0]), was = bapInput()?.n === vm?.pg; endBap(); if (to && was) await fadeTo(to.key); drawTop(); return; }
   const i = bapInput(); if (!i) return pickBap();
-  store.set('bap', vm.inputs.find(x => x.n === vm.pg)?.key || '-'); drawTop(); camera(true); if (i.n !== vm.pg) await fadeTo(i.key);
+  store.set('bap', vm.inputs.find(x => x.n === vm.pg)?.key || '-'); drawTop(); bapAt = Date.now(); camera(true); if (i.n !== vm.pg) await fadeTo(i.key); await startRec();
 }
 function pickBap() {
   const cams = vm.inputs.filter(isCam), l = cams.length ? cams : vm.inputs;
@@ -1303,7 +1321,7 @@ function fix(f) {
   if (f === 'minister') return mics4().length === 1 ? send('/api/mixer', { n: mics4()[0], on: true }) : go('sound');
   if (f.startsWith('dest')) return v('StartStreaming', { Value: f.slice(4) });
   if (f === 'ytagain') return nameStream(); if (f === 'sys') return cue >= 0 || vm?.live ? toast('Finish the service first.') : openSys();
-  if (f === 'tech') return tech(); if (f === 'bap') return baptism(); if (f === 'songs') return openWiz({ step: 'songs', only: true }); if (f === 'msgstep') return openWiz({ step: 'slides', only: true });
+  if (f === 'tech') return tech(); if (f === 'bap') return baptism(); if (f === 'baprec') return startRec(); if (f === 'songs') return openWiz({ step: 'songs', only: true }); if (f === 'msgstep') return openWiz({ step: 'slides', only: true });
   if (f === 'setup' && S().simple !== false) { plan.settings.simple = false; theme(); savePlan(); }
   if (f === 'addtech') return send('/api/media', { name: TECHFILE }).then(ok => ok && toast('Added. Save your vMix preset so it stays.'));
   if (f === 'putback') return putBack();
@@ -2127,8 +2145,8 @@ const TOUR = [
   { s: '#stats', t: 'You are live', x: 'Red means live. Beside it are the viewer count and the sound. Sound should say <b>Good</b>.' },
   { s: '#b-tech', t: 'When something breaks', x: 'This covers the stream and hall TV and silences the stream. The room is not touched. Press it.', w: () => techOn() },
   { s: '#b-tech', t: 'Bring it back', x: 'Fixed. Press it again to go back to the service.', w: () => !techOn() },
-  { s: '#b-bap', t: 'A baptism', x: 'This puts the baptistry camera on every screen. Press it.', w: () => bapOn(), p: () => { plan.settings.baptism = D.inputs[2].title; } },
-  { s: '#b-bap', t: 'Back to the service', x: 'Press it again. The slide that was up is still there.', w: () => !bapOn() },
+  { s: '#b-bap', t: 'A baptism', x: 'This puts the baptistry camera on every screen and records it. Press it.', w: () => bapOn(), p: () => { plan.settings.baptism = D.inputs[2].title; } },
+  { s: '#b-bap', t: 'Back to the service', x: 'Press it again. The recording stops, and the slide that was up is still there.', w: () => !bapOn() },
   { s: partBtn(c => /closing prayer/i.test(c.title)), t: 'The closing prayer', x: 'Tap <b>Closing Prayer</b>. You stay live through it.', w: () => /closing prayer/i.test(plan.items[cue]?.title) && !moving },
   { s: '#next', t: 'End the stream', x: 'After the amen, press this. It asks first, so press it twice. YouTube keeps the video by itself.', w: () => !vm?.live },
   { s: 'nav [data-go=screens]', t: 'Screens', x: 'Which screen is the projector and which is the hall TV. It is already set, so you only check it once.' },

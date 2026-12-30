@@ -4,7 +4,7 @@
 param([int]$Port = 8770, [switch]$NoBrowser, [switch]$Resume)
 
 $ErrorActionPreference = 'Stop'
-$Version   = '1.31.0'
+$Version   = '1.32.0'
 $AppDir    = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root      = Split-Path -Parent $AppDir
 $SlidesDir = Join-Path $Root 'Slides'
@@ -27,7 +27,7 @@ $MediaTypes = @{ '.mp4'='Video'; '.mov'='Video'; '.wmv'='Video'; '.avi'='Video';
 
 # Only these vMix functions can be sent.
 $AllowedFn = 'PreviewInput','Fade','Cut','FadeToBlack','StartStreaming','StopStreaming',
-  'StopRecording','AudioOn','AudioOff','SetVolume','SetMasterVolume',
+  'StartRecording','StopRecording','AudioOn','AudioOff','SetVolume','SetMasterVolume',
   'MasterAudioOn','MasterAudioOff','OverlayInput1In','OverlayInput1Out','SetText','FullscreenOn'
 
 $script:VmixHost = '127.0.0.1'
@@ -279,7 +279,9 @@ function Send-VmixCommand($b) {
     if ($null -ne $v) { $q += '&' + $k + '=' + [Uri]::EscapeDataString([string]$v) }
   }
   [void](Invoke-Vmix $q $false)
+  if ([string]$b.fn -match '^(Start|Stop)Recording$') { $script:BapRec = $Matches[1] -eq 'Start' }
 }
+$script:BapRec = $false # a baptism is being recorded, so it is stopped if the dashboard closes
 
 # Asks vMix to save one still picture from each camera, for the buttons.
 $script:Shots = @{}
@@ -2573,6 +2575,7 @@ try {
     if ($count % 40 -eq 0) { [GC]::Collect(); [GC]::WaitForPendingFinalizers() }
   }
 } finally { $script:Hall.quit = $true; $script:Yt.watch++; $script:Yt.job++; Stop-Camera ''; Stop-Signs '' ''; Stop-Stage; Close-Mixer
+  if ($script:BapRec) { try { Send-VmixCommand @{ fn = 'StopRecording' } } catch { Write-Log "Stopping the baptism recording: $($_.Exception.Message)" } }
   if ($script:Tidy) { Close-Slides }
   $listener.Close()
   Remove-Item -LiteralPath $KeyFile -Force -ErrorAction SilentlyContinue

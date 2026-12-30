@@ -1,6 +1,10 @@
 SERVICE DASHBOARD - VERSION HISTORY
 Built by Blue Ridge Communications
 
+VERSION 1.32.0 - December 30, 2026
+  - Baptisms are recorded. Recording starts when you press Baptism and stops when you press
+    Baptism is over or go to the next part. vMix saves it in its recordings folder.
+
 VERSION 1.31.0 - December 30, 2026
   - Safe copy: it now holds your signs, pamphlets and duties schedules too. Putting a copy
     back keeps what it replaced, and never replaces a newer pamphlet.

@@ -1,6 +1,6 @@
 GEORGE STREET CHURCH OF CHRIST
 SERVICE DASHBOARD
-Version 1.31.0
+Version 1.32.0
 Built by Blue Ridge Communications
 
 SET UP ONCE (on the streaming PC, not during a service)
@@ -231,6 +231,8 @@ BAPTISM
   Press "Baptism" to show the baptistry camera on the projector, the hall TV and the
   stream. The first time, it asks which camera that is. Press "Baptism is over" to go
   back; the slide that was up is still there. Pressing Next ends it too.
+  vMix records the baptism from start to finish, and saves it in the folder set under the
+  gear by Record in vMix. Nothing is recorded in test mode, and nothing else is recorded.
   If Windows will not share that camera, the projector copies the hall TV instead. Leave the
   hall TV on the baptism camera then.
   The projector takes a few seconds, because the camera opens in its own window. If it
