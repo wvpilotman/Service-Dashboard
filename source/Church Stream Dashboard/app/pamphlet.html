@@ -281,6 +281,7 @@ function label() {
   const x = cur(), b = $('pp-next'); if (!x) return; const l = x.blank(); b.textContent = at.then ? 'Next' : !at.all ? 'Done' : l.length ? 'Skip for now' : 'Next'; b.classList.toggle('key', !at.all || !l.length);
 }
 function drawPop(field) {
+  if (!at || !P) return; // the box is already closed
   const all = steps(), i = all.findIndex(x => x.id === at.id), x = cur(), end = at.id === 'end';
   $('pp-n').innerHTML = at.all ? all.map((_, n) => `<i class="${end || n <= i ? 'on' : ''}"></i>`).join('') : ''; $('pp-c').textContent = at.all && !end ? `${i + 1} of ${all.length}` : ''; $('pp-back').hidden = !at.all || i === 0; $('pp-x').hidden = end;
   if (end) {
@@ -422,7 +423,7 @@ $('s-more').onclick = () => { const h = $('s-any').hidden = !$('s-any').hidden; 
 $('s-ogo').onclick = () => { const d = $('s-other').value; if (!d) return toast('Pick a date first.'); open_(d); };
 $('old').onclick = async e => {
   const { open, rm, mopen, mrm } = e.target.dataset; if (open) return open_(open); if (mopen) return openMonth(mopen); if (!rm && !mrm) return; const path = rm ? '/api/pamphlet' : '/api/duties', q = rm ? { date: rm } : { month: mrm };
-  try { const was = await call('GET', `${path}?${new URLSearchParams(q)}`); await call('POST', path + '/remove', q); await start(); toast(rm ? 'Pamphlet removed' : 'Schedule removed', async () => { await call('POST', path, was); start(); }); } catch (x) { toast(x.message); }
+  try { const was = await call('GET', `${path}?${new URLSearchParams(q)}`); if (!was) return; /* already removed by the first press */ await call('POST', path + '/remove', q); await start(); toast(rm ? 'Pamphlet removed' : 'Schedule removed', async () => { try { await call('POST', path, was); await start(); } catch (x) { toast(x.message); } }); } catch (x) { toast(x.message); }
 };
 $('b-list').onclick = start;
 $('b-home').onclick = async () => { if (!await saveNow()) return; if (parent !== window) parent.postMessage('apps', '*'); else if (DASHBOARD_LIVE) location.href = '/'; };

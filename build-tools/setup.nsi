@@ -12,12 +12,12 @@ RequestExecutionLevel user
 SetCompressor /SOLID lzma
 ManifestDPIAware true
 BrandingText "Built by Blue Ridge Communications"
-VIProductVersion 1.33.0.0
+VIProductVersion 1.34.0.0
 VIAddVersionKey ProductName "Service Dashboard"
 VIAddVersionKey CompanyName "Blue Ridge Communications LLC"
 VIAddVersionKey LegalCopyright "Blue Ridge Communications LLC"
 VIAddVersionKey FileDescription "Service Dashboard Setup"
-VIAddVersionKey FileVersion "1.33.0.0"
+VIAddVersionKey FileVersion "1.34.0.0"
 !define MUI_ICON george.ico
 !define MUI_UNICON george.ico
 !define MUI_WELCOMEFINISHPAGE_BITMAP side.bmp
@@ -30,7 +30,7 @@ Var Mutex
 Var Bad
 Var What
 Var Done
-!define MUI_WELCOMEPAGE_TITLE "Service Dashboard 1.33.0"
+!define MUI_WELCOMEPAGE_TITLE "Service Dashboard 1.34.0"
 !define MUI_WELCOMEPAGE_TEXT "$What$\r$\n$\r$\nDo this when no service is running.$\r$\n$\r$\nBuilt by Blue Ridge Communications"
 !insertmacro MUI_PAGE_WELCOME
 ; No folder page: the Windows user's own folder is the one place other accounts cannot change.
@@ -151,13 +151,13 @@ Section
   ${EndIf}
   ; this setup file is kept, so the app can go back to this version later
   CreateDirectory "$INSTDIR\Updates"
-  ${If} $EXEPATH != "$INSTDIR\Updates\Service Dashboard Setup 1.33.0.exe"
-    CopyFiles /SILENT "$EXEPATH" "$INSTDIR\Updates\Service Dashboard Setup 1.33.0.exe"
+  ${If} $EXEPATH != "$INSTDIR\Updates\Service Dashboard Setup 1.34.0.exe"
+    CopyFiles /SILENT "$EXEPATH" "$INSTDIR\Updates\Service Dashboard Setup 1.34.0.exe"
   ${EndIf}
   ; if the power goes out from here on, the program finds this and offers to finish the job
   CreateDirectory "$INSTDIR\app"
   FileOpen $1 "$INSTDIR\app\updating.txt" w
-  FileWriteUTF16LE $1 "$INSTDIR\Updates\Service Dashboard Setup 1.33.0.exe"
+  FileWriteUTF16LE $1 "$INSTDIR\Updates\Service Dashboard Setup 1.34.0.exe"
   FileClose $1
   StrCpy $Bad 0
   ClearErrors
@@ -166,6 +166,7 @@ Section
   File "${SRC}/READ ME FIRST.txt"
   File "${SRC}/Version history.txt"
   File "${SRC}/Desk sheet.pdf"
+  File "${SRC}/Feedback form.pdf"
   File "/home/claude/George Street dashboard guide.pdf"
   SetOutPath "$INSTDIR\app"
   File "${SRC}/app/server.ps1"
@@ -218,9 +219,10 @@ Section
   CreateShortcut "$SMPROGRAMS\George Street\Service Dashboard.lnk" "$INSTDIR\Service Dashboard.exe"
   CreateShortcut "$SMPROGRAMS\George Street\George Street folder.lnk" "$INSTDIR"
   CreateShortcut "$SMPROGRAMS\George Street\Desk sheet.lnk" "$INSTDIR\Desk sheet.pdf"
+  CreateShortcut "$SMPROGRAMS\George Street\Feedback form.lnk" "$INSTDIR\Feedback form.pdf"
   WriteRegStr HKCU "Software\Blue Ridge Communications\George Street" "Folder" "$INSTDIR"
   WriteRegStr HKCU "${KEY}" "DisplayName" "Service Dashboard"
-  WriteRegStr HKCU "${KEY}" "DisplayVersion" "1.33.0"
+  WriteRegStr HKCU "${KEY}" "DisplayVersion" "1.34.0"
   WriteRegStr HKCU "${KEY}" "Publisher" "Blue Ridge Communications LLC"
   WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\Service Dashboard.exe"
   WriteRegStr HKCU "${KEY}" "InstallLocation" "$INSTDIR"
@@ -244,6 +246,7 @@ Section Uninstall
   Delete "$INSTDIR\READ ME FIRST.txt"
   Delete "$INSTDIR\Version history.txt"
   Delete "$INSTDIR\Desk sheet.pdf"
+  Delete "$INSTDIR\Feedback form.pdf"
   Delete "$INSTDIR\George Street dashboard guide.pdf"
   Delete "$INSTDIR\app\earlier.json"
   Delete "$INSTDIR\app\song-index.csv"
@@ -275,6 +278,7 @@ Section Uninstall
   Delete "$SMPROGRAMS\George Street\Service Dashboard.lnk"
   Delete "$SMPROGRAMS\George Street\George Street folder.lnk"
   Delete "$SMPROGRAMS\George Street\Desk sheet.lnk"
+  Delete "$SMPROGRAMS\George Street\Feedback form.lnk"
   RMDir "$SMPROGRAMS\George Street"
   DeleteRegKey HKCU "${KEY}"
   DeleteRegKey HKCU "Software\Blue Ridge Communications\George Street"

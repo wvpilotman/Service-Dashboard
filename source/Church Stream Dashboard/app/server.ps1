@@ -4,7 +4,7 @@
 param([int]$Port = 8770, [switch]$NoBrowser, [switch]$Resume)
 
 $ErrorActionPreference = 'Stop'
-$Version   = '1.33.0'
+$Version   = '1.34.0'
 $AppDir    = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root      = Split-Path -Parent $AppDir
 $SlidesDir = Join-Path $Root 'Slides'
@@ -1532,7 +1532,6 @@ function Request-View([string]$view) {
     'one'  { # everything one channel or output is sent to
       if ($f.Count -ne 3) { return }
       foreach ($k in $MixSpec.Keys) { $s = $MixSpec[$k]; if ($k.StartsWith($f[1] + '/', [StringComparison]::Ordinal) -and $k -match '/(To\w+|Out)/' -and $n -lt $s[0]) { for ($y = 0; $y -lt $s[1]; $y++) { $m.q.Enqueue("get MIXER:Current/$k $n $y") } } } }
-    'scenes' { foreach ($b in 'a', 'b') { $m.q.Enqueue("sscurrent_ex scene_$b") }; $m.q.Enqueue('devinfo version'); if (-not $m.scenes.Count) { foreach ($b in 'a', 'b') { for ($i = 0; $i -lt 100; $i++) { $m.q.Enqueue("ssinfo_ex scene_$b $i") } } } }
     default { return }
   }
   $m.views[$view] = [DateTime]::UtcNow
@@ -1564,9 +1563,7 @@ function Get-MixerBoard($q) {
   foreach ($k in @($m.at.Keys)) { if ($m.at[$k] -gt $since) { $v = $m.v[$k]; if ($v -isnot [int]) { $v = ConvertTo-Json ([string]$v) -Compress }; [void]$sb.Append("$c`"$k`":$v"); $c = ',' } }
   [void]$sb.Append('},"mtr":{'); $c = ''
   foreach ($k in $m.mtr.Keys) { if ($m.mtr[$k] -match '^[0-9A-Fa-f ]+$' -and $k -match '^MIXER:Current/(\w+)/') { [void]$sb.Append("$c`"$($Matches[1])`":`"$($m.mtr[$k])`""); $c = ',' } }
-  [void]$sb.Append("},`"scene`":`"$($m.scene)`",`"version`":$(ConvertTo-Json ([string]$m.model) -Compress)")
-  if ([string]$q['view'] -match 'scenes') { [void]$sb.Append(',"scenes":' + (ConvertTo-Json $m.scenes -Compress)) }
-  return $sb.Append('}').ToString()
+  return $sb.Append('}}').ToString()
 }
 function Set-MixerValue($b) {
   $p = [string]$b.p; $s = $null; foreach ($k in $MixSpec.Keys) { if ($k -ceq $p) { $s = $MixSpec[$k] } }
@@ -1592,18 +1589,6 @@ function Set-MixerValue($b) {
   foreach ($a in $xs) { foreach ($c in $ys) { Set-MixerCache "$p|$a|$c" $v } }
   $o = $null; if ($kind -ceq 'InCh') { $o = $script:Mix.ch[$x] } elseif ($script:Mix.out.ContainsKey("$kind/$x")) { $o = $script:Mix.out["$kind/$x"] }
   if ($o) { if ($p -match '/Fader/On$') { $o.on = ($v -eq 1) } elseif ($p -match '/Fader/Level$') { $o.level = $v } elseif ($p -match '/Label/Name$') { $o.name = $v } }
-}
-function Invoke-Scene($b) {
-  $do = [string]$b.do; if (-not $script:MixerHost) { throw 'Connect the mixer first.' }
-  $cmd = ''
-  if ('next', 'prev' -contains $do) { $cmd = 'event MIXER:Lib/Scene/Recall' + $(if ($do -eq 'next') { 'Inc' } else { 'Dec' }) }
-  elseif ([string]$b.bank -cmatch '^[ab]$' -and "$($b.n)" -match '^\d{1,2}$') {
-    if ($do -eq 'recall') { $cmd = "ssrecall_ex scene_$($b.bank) $([int]$b.n)" } elseif ($do -eq 'store') { $cmd = "ssupdate_ex scene_$($b.bank) $([int]$b.n)" }
-  }
-  if (-not $cmd) { throw 'There is no such scene.' }
-  Connect-Mixer
-  try { Send-Mixer ($cmd + "`n") } catch { Close-Mixer; throw 'The mixer connection dropped. Check the mixer, then try again.' }
-  if ($do -ne 'store') { $script:Mix.views = @{}; $script:Mix.again = [DateTime]::UtcNow.AddSeconds(1.5); $script:Mix.q.Enqueue('sscurrent_ex scene_a'); $script:Mix.q.Enqueue('sscurrent_ex scene_b') }
 }
 # ---------- Safe copy ----------
 # How everything is set when it works: the vMix preset and settings, the mixer and this dashboard.
@@ -1769,7 +1754,7 @@ function Connect-Mixer {
   }
   $tcp.NoDelay = $true; $tcp.SendTimeout = 800
   $ch = @{}
-  $script:Mix = @{ tcp = $tcp; stream = $tcp.GetStream(); buf = ''; heard = [DateTime]::UtcNow; asked = [DateTime]::MinValue; count = 0; ch = $ch; out = @{}; v = @{}; at = @{}; ver = 1; gen = (New-Code).Substring(0, 8); q = (New-Object Collections.Generic.Queue[string]); views = @{}; mtr = @{}; mtrAt = [DateTime]::MinValue; scene = ''; scenes = @{}; model = ''; polled = [DateTime]::UtcNow; again = [DateTime]::MaxValue }
+  $script:Mix = @{ tcp = $tcp; stream = $tcp.GetStream(); buf = ''; heard = [DateTime]::UtcNow; asked = [DateTime]::MinValue; count = 0; ch = $ch; out = @{}; v = @{}; at = @{}; ver = 1; gen = (New-Code).Substring(0, 8); q = (New-Object Collections.Generic.Queue[string]); views = @{}; mtr = @{}; mtrAt = [DateTime]::MinValue; polled = [DateTime]::UtcNow; again = [DateTime]::MaxValue }
   Request-Mixer $true
 }
 
@@ -1806,13 +1791,9 @@ function Read-Mixer {
       elseif ($what -eq 'Fader/On') { $m.ch[$n].on = ($num -eq '1') }
       else { $m.ch[$n].level = [int]$num }
     }
-    elseif ($l -match '^(OK|NOTIFY) ss(current|recall|update)_ex scene_([ab]) (\d+)') {
-      $id = $Matches[3] + $Matches[4]; if ($m.scene -and $m.scene -ne $id) { $m.again = [DateTime]::UtcNow.AddSeconds(1) }; $m.scene = $id
-      if ($Matches[2] -eq 'recall') { $m.views = @{}; $m.asked = [DateTime]::MinValue; $m.count = 4 } # a scene changes everything, so it is all read again
-      if ($Matches[2] -eq 'update') { $m.q.Enqueue("ssinfo_ex scene_$($Matches[3]) $($Matches[4])") }
+    elseif ($l -match '^(OK|NOTIFY) ssrecall_ex ') { # a scene picked on the TF1 itself changes everything, so it is all read again
+      $m.again = [DateTime]::UtcNow.AddSeconds(1); $m.views = @{}; $m.asked = [DateTime]::MinValue; $m.count = 4
     }
-    elseif ($l -match '^OK ssinfo_ex scene_([ab]) (\d+)\s[^"]*"([^"]*)"') { $m.scenes[$Matches[1] + $Matches[2]] = $Matches[3] }
-    elseif ($l -match '^OK devinfo version "([^"]*)"') { $m.model = $Matches[1] }
   }
 }
 
@@ -1832,7 +1813,7 @@ function Get-MixerState {
     Update-MixerClock
     $now = [DateTime]::UtcNow
     if (($now - $script:Mix.heard).TotalSeconds -gt 12) { throw 'silent' }
-    # The mixer reports changes itself; asking again catches scene changes.
+    # The mixer reports changes itself; asking again catches anything missed.
     if (($now - $script:Mix.asked).TotalSeconds -gt 4) { $script:Mix.count++; Request-Mixer ($script:Mix.count % 5 -eq 0) }
   } catch {
     Close-Mixer
@@ -2413,7 +2394,6 @@ function Invoke-Route($ctx) {
     'POST /api/mixer/find' { Send-Json $ctx (Find-Mixer) }
     'GET /api/mixer/board'  { Send-Text $ctx 200 'application/json' (Get-MixerBoard $req.QueryString) }
     'POST /api/mixer/set'   { Set-MixerValue (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx @{ ok = $true } }
-    'POST /api/mixer/scene' { Invoke-Scene (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx @{ ok = $true } }
     'GET /api/safe'          { Send-Json $ctx (Get-SafeList) }
     'POST /api/safe'         { Send-Json $ctx (Save-Safe (Read-Body $ctx | ConvertFrom-Json)) }
     'POST /api/safe/restore' { Send-Json $ctx @{ say = (Restore-Safe (Read-Body $ctx | ConvertFrom-Json)) } }

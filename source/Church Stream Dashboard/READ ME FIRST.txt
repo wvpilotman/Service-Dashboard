@@ -1,6 +1,6 @@
 GEORGE STREET CHURCH OF CHRIST
 SERVICE DASHBOARD
-Version 1.33.0
+Version 1.34.0
 Built by Blue Ridge Communications
 
 SET UP ONCE (on the streaming PC, not during a service)
@@ -343,7 +343,6 @@ THE MIXER APP
   - Full mixer has every fader, pan, AUX, effect and matrix send, group, mute group, name and
     color. "These faders set what goes to" picks the main speakers or one AUX. It has no safety
     limit, so move slowly.
-  - Scenes recalls and saves the mixer's own scenes. It always asks first.
   - EQ, gain, phantom power, compressor and gate are changed on the mixer itself.
 
 SAFE COPY
@@ -355,7 +354,7 @@ SAFE COPY
   - Close vMix before putting back the vMix settings. Turn the amps down before the mixer.
   - Putting the dashboard back keeps what it replaced, in a "replaced" folder in that copy. It
     never replaces a newer pamphlet or schedule.
-  - EQ and gain are not in it. Save a scene on the mixer too, in Mixer, under Scenes.
+  - EQ and gain are not in it. Save a scene on the TF1 itself too.
   - Copy the Backups folder to a USB drive in case this PC is lost. Keep the drive private,
     since the copy can hold the stream key.
 
@@ -408,6 +407,8 @@ KEYBOARD (when the dashboard window is selected)
   B                         blank the projector, or bring it back
 
 IF SOMETHING IS WRONG
+  To report a bug or an idea, fill out "Feedback form.pdf" in this folder. It can be printed
+  or typed in.
   It will not open          Open "Start Dashboard.bat" in the George Street folder. It
                             does the same job and shows the reason.
   "Can't reach vMix"        Is vMix open, and is its Web Controller on?

@@ -259,8 +259,9 @@ $('pick').onchange = async () => {
 };
 $('new').onclick = e => { const k = e.target.closest('[data-new]')?.dataset.new; if (!k) return; data.sets.unshift({ id: uid(), secs: 10, clock: true, ...STARTERS[k][2]() }); keep(); edit(0); };
 $('sets').onclick = e => { const d = e.target.dataset; if (d.edit) edit(+d.edit); if (d.show) ask(data.sets[+d.show]); };
-$('o-copy').onclick = () => { const c = copy(S); c.id = uid(); c.name = (c.name + ' copy').slice(0, 40); data.sets.unshift(c); keep(); edit(0); toast('This is the copy. The first one is not changed.'); };
-$('o-rm').onclick = () => { const i = data.sets.indexOf(S); if (state.on.length && S.id === state.set) return toast('Stop the signs first.'); const [x] = data.sets.splice(i, 1); keep(); start(); toast(`${x.name || 'The sign'} removed`, () => { data.sets.splice(i, 0, x); keep(); if (!S) start(); }); };
+let copied = 0;
+$('o-copy').onclick = () => { if (!S || Date.now() - copied < 800) return; copied = Date.now(); const c = copy(S); c.id = uid(); c.name = (c.name + ' copy').slice(0, 40); data.sets.unshift(c); keep(); edit(0); toast('This is the copy. The first one is not changed.'); };
+$('o-rm').onclick = () => { const i = data.sets.indexOf(S); if (i < 0) return; /* a second press must not remove another sign */ if (state.on.length && S.id === state.set) return toast('Stop the signs first.'); const [x] = data.sets.splice(i, 1); keep(); start(); toast(`${x.name || 'The sign'} removed`, () => { data.sets.splice(i, 0, x); keep(); if (!S) start(); }); };
 $('b-list').onclick = start; $('b-home').onclick = async () => { if (!await saveNow()) return; if (parent !== window) parent.postMessage('apps', '*'); else if (/^http/.test(location.protocol)) location.href = '/'; };
 
 /* ---------- showing ---------- */
