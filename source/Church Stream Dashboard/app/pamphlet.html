@@ -79,7 +79,7 @@ dialog{background:var(--panel);color:var(--ink);border:0;border-radius:20px;padd
 <main id="start"><h2 id="s-h">What do you want to make?</h2><p id="s-p"></p>
   <div class="big"><div class="grow"><b id="s-date"></b><p id="s-note"></p></div><button class="key" id="s-go"></button></div>
   <div class="big"><div class="grow"><b id="m-date"></b><p id="m-note"></p></div><button class="key" id="m-go"></button></div>
-  <div class="other"><label>Another Sunday<input type="date" id="s-other"></label><button id="s-ogo">Open</button><label>Another month<select id="m-other"></select></label><button id="m-ogo">Open</button></div>
+  <button class="quiet" id="s-more" aria-expanded="false" aria-controls="s-any">Another Sunday or month</button><div class="other" id="s-any" hidden><label>Another Sunday<input type="date" id="s-other"></label><button id="s-ogo">Open</button><label>Another month<select id="m-other"></select></label><button id="m-ogo">Open</button></div>
   <section id="s-old" hidden><h3>Saved</h3><ul id="old"></ul></section></main>
 <main id="edit" hidden><div id="form"></div><div id="view"><p class="toolong" id="toolong" hidden></p><div id="zoom">
   <div class="cap" id="c-out"><b>Outside</b><span>Click any part to change it</span></div><div class="wrap" id="w-out"><div class="sheet" id="out"></div></div>
@@ -380,7 +380,7 @@ const turn = f => async (...a) => { if (turning) return; turning = true; $('star
 const start = turn(async () => {
   if (!await saveNow()) return; if ($('pop').open) closePop(); $('toast').textContent = ''; P = null; $('edit').hidden = true; $('start').hidden = false; $('b-print').hidden = $('b-list').hidden = true; $('state').textContent = ''; $('sub').textContent = 'George Street Church of Christ';
   try { list = (await call('GET', '/api/pamphlets')).list || []; months = (await call('GET', '/api/duties')).list || []; } catch (e) { toast(e.message); list = []; months = []; }
-  const d = nextSunday(), has = list.includes(d); $('s-date').textContent = `Pamphlet for ${long(d).replace(/^\w+, |, \d+$/g, '')}`; $('s-go').textContent = has ? 'Keep working' : 'Start'; $('s-go').dataset.d = d; $('s-note').textContent = has ? 'Already started.' : 'It asks for what is new this week. Everything else is already there.';
+  $('s-any').hidden = true; $('s-more').setAttribute('aria-expanded', 'false'); const d = nextSunday(), has = list.includes(d); $('s-date').textContent = `Pamphlet for ${long(d).replace(/^\w+, |, \d+$/g, '')}`; $('s-go').textContent = has ? 'Keep working' : 'Start'; $('s-go').dataset.d = d; $('s-note').textContent = has ? 'Already started.' : 'It asks for what is new this week. Everything else is already there.';
   // This month's schedule, until it is made and the month is nearly over. Then the next one.
   let m = d.slice(0, 7); if (months.includes(m) && D(d).getDate() > 14) m = nextMonth(m); const hm = months.includes(m); $('m-date').textContent = `Duties schedule for ${mName(m)}`; $('m-go').textContent = hm ? 'Open' : 'Start'; $('m-go').dataset.m = m; $('m-note').textContent = hm ? 'Pamphlets and Stream take their names from it.' : 'Who does what each Sunday. Pamphlets and Stream then fill in the names by themselves.';
   let x = nextMonth(nextMonth(nextMonth(d.slice(0, 7)))), o = ''; for (let i = 0; i < 16; i++) { o += `<option value="${x}" ${x === m ? 'selected' : ''}>${mName(x)}</option>`; const p = D(x + '-15'); p.setMonth(p.getMonth() - 1); x = iso(p).slice(0, 7); } $('m-other').innerHTML = o;
@@ -418,6 +418,7 @@ const openMonth = turn(async m => {
   await shown('sch', `Duties schedule, ${mName(m)}`); if (fresh && !P.coord) return openStep('coord', false, '', 'build'); if (fresh) openStep('build', false, '', 'd0');
 });
 $('s-go').onclick = e => open_(e.target.dataset.d); $('m-go').onclick = e => openMonth(e.target.dataset.m); $('m-ogo').onclick = () => openMonth($('m-other').value);
+$('s-more').onclick = () => { const h = $('s-any').hidden = !$('s-any').hidden; $('s-more').setAttribute('aria-expanded', !h); };
 $('s-ogo').onclick = () => { const d = $('s-other').value; if (!d) return toast('Pick a date first.'); open_(d); };
 $('old').onclick = async e => {
   const { open, rm, mopen, mrm } = e.target.dataset; if (open) return open_(open); if (mopen) return openMonth(mopen); if (!rm && !mrm) return; const path = rm ? '/api/pamphlet' : '/api/duties', q = rm ? { date: rm } : { month: mrm };

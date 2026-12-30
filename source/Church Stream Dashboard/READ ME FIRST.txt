@@ -1,6 +1,6 @@
 GEORGE STREET CHURCH OF CHRIST
 SERVICE DASHBOARD
-Version 1.32.0
+Version 1.33.0
 Built by Blue Ridge Communications
 
 SET UP ONCE (on the streaming PC, not during a service)
@@ -327,7 +327,11 @@ WHERE THINGS GO
 THE MIXER APP
   Click Mixer on the home screen, or Mixer at the top of Stream, where it shows as a tab.
   - The first time, it walks you through connecting the TF1.
-  - Each mic has a big On and Off button, and - and + for louder and quieter, 2 dB at a time.
+  - Easy shows the mics in use: the ones that are on, and the ones for the button you pressed.
+    "Show all mics" brings up the rest.
+  - Each mic has a big On and Off button, and a volume out of 10. Normal is 7, and each press
+    of - or + is one number.
+  - Mics have plain names. W/L 1 and 2 are Handheld 1 and 2, and LAV 1 and 2 are Lapel 1 and 2.
   - Singing, Prayers, Sermon and Announcements turn on the right mics with one press and the
     others off. Press one the first time to choose its mics. Levels do not change.
   - When the sound is right, press "Save these levels as normal". Reset then brings a level

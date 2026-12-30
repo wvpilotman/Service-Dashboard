@@ -1,6 +1,14 @@
 SERVICE DASHBOARD - VERSION HISTORY
 Built by Blue Ridge Communications
 
+VERSION 1.33.0 - December 30, 2026
+  - Mixer: the Easy page shows only the mics in use. Show all mics brings up the rest.
+  - Mics have plain names: Handheld 1 and 2, Lapel 1 and 2, Pulpit and Stage. The names on the
+    mixer do not change.
+  - Mic volume is a number out of 10, the same as the rooms, and it all fits on one screen.
+  - Pamphlet: other dates are under "Another Sunday or month".
+  - Signs: copying or removing a sign is under Change, so nothing is removed by accident.
+
 VERSION 1.32.0 - December 30, 2026
   - Baptisms are recorded. Recording starts when you press Baptism and stops when you press
     Baptism is over or go to the next part. vMix saves it in its recordings folder.

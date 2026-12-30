@@ -4,7 +4,7 @@
 param([int]$Port = 8770, [switch]$NoBrowser, [switch]$Resume)
 
 $ErrorActionPreference = 'Stop'
-$Version   = '1.32.0'
+$Version   = '1.33.0'
 $AppDir    = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root      = Split-Path -Parent $AppDir
 $SlidesDir = Join-Path $Root 'Slides'
@@ -1471,6 +1471,15 @@ function Save-MixSet($b) {
 }
 function Test-MixerNumber($n) { if ("$n" -notmatch '^\d{1,2}$' -or [int]$n -ge $MixerChannels) { throw 'There is no such mixer channel.' }; return [int]$n }
 # One mic louder or quieter by 2 dB, never more than 6 dB over its normal level, or 0 dB when none is saved.
+# The labels on the church's mixer, in words anyone knows. A name typed in the Mixer app comes first.
+function Get-PlainMic([string]$t) {
+  $t = $t.Trim()
+  if ($t -match '^W/?L ?([12])$') { return 'Handheld ' + $Matches[1] }
+  if ($t -match '^W/?L ?(\d+)$') { return 'Wireless ' + $Matches[1] }
+  if ($t -match '^LAV ?(\d+)$') { return 'Lapel ' + $Matches[1] }
+  if ($t -eq 'PULPIT') { return 'Pulpit' }; if ($t -eq 'STAGE') { return 'Stage' }
+  return $t
+}
 function Set-MixerLevel($b) {
   $n = Test-MixerNumber $b.n; $do = [string]$b.do
   if (-not $script:MixerHost) { throw 'Connect the mixer first.' }
@@ -1479,8 +1488,8 @@ function Set-MixerLevel($b) {
   $normal = (Get-MixSet).normal["$n"]; $max = Get-RoomLimit @{ normal = $normal }; $now = [int]$c.level; $val = 0
   switch ($do) {
     'up'   { if ($now -ge $max) { throw 'That is as loud as it goes from here. Use the mixer to go higher.' }
-             $val = [Math]::Min($max, $now + 200); if ($now -lt -4000) { $val = [Math]::Min($max, -4000) } }
-    'down' { if ($now -le -6000) { return }; $val = [Math]::Max(-6000, $now - 200) }
+             $val = [Math]::Min($max, $now + 200); if ($null -ne $normal) { $val = Get-RoomStep $now $max 'up' } elseif ($now -lt -4000) { $val = [Math]::Min($max, -4000) } }
+    'down' { if ($now -le -6000) { return }; $val = [Math]::Max(-6000, $now - 200); if ($null -ne $normal) { $val = Get-RoomStep $now $max 'down' } }
     'normal' { if ($null -eq $normal) { throw 'Save the normal levels first.' }; $val = [int]$normal }
     default { throw 'Unknown volume button.' }
   }
@@ -1832,7 +1841,7 @@ function Get-MixerState {
   }
   $own = Get-MixSet
   $list = @($script:Mix.ch.Values | Where-Object { $null -ne $_.on } | Sort-Object { $_.n } | ForEach-Object {
-    $k = "$($_.n)"; $name = $_.name; if ($own.names[$k]) { $name = $own.names[$k] }
+    $k = "$($_.n)"; $name = Get-PlainMic $_.name; if ($own.names[$k]) { $name = $own.names[$k] }
     @{ n = $_.n; name = $name; board = $_.name; on = $_.on; level = $_.level; normal = $own.normal[$k]; max = (Get-RoomLimit @{ normal = $own.normal[$k] }) } })
   return @{ set = $true; ch = $list; rooms = @(Get-RoomState); outs = @($script:Mix.out.Values | Where-Object { $null -ne $_.level } | ForEach-Object { @{ id = $_.id; name = $_.name } }) }
 }

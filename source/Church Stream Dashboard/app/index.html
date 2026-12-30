@@ -623,7 +623,7 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
   <details class="sec" name="sec"><summary>Stream Deck</summary><div><p class="soft">For each button, add a Website action in the Stream Deck app, paste its link, and turn on the background request option. Button pictures are in the Stream Deck buttons folder. Keep this dashboard open and visible.</p>
     <ul class="flist" id="o-deck"></ul></div></details>
   <details class="sec" name="sec"><summary>Keyboard</summary><div><p class="soft">Space, right arrow or Page Down: next slide. Left arrow or Page Up: back. N: next part. B: blank the projector.</p></div></details>
-  <div class="foot"><span id="ver">Version 1.32.0</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
+  <div class="foot"><span id="ver">Version 1.33.0</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
 </form></dialog>
 <dialog id="ckdlg" aria-labelledby="ck-h"><h2 id="ck-h"></h2><ul class="ytests" id="ck-l"></ul><div id="ck-cams"></div><div class="foot"><button id="ck-again">Check again</button><button class="key" id="ck-done">Done</button></div></dialog>
 <dialog id="testdlg" aria-labelledby="test-h"><h2 id="test-h">Start test mode?</h2><p>Run a whole service with the real projector, hall TV, cameras, sound and PowerPoints. <b>Nothing is streamed or recorded.</b> The Go live button only pretends.</p><p class="soft">When you end the test, the service order starts over. It also ends if you close the dashboard, or after three hours.</p><p id="test-err" role="alert" class="missing"></p><div class="foot"><button id="test-no">Cancel</button><button class="key" id="test-yes">Start test mode</button></div></dialog>
@@ -2315,7 +2315,7 @@ document.addEventListener('keydown', e => {
 const D = DASHBOARD_LIVE ? null : {
   pv: 2, pg: 1, ov: 0, ftb: false, rec: false, live: false, ds: [false, false], mm: false, mv: 100, slide: 1, back: 1, song: '', show: false, black: false, gen: 1,
   inputs: [[WIDE, 0], [FRONT, 100], ['Pro Capture Quad SDI 00-2', 0], ['Audio Line In', 88], ['MultiView2', null], [SLIDES, null], [BOTH, null], ['Title 0- The Classic Blue.gtzip', null], ['George Street technical difficulties.png', null]].map(([title, vol]) => ({ title, vol: vol === 0 ? 100 : vol, muted: vol === 0 })),
-  mics: ['W/L 1', 'W/L 2', 'LAV 1', 'Lav 2', 'W/L 5', 'W/L 6', 'W/L 7', 'PULPIT', 'STAGE', 'PC'].map((name, n) => ({ n, name, on: n !== 3 && n !== 8, level: [0, 0, 0, 0, -600, -600, -600, -200, -32768, 100][n] })),
+  mics: ['Handheld 1', 'Handheld 2', 'Lapel 1', 'Lapel 2', 'Wireless 5', 'Wireless 6', 'Wireless 7', 'Pulpit', 'Stage', 'PC'].map((name, n) => ({ n, name, on: n !== 3 && n !== 8, level: [0, 0, 0, 0, -600, -600, -600, -200, -32768, 100][n] })),
   rooms: { aud: { id: 'aud', out: 'St/0', on: true, level: -500, normal: -500, max: 100 }, hall: { id: 'hall', out: 'Mtrx/0', on: true, level: -1000, normal: -1000, max: -400 } },
   slides: [['Anchored in Hope', 'Welcome everyone. Wait for the room to settle.'], ['Hope is a promise kept', 'Tell the story about the ferry crossing.'], ['Three things that hold', 'Pause after each one.'], ['What are you tied to?', 'Leave this up for the quiet moment.'], ['This week', 'Invite people to the Wednesday group.']]
 };

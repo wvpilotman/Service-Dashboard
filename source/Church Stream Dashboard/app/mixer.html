@@ -28,15 +28,15 @@ main{padding:18px 24px 26px;max-width:1500px;margin:auto}
 #sets button{min-height:74px;text-align:left;padding:10px 16px;border-radius:14px;background:var(--panel);display:grid;align-content:center}
 #sets b{font:600 19px/1.2 var(--num)}#sets span{font-size:14px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #sets .on{background:#12394d;box-shadow:inset 0 0 0 2px var(--blue)}#sets .arm{background:var(--warn);color:#241c0a}#sets .arm span{color:#241c0a}
-#mics{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:12px}
+#mics{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:12px}#mics.few{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.hint{font-size:14px;color:var(--soft)}#side{position:sticky;top:12px}
 .mic{background:var(--panel);border-radius:14px;padding:12px;display:grid;gap:10px;align-content:start}
 .mic h3{margin:0;font:600 18px/1.2 var(--num);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;justify-content:space-between;gap:8px}.lv span{white-space:normal}.mic h3 span{overflow:hidden;text-overflow:ellipsis}.mic h3 small{font-weight:400;color:var(--soft);font-size:14px}
 .sw{min-height:62px;font:600 22px/1 var(--num);border-radius:12px;color:var(--soft)}.sw.on{background:var(--air);color:var(--on-air)}.sw.on:hover{background:#66c85f!important}
 .bar{height:8px;border-radius:4px;background:#0d1214;position:relative;overflow:hidden}.bar i{position:absolute;inset:0 auto 0 0;background:var(--blue);border-radius:4px}.off .bar i{background:var(--line)}
 .lv{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:4px;align-items:center;text-align:center}.lv>button{min-height:52px;font-size:28px;line-height:1;padding:0}
-.lv span{font-size:14px;line-height:1.2;min-width:0}.lv .back{min-height:52px;font-size:14px;padding:2px;background:none;color:var(--blue);font-weight:600;line-height:1.2}.lv .back small{display:block;font-size:14px;color:var(--ink);font-weight:400}
-#rooms{display:grid;gap:12px}.room{background:var(--panel);border-radius:14px;padding:14px;display:grid;gap:10px}.room h3{margin:0;font:600 19px/1.2 var(--num)}.room.off{box-shadow:inset 0 0 0 2px var(--warn)}
-.room .rb{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:8px}.room .rb button{min-height:62px;font-weight:600}.room .rb button:nth-child(-n+2){font-size:30px;line-height:1}.room .rt{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:32px}.room .rt button{min-height:32px;padding:2px 10px}.room.off .rt span{color:var(--warn);font-weight:600}
+.lv span{font-size:14px;line-height:1.2;min-width:0}.lv .ten{margin:0;font-size:22px;line-height:1.1}.lv .ten{white-space:nowrap;color:var(--ink)}.lv .ten small,.lv .back .ten small{display:inline;color:var(--soft)}.lv .ten+small{display:block;color:var(--soft);font-size:14px}.lv .back{min-height:52px;display:grid;justify-items:center;align-content:center;gap:0;font-size:14px;padding:2px;background:none;color:var(--blue);font-weight:600;line-height:1.2}.lv .back small{display:block;font-size:14px;color:var(--ink);font-weight:400}
+#rooms{display:grid;gap:12px}.room{background:var(--panel);border-radius:14px;padding:10px 14px 12px;display:grid;gap:8px}.room h3{margin:0;font:600 19px/1.2 var(--num)}.room.off{box-shadow:inset 0 0 0 2px var(--warn)}
+.room .rb{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:8px}.room .rb button{min-height:52px;font-weight:600}.room .rb button:nth-child(-n+2){font-size:30px;line-height:1}.room .rt{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:32px}.room .rt h3{flex:1}.room .rt>span{font-size:14px;white-space:nowrap}.room .rt button{min-height:32px;padding:2px 10px}.room.off .rt span{color:var(--warn);font-weight:600}
 .room .m.on{background:var(--warn);color:#241c0a}
 .tail{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}.tail p{color:var(--soft);font-size:15px}
 #join{max-width:640px;margin:26px auto;background:var(--panel);border-radius:18px;padding:28px}#join h2{font-size:27px;margin-bottom:8px}#join ol{padding-left:22px;margin:16px 0 20px}#join li{margin:8px 0}#join .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}#j-err{color:#ffd9a0;margin-top:14px}#j-err:empty{display:none}#join details{margin-top:18px;color:var(--soft)}#join summary{cursor:pointer;color:var(--blue);min-height:44px;display:flex;align-items:center}
@@ -79,7 +79,7 @@ body.inside #b-home,body.inside header img{display:none}
     <details><summary>Type the address instead</summary><div class="row"><input id="j-ip" placeholder="Such as 192.168.1.50" style="width:240px" aria-label="Mixer address"><button id="j-use">Use it</button></div></details></div>
   <div id="board" hidden>
     <section class="wide"><div class="hd"><h2>What is happening now?</h2><button class="quiet" id="b-sets">Choose the mics for each</button></div><div id="sets"></div></section>
-    <section><div class="hd"><h2>Mics</h2></div><div id="mics"></div>
+    <section><div class="hd"><h2>Mics</h2><span class="hint">Green moves when a mic hears sound</span><span class="grow"></span><button class="quiet" id="b-all" hidden></button></div><div id="mics"></div>
       <div class="tail"><button id="b-normal">Save these levels as normal</button><button id="b-back">Put everything back to normal</button><button class="quiet" id="b-edit">Names and rooms</button></div></section>
     <section id="side"><div class="hd"><h2>Volume</h2></div><div id="rooms"></div></section>
   </div>
@@ -108,15 +108,17 @@ async function call(m, p, b) {
 const chans = () => (mix?.ch || []).filter(c => own.shown ? own.shown.includes(c.n) : set.mics ? set.mics.includes(c.n) : c.n < 10);
 const nameOf = c => c.name.trim() || 'Channel ' + (c.n + 1);
 const isMusic = c => /\bpc\b|computer|laptop|music|\bcd\b|phone|\baux\b/i.test(c.board + ' ' + c.name); // not a microphone, so the one-press buttons leave it alone
+// Easy shows the mics in use: the ones that are on, the ones for what is happening now, and any just switched here.
+let allMics = false, nowSet = '', touched = {};
+const inUse = () => { const l = chans(); if (allMics) return l; const w = nowSet && want(nowSet) || [], u = l.filter(c => c.on || w.includes(c.n) || Date.now() - (touched[c.n] || 0) < 60000); return u.some(c => !isMusic(c)) ? u : l; };
 const mics = () => chans().filter(c => !isMusic(c));
 const want = k => own.sets[k] || (k === 'sermon' && set.sermonMics?.length ? set.sermonMics : k === 'announce' && set.handMics?.length ? set.handMics : null);
-const pct = l => l <= -6000 ? 0 : Math.max(3, Math.min(100, Math.pow((l + 6000) / 7000, 1.7) * 100));
 // Room volume out of 10, the same as in Stream: normal is 7, and each press is one number.
-const outOf10 = r => !r.on || r.level <= -6000 ? 0 : Math.max(1, Math.min(10, Math.round(10 - ((r.normal != null ? r.normal + 600 : 0) - r.level) / 200)));
+const ten = r => r.level <= -6000 ? 0 : Math.max(1, Math.min(10, Math.round(10 - ((r.normal != null ? r.normal + 600 : 0) - r.level) / 200)));
+const outOf10 = r => r.on ? ten(r) : 0;
 function roomWords(r) { if (!r.on) return 'Muted'; if (r.level <= -6000) return 'All the way down'; const d = outOf10(r) - 7; return r.normal == null ? '' : !d ? 'Normal' : d > 0 ? 'Louder than normal' : 'Quieter than normal'; }
 function words(x) {
-  if (x.level <= -6000) return 'All the way down'; if (x.normal == null) return `${x.level > 0 ? '+' : ''}${Math.round(x.level / 100)} dB`;
-  const d = Math.round((x.level - x.normal) / 100); return !d ? 'Normal' : Math.abs(d) >= 20 ? d > 0 ? 'Much louder' : 'Way down' : `${Math.abs(d)} dB ${d > 0 ? 'louder' : 'quieter'}`;
+  if (x.level <= -6000) return 'Silent'; if (x.normal == null) return ''; const d = ten(x) - 7; return !d ? 'Normal' : d > 0 ? 'Louder' : 'Quieter';
 }
 const offNormal = x => x.normal != null && Math.abs(x.level - x.normal) >= 50;
 let pressed = null; addEventListener('pointerdown', e => { pressed = e.target; }, true); addEventListener('click', () => { pressed = null; }, true); addEventListener('pointermove', e => { if (pressed && !e.buttons) pressed = null; }, true); addEventListener('blur', () => { pressed = null; }); for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => setTimeout(() => { pressed = null; }, 0), true);
@@ -125,11 +127,12 @@ function draw() {
   const ok = !!mix?.set && !failed; $('state').className = ok ? 'ok' : ''; $('state').querySelector('span').textContent = ok ? 'Connected' : 'Not connected';
   $('join').hidden = ok; for (const [id, t] of [['board', 'easy'], ['full', 'full'], ['scenes', 'scenes']]) $(id).hidden = !ok || tab !== t; $('tabs').hidden = !ok; if (!ok || tab !== 'easy') return;
   const l = mics(), on = l.filter(c => c.on).map(c => c.n);
-  put('sets', Object.entries(SETS).map(([k, t]) => { const w = want(k)?.filter(n => l.some(c => c.n === n)), now = w?.length && w.length === on.length && w.every(n => on.includes(n)); return `<button data-set="${k}" data-k="s${k}" class="${now ? 'on' : ''}" aria-pressed="${!!now}"><b>${t}</b><span>${w?.length ? esc(w.map(n => nameOf(l.find(c => c.n === n))).join(', ')) : 'Press to choose the mics'}</span></button>`; }).join('') +
+  put('sets', Object.entries(SETS).map(([k, t]) => { const w = want(k)?.filter(n => l.some(c => c.n === n)), now = w?.length && w.length === on.length && w.every(n => on.includes(n)); if (now) nowSet = k; return `<button data-set="${k}" data-k="s${k}" class="${now ? 'on' : ''}" aria-pressed="${!!now}"><b>${t}</b><span>${w?.length ? esc(w.map(n => nameOf(l.find(c => c.n === n))).join(', ')) : 'Press to choose the mics'}</span></button>`; }).join('') +
     `<button data-set="off" data-k="soff" class="${armed === 'off' ? 'arm' : !on.length ? 'on' : ''}"><b>${armed === 'off' ? 'Turn all off?' : 'All mics off'}</b><span>${armed === 'off' ? 'Press again' : on.length ? on.length + (on.length === 1 ? ' is on' : ' are on') : 'Every mic is off'}</span></button>`);
-  put('mics', chans().map(c => `<div class="mic ${c.on ? '' : 'off'}"><h3><span title="${esc(nameOf(c))}">${esc(nameOf(c))}</span><small>${c.n + 1}</small></h3><button class="sw ${c.on ? 'on' : ''}" data-on="${c.n}" data-k="o${c.n}" aria-pressed="${c.on}" aria-label="${esc(nameOf(c))}">${c.on ? 'On' : 'Off'}</button><div class="sig" title="Sound reaching the mixer"><i data-sig="InCh" data-x="${c.n}"></i></div>${c.level == null ? '' : `<div class="bar"><i style="width:${pct(c.level).toFixed(0)}%"></i></div><div class="lv"><button data-n="${c.n}" data-do="down" data-k="d${c.n}" aria-label="${esc(nameOf(c))} quieter" ${c.level <= -6000 ? 'disabled' : ''}>\u2212</button>${offNormal(c) ? `<button class="back" data-n="${c.n}" data-do="normal" data-k="n${c.n}"><small>${words(c)}</small>Reset</button>` : `<span>${words(c)}</span>`}<button data-n="${c.n}" data-do="up" data-k="u${c.n}" aria-label="${esc(nameOf(c))} louder" ${c.level >= c.max ? 'disabled' : ''}>+</button></div>`}</div>`).join('') || '<p>Reading the mixer\u2026</p>');
+  const u = inUse(), n = chans().length; $('b-all').hidden = !allMics && u.length === n; $('b-all').textContent = allMics ? 'Show only the mics in use' : 'Show all mics'; $('mics').className = u.length < 7 ? 'few' : '';
+  put('mics', u.map(c => `<div class="mic ${c.on ? '' : 'off'}"><h3><span title="${esc(nameOf(c))}">${esc(nameOf(c))}</span><small>${c.n + 1}</small></h3><button class="sw ${c.on ? 'on' : ''}" data-on="${c.n}" data-k="o${c.n}" aria-pressed="${c.on}" aria-label="${esc(nameOf(c))}">${c.on ? 'On' : 'Off'}</button><div class="sig" title="Sound reaching the mixer"><i data-sig="InCh" data-x="${c.n}"></i></div>${c.level == null ? '' : `<div class="lv"><button data-n="${c.n}" data-do="down" data-k="d${c.n}" aria-label="${esc(nameOf(c))} quieter" ${c.level <= -6000 ? 'disabled' : ''}>\u2212</button>${offNormal(c) ? `<button class="back" data-n="${c.n}" data-do="normal" data-k="n${c.n}"><b class="ten">${ten(c)}<small>/10</small></b>Reset</button>` : `<span><b class="ten">${ten(c)}<small>/10</small></b><small>${words(c)}</small></span>`}<button data-n="${c.n}" data-do="up" data-k="u${c.n}" aria-label="${esc(nameOf(c))} louder" ${c.level >= c.max ? 'disabled' : ''}>+</button></div>`}</div>`).join('') || '<p>Reading the mixer\u2026</p>');
   put('rooms', Object.entries(ROOMS).map(([k, t]) => { const r = mix.rooms?.find(x => x.id === k); if (!r) return `<div class="room"><h3>${t}</h3><p>${mix.outs?.length ? 'Choose which mixer output feeds this room.' : 'Reading the mixer\u2026'}</p>${mix.outs?.length ? '<button data-edit="1">Choose it</button>' : ''}</div>`;
-    return `<div class="room ${r.on ? '' : 'off'}"><h3>${t}</h3><div class="bar"><i style="width:${outOf10(r) * 10}%"></i></div><div class="rt"><span><b class="ten">${outOf10(r)}<small>/10</small></b> ${roomWords(r)}</span>${offNormal(r) ? `<button class="quiet" data-room="${k}" data-do="normal" data-k="rn${k}">Reset</button>` : ''}</div><div class="rb"><button data-room="${k}" data-do="down" data-k="rd${k}" aria-label="${t} quieter" ${r.level <= -6000 ? 'disabled' : ''}>\u2212</button><button data-room="${k}" data-do="up" data-k="ru${k}" aria-label="${t} louder" ${r.level >= r.max ? 'disabled' : ''}>+</button><button class="m ${r.on ? '' : 'on'}" data-room="${k}" data-do="${r.on ? 'off' : 'on'}" data-k="rm${k}">${r.on ? 'Mute' : 'Turn on'}</button></div></div>`; }).join(''));
+    return `<div class="room ${r.on ? '' : 'off'}"><div class="rt"><h3>${t}</h3><span><b class="ten">${outOf10(r)}<small>/10</small></b>${offNormal(r) && r.on ? '' : roomWords(r)}</span>${offNormal(r) ? `<button class="quiet" data-room="${k}" data-do="normal" data-k="rn${k}">Reset</button>` : ''}</div><div class="bar"><i style="width:${outOf10(r) * 10}%"></i></div><div class="rb"><button data-room="${k}" data-do="down" data-k="rd${k}" aria-label="${t} quieter" ${r.level <= -6000 ? 'disabled' : ''}>\u2212</button><button data-room="${k}" data-do="up" data-k="ru${k}" aria-label="${t} louder" ${r.level >= r.max ? 'disabled' : ''}>+</button><button class="m ${r.on ? '' : 'on'}" data-room="${k}" data-do="${r.on ? 'off' : 'on'}" data-k="rm${k}">${r.on ? 'Mute' : 'Turn on'}</button></div></div>`; }).join(''));
   $('b-back').disabled = ![...chans(), ...(mix.rooms || [])].some(offNormal); $('b-back').textContent = armed === 'back' ? 'Press again to reset' : 'Put everything back to normal';
 }
 let polling = false;
@@ -240,8 +243,8 @@ $('board').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.edit) return openEdit();
   if (d.set === 'off') return arm('off', () => only([]));
-  if (d.set) { const w = want(d.set); return w?.length ? only(w).then(() => toast(`Set for ${SETS[d.set].toLowerCase()}`)) : openSets(d.set); }
-  if (d.on !== undefined) { const c = mix.ch.find(x => x.n === +d.on), on = !c.on; return act('/api/mixer', { n: c.n, on }, () => { c.on = on; }); }
+  if (d.set) { const w = want(d.set); if (w?.length) { nowSet = d.set; touched = {}; } return w?.length ? only(w).then(() => toast(`Set for ${SETS[d.set].toLowerCase()}`)) : openSets(d.set); }
+  if (d.on !== undefined) { const c = mix.ch.find(x => x.n === +d.on), on = !c.on; touched[c.n] = Date.now(); return act('/api/mixer', { n: c.n, on }, () => { c.on = on; }); }
   if (d.n !== undefined) return act('/api/mixer/level', { n: +d.n, do: d.do });
   if (d.room) return act('/api/room', { room: d.room, do: d.do });
 };
@@ -251,6 +254,7 @@ function drawSets() {
   $('sd-k').innerHTML = Object.entries(SETS).map(([k, t]) => `<button data-kind="${k}" aria-pressed="${k === kind}">${t}${picks[k]?.length ? ' \u2713' : ''}</button>`).join('');
   $('sd-l').innerHTML = mics().map(c => `<label><input type="checkbox" value="${c.n}" ${picks[kind]?.includes(c.n) ? 'checked' : ''}><span>${esc(nameOf(c))}</span></label>`).join('');
 }
+$('b-all').onclick = () => { allMics = !allMics; draw(); };
 $('b-sets').onclick = () => openSets(); $('sd-k').onclick = e => { const k = e.target.dataset.kind; if (k) { kind = k; drawSets(); } };
 $('sd-l').onchange = () => { picks[kind] = [...$('sd-l').querySelectorAll(':checked')].map(x => +x.value); const b = $('sd-k').querySelector(`[data-kind=${kind}]`); b.textContent = SETS[kind] + (picks[kind].length ? ' \u2713' : ''); };
 $('sd-no').onclick = () => $('setdlg').close(); $('sd-yes').onclick = async () => { if (await keep({ sets: Object.fromEntries(Object.entries(picks).filter(([, l]) => l?.length)) })) { $('setdlg').close(); toast('Saved'); } };
@@ -262,7 +266,7 @@ const outs = () => (mix?.outs || []).filter(o => o.id !== 'St/1' && !(/^Mix/.tes
 const outOf = k => set.rooms?.[k]?.out ?? FEEDS[k];
 function openEdit() {
   const on = chans().map(c => c.n);
-  $('ed-l').innerHTML = mix.ch.filter(c => c.n < 16 || on.includes(c.n)).map(c => `<div><input type="checkbox" data-c="${c.n}" ${on.includes(c.n) ? 'checked' : ''} aria-label="Show channel ${c.n + 1}"><span>Ch ${c.n + 1}</span><input data-name="${c.n}" maxlength="24" value="${esc(own.names[c.n] || '')}" placeholder="${esc(c.board.trim() || 'Channel ' + (c.n + 1))}" aria-label="Name for channel ${c.n + 1}"></div>`).join('');
+  $('ed-l').innerHTML = mix.ch.filter(c => c.n < 16 || on.includes(c.n)).map(c => `<div><input type="checkbox" data-c="${c.n}" ${on.includes(c.n) ? 'checked' : ''} aria-label="Show channel ${c.n + 1}"><span>Ch ${c.n + 1}</span><input data-name="${c.n}" maxlength="24" value="${esc(own.names[c.n] || '')}" placeholder="${esc((own.names[c.n] ? c.board : c.name).trim() || 'Channel ' + (c.n + 1))}" aria-label="Name for channel ${c.n + 1}"></div>`).join('');
   $('ed-o').innerHTML = Object.entries(ROOMS).map(([k, t]) => `<label><span>${t}</span><select data-out="${k}"><option value="">Not set</option>${outs().map(o => `<option value="${o.id}" ${o.id === outOf(k) ? 'selected' : ''}>${esc(outName(o))}</option>`).join('')}</select></label>`).join(''); $('edlg').showModal();
 }
 $('b-edit').onclick = openEdit; $('ed-no').onclick = () => $('edlg').close();
@@ -304,7 +308,7 @@ addEventListener('keydown', e => { const k = { PageDown: 'next', PageUp: 'prev' 
 $('b-home').onclick = () => /^http/.test(location.protocol) ? location.href = '/' : parent !== window ? parent.postMessage('apps', '*') : 0;
 /* ---------- preview ---------- */
 const D = { v: {}, scene: 'a1', scenes: { a0: 'Initial', a1: 'Sunday AM', a2: 'Sunday PM', a3: 'Wednesday', b0: 'VBS' }, ch: ['W/L 1', 'W/L 2', 'LAV 1', 'LAV 2', 'W/L 5', 'W/L 6', 'W/L 7', 'PULPIT', 'STAGE', 'PC'].map((board, n) => ({ n, board, on: n === 7 || n === 9, level: [-500, -500, -300, -300, -600, -600, -600, -200, -900, -800][n] })), rooms: { aud: { out: 'St/0', on: true, level: -500 }, hall: { out: 'Mix/0', on: true, level: -1000 }, stream: { out: 'Mix/1', on: true, level: -300 } }, set: { mixerHost: 'x', rooms: { aud: { out: 'St/0', normal: -500 }, hall: { out: 'Mix/0', normal: -1000 }, stream: { out: 'Mix/1', normal: -300 } }, sermonMics: [2], handMics: [0, 1] }, own: { names: {}, shown: null, normal: Object.fromEntries([-500, -500, -300, -300, -600, -600, -600, -200, -900, -800].map((l, n) => [n, l])), sets: { songs: [7], prayers: [0, 7] } } };
-const top_ = n => n == null ? 0 : Math.min(1000, n + 600), step = (x, d, n, room) => { const one = room ? top_(n) - 1800 : -4000; x.level = d === 'normal' ? n : d === 'up' ? x.level < one ? one : Math.min(top_(n), x.level + 200) : room && x.level <= one ? -6000 : Math.max(room ? one : -6000, x.level - 200); };
+const top_ = n => n == null ? 0 : Math.min(1000, n + 600), step = (x, d, n, room) => { const one = room || n != null ? top_(n) - 1800 : -4000; room ||= n != null; x.level = d === 'normal' ? n : d === 'up' ? x.level < one ? one : Math.min(top_(n), x.level + 200) : room && x.level <= one ? -6000 : Math.max(room ? one : -6000, x.level - 200); };
 async function demo(m, p, b) {
   if (p === '/api/plan') { if (b) { D.set = b.settings; for (const k in D.rooms) if (D.set.rooms?.[k]) D.rooms[k].out = D.set.rooms[k].out; } return { v: 14, settings: D.set }; }
   if (p === '/api/mixer/set') { D.v[`${b.p}|${b.x}|${b.y}`] = b.v; if (/^InCh\/Fader/.test(b.p) && D.ch[b.x]) D.ch[b.x][/On$/.test(b.p) ? 'on' : 'level'] = /On$/.test(b.p) ? !!b.v : b.v; return {}; }
@@ -316,7 +320,7 @@ async function demo(m, p, b) {
   if (p === '/api/mixer/level') step(D.ch[b.n], b.do, D.own.normal[b.n]);
   if (p === '/api/mixer' && b) D.ch[b.n].on = b.on;
   if (p === '/api/room') { const r = D.rooms[b.room]; if (/^o/.test(b.do)) r.on = b.do === 'on'; else step(r, b.do, D.set.rooms?.[b.room]?.normal, true); }
-  return { set: true, ch: D.ch.map(c => ({ ...c, name: D.own.names[c.n] || c.board, normal: D.own.normal[c.n] ?? null, max: top_(D.own.normal[c.n]) })), rooms: Object.entries(D.rooms).filter(([, r]) => r.out).map(([id, r]) => ({ id, ...r, normal: D.set.rooms?.[id]?.normal ?? null, max: top_(D.set.rooms?.[id]?.normal) })), outs: [{ id: 'St/0', name: '' }, { id: 'Mix/0', name: '' }, { id: 'Mix/1', name: '' }, { id: 'Mtrx/0', name: '' }] };
+  return { set: true, ch: D.ch.map(c => ({ ...c, name: D.own.names[c.n] || c.board.replace(/^W\/L ([12])$/, 'Handheld $1').replace(/^W\/L/, 'Wireless').replace('LAV', 'Lapel').replace('PULPIT', 'Pulpit').replace('STAGE', 'Stage'), normal: D.own.normal[c.n] ?? null, max: top_(D.own.normal[c.n]) })), rooms: Object.entries(D.rooms).filter(([, r]) => r.out).map(([id, r]) => ({ id, ...r, normal: D.set.rooms?.[id]?.normal ?? null, max: top_(D.set.rooms?.[id]?.normal) })), outs: [{ id: 'St/0', name: '' }, { id: 'Mix/0', name: '' }, { id: 'Mix/1', name: '' }, { id: 'Mtrx/0', name: '' }] };
 }
 (async () => {
   $('demo').hidden = DASHBOARD_LIVE;
