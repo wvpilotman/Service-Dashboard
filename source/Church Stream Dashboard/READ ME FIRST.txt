@@ -1,6 +1,6 @@
 GEORGE STREET CHURCH OF CHRIST
 SERVICE DASHBOARD
-Version 1.35.0
+Version 1.36.0
 Built by Blue Ridge Communications
 
 SET UP ONCE (on the streaming PC, not during a service)
@@ -165,6 +165,9 @@ THE FOUR SCREENS
   - The preacher's TV shows what is on the projector, with the time under it. It shows LIVE
     while streaming, large print for the scripture, and warnings about his mic or the clicker.
     To send him a message, press "Alert preacher" above the slide picture in Stream.
+  - When every screen is right, open Screens in Stream and press "Save display settings". If
+    someone changes them in Windows, "Put them back" sets them again. Press "Keep these" within
+    20 seconds, or the change is undone.
   - vMix picks screens by number too. Its full screen output must be the hall TV, and its
     Desktop Capture input must be the projector.
   - This is already set. To check, open Stream, click Screens beside Set up, and press "Show
@@ -185,9 +188,16 @@ ABOUT
   version. "Copy for support" copies it so you can email it to Blue Ridge Communications.
   It has no passwords or keys in it.
 
+THE POWERPOINT APP
+  - Click PowerPoint on the home screen and choose a file. It goes on the projector, and this
+    screen shows the slide, the next one, your notes and a timer.
+  - Next and Back, the arrow keys and the clicker all work. End show closes it.
+  - It will not open during a service. Use Stream for those.
+
 TEST MODE
   - In Stream, press Test mode, beside More controls. The projector, hall TV, cameras, sound and
-    PowerPoints are real, but nothing is streamed or recorded. Go live only pretends.
+    PowerPoints are real, and it works the same as a real service, including setting it up.
+    Nothing is streamed or recorded.
   - A yellow bar shows the whole time. Press End test when you are done; the order starts over.
     It also ends when the dashboard is closed, or after three hours.
   - Practice is different: it is not connected to anything.
@@ -332,13 +342,12 @@ WHERE THINGS GO
 THE MIXER APP
   Click Mixer on the home screen, or Mixer at the top of Stream, where it shows as a tab.
   - The first time, it walks you through connecting the TF1.
-  - Easy shows the mics in use: the ones that are on, and the ones for the button you pressed.
+  - Easy shows the mics in use: the ones that are on, and the ones for each part.
     "Show all mics" brings up the rest.
-  - Each mic has a big On and Off button, and a volume out of 10. Normal is 7, and each press
-    of - or + is one number.
+  - Each mic has a big On and Off button, and a volume out of 10. It matches the fader on the
+    mixer: 7 is the fader at 0. Each press of - or + is half a number.
   - Mics have plain names. W/L 1 and 2 are Handheld 1 and 2, and LAV 1 and 2 are Lapel 1 and 2.
-  - Singing, Prayers, Sermon and Announcements turn on the right mics with one press and the
-    others off. Press one the first time to choose its mics. Levels do not change.
+  - "All mics off" takes two presses.
   - When the sound is right, press "Save these levels as normal". Reset then brings a level
     back, and nothing goes more than 6 dB over normal from here.
   - "Names and rooms" gives a mic a plain name and chooses which mixer output feeds each room.
@@ -375,8 +384,8 @@ YAMAHA TF1 (OPTIONAL)
        - choose which mixer output feeds the auditorium and which feeds the fellowship hall
        - set both rooms just right on the mixer, then press "Save the levels now as normal"
        - pick the mics the minister uses, so you are warned if they are off in the sermon
-  ROOM VOLUME: each room shows a number out of 10, and normal is 7. Each press of - or +
-  is one number, which is 2 dB on the mixer. Below 1 is off. They stop at 6 dB over
+  ROOM VOLUME: each room shows a number out of 10 that matches the fader on the mixer. 7 is
+  the fader at 0. Each press of - or + is half a number, and 0 is off. They stop at 6 dB over
   normal, or at 0 dB if no normal is saved. Reset goes back to normal. Test these with
   nobody in the room first. If the stream is fed from the same output, its sound changes
   too. If the hall hears only the TV's own speakers, use the TV remote instead.

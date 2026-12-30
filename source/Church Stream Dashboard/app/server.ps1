@@ -4,7 +4,7 @@
 param([int]$Port = 8770, [switch]$NoBrowser, [switch]$Resume)
 
 $ErrorActionPreference = 'Stop'
-$Version   = '1.35.0'
+$Version   = '1.36.0'
 $AppDir    = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root      = Split-Path -Parent $AppDir
 $SlidesDir = Join-Path $Root 'Slides'
@@ -606,6 +606,17 @@ function Invoke-PptOnce($b) {
     Start-Show $app $deck ([string]$b.mode) 1
     return
   }
+  if ($action -eq 'present') { # the PowerPoint tile: any file in the Slides folder, shown from the start and never taken for the sermon
+    $file = Get-ChildItem -LiteralPath $SlidesDir -File | Where-Object { $_.Name -eq [string]$b.value -and $SlideExt -contains $_.Extension.ToLower() } | Select-Object -First 1
+    if (-not $file) { throw 'That file is no longer in the Slides folder. Choose it again.' }
+    if ($script:Cam.on) { throw 'The baptism camera is on. Turn it off first.' }
+    $app = Get-PptReady; $deck = Find-Deck $app $file.FullName
+    if (-not $deck) { $deck = Open-Deck $app $file.FullName -1 0 }
+    if ($script:MessageName -eq [string]$deck.FullName) { $script:MessageName = '' }
+    $script:SongOpen[[string]$deck.FullName] = 'Presenter/' + $file.Name; $script:ThumbGen = [Guid]::NewGuid().ToString('N')
+    Start-Show $app $deck ([string]$b.mode) 1; if (Get-PptShow $app) { Clear-Black (Get-PptShow $app) }
+    return
+  }
   if ($action -eq 'song') {
     $rel = [string]$b.value
     if ($script:SongList -notcontains $rel) { throw 'That song file was not found. Check the Songs folder in Settings.' }
@@ -977,8 +988,8 @@ $UpdateFeed = 'https://raw.githubusercontent.com/wvpilotman/Service-Dashboard/'
 $UpdateKey  = '<RSAKeyValue><Modulus>iRIg2oDMSD862PnoOZcodz5UaO1NsgzClNHkj1ZMJGyMiLvfVEDAjxbZCP3maNDjYU00bqO6hTkaITU0b4G2UADuhtCJJpJQd+JRtZDb6xMmtbA9c9XMvuEUWq0H1nhkJojJCS9XbbZ2RPvyhHtnZgNZfOBJ5uwRR7JVNVPtrEvQCBGRUFvYO3Xpb/hfYHcRh83ObshwlO4wpqhp7be8Dn59cuKvTWv7VGZoWuZRZCPjJRnehXRl/DwqeGInK9KbKpoIiFvhb6F72Y37TUFjRUC9JSdRkk4Y6VdDKyZOyMTzFpnlluHVJJDKb/wrKlmc9luExSroApUJTNwUfHsoFdmz7GS8HOmSLISNhBv06IKkY4uXNYnHugjs4JCRz4HkjL+zyMU3WY8SGQoQX/ghruLIwUhRfiFzbZXUK8llVH3YKGOf6O0s9E6Mvuq0QxMnto6C2I3wqz04VWKIubtJmag2cSW2MWunhK2Uayy3QRUGf9S0XB7FybaT4v2dPnNX</Modulus><Exponent>AQAB</Exponent></RSAKeyValue>'
 $UpdateTry  = Join-Path $UpdateDir 'trying.txt'
 $UpdateSkip = Join-Path $UpdateDir 'skip.txt'
-$script:Up = [hashtable]::Synchronized(@{ state = 'idle'; why = ''; at = [DateTime]::MinValue; version = ''; notes = ''; size = 0; sha = ''; url = ''; raw = ''; got = 0; dir = $UpdateDir; feed = $UpdateFeed; key = $UpdateKey; mine = $Version })
-$script:UpRun = $null; $script:UpFailed = ''
+$script:Up = [hashtable]::Synchronized(@{ state = 'idle'; why = ''; at = [DateTime]::MinValue; version = ''; notes = ''; size = 0; sha = ''; url = ''; raw = ''; got = 0; err = ''; dir = $UpdateDir; feed = $UpdateFeed; key = $UpdateKey; mine = $Version })
+$script:UpRun = $null; $script:UpFailed = ''; $script:UpErr = ''
 $UpdateTools = @'
 function Get-Sum([string]$file) { $h = [Security.Cryptography.SHA256]::Create(); $s = [IO.File]::OpenRead($file); try { return [BitConverter]::ToString($h.ComputeHash($s)).Replace('-', '').ToLower() } finally { $s.Close(); $h.Dispose() } }
 # The details of one version, or nothing if they were not signed with our key.
@@ -994,10 +1005,13 @@ function Read-Signed([string]$text, [string]$key) {
 . ([scriptblock]::Create($UpdateTools))
 $UpdateScript = "param(`$U, [string]`$Do)`n" + $UpdateTools + @'
 $ErrorActionPreference = 'Stop'
-function Open-Url([string]$url) {
+function Open-Once([string]$url, [bool]$Direct) {
   $r = [Net.HttpWebRequest][Net.WebRequest]::Create($url); $r.Timeout = 20000; $r.ReadWriteTimeout = 20000; $r.UserAgent = 'Service-Dashboard'; $r.AllowAutoRedirect = $false
+  if ($Direct) { $r.Proxy = $null }
   $a = $r.GetResponse(); if ([int]$a.StatusCode -ne 200) { $a.Close(); throw 'moved' }; return $a
 }
+# If Windows' own way out does not work, such as a proxy that never answers, it goes straight to GitHub.
+function Open-Url([string]$url) { try { return Open-Once $url $false } catch { return Open-Once $url $true } }
 try {
   [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
   if ($Do -eq 'check') {
@@ -1026,6 +1040,7 @@ try {
   [IO.File]::WriteAllText([IO.Path]::ChangeExtension($file, '.signed'), $U.raw)
   $U.state = 'ready'
 } catch {
+  $e = $_.Exception; while ($e.InnerException) { $e = $e.InnerException }; $U.err = [string]$e.Message
   if ($Do -eq 'check') { $U.state = $(if ($U.version) { 'new' } else { 'idle' }); $U.why = 'GitHub did not answer. Check the internet, then try again.' }
   else { $U.state = 'new'; $U.why = $(if ($_.Exception.Message -match 'space|0x80070070') { 'There is not enough room on the disk for the update.' } else { 'The download stopped. Check the internet, then try again.' }) }
 }
@@ -1079,8 +1094,9 @@ function Get-Back { return @(Get-Setups | Where-Object { [version]$_ -lt [versio
 function Test-Setup([string]$v) { try { $i = Read-Signed ([IO.File]::ReadAllText((Get-SignedFile $v), $Utf8)) $UpdateKey; return ($i -and [string]$i.version -eq $v -and (Get-Sum (Get-SetupFile $v)) -eq [string]$i.sha256) } catch { return $false } }
 function Get-UpdateState {
   $u = $script:Up; $skip = ''; if (Test-Path -LiteralPath $UpdateSkip) { $skip = [IO.File]::ReadAllText($UpdateSkip, $Utf8).Trim() }
+  if ($u.err -and $u.err -ne $script:UpErr) { Write-Log "Update: $($u.err)" }; $script:UpErr = $u.err
   $pc = 0; if ($u.size) { $pc = [Math]::Min(100, [int](100 * $u.got / $u.size)) }
-  return @{ version = $Version; state = $u.state; why = $u.why; next = $u.version; notes = $u.notes; percent = $pc; checked = ($u.at -ne [DateTime]::MinValue); quiet = ($u.version -and $u.version -eq $skip); back = [string](Get-Back); failed = $script:UpFailed; mb = [Math]::Round($u.size / 1MB) }
+  return @{ version = $Version; state = $u.state; why = $u.why; next = $u.version; notes = $u.notes; percent = $pc; checked = ($u.at -ne [DateTime]::MinValue); quiet = ($u.version -and $u.version -eq $skip); back = [string](Get-Back); failed = $script:UpFailed; err = $u.err; file = [bool]($u.version -and (Test-Path -LiteralPath (Get-SetupFile $u.version))); mb = [Math]::Round($u.size / 1MB) }
 }
 function Start-Setup([string]$v, [string]$skip) {
   $f = Get-SetupFile $v; [IO.File]::WriteAllText($UpdateTry, $v, $Utf8)
@@ -1094,11 +1110,11 @@ function Invoke-Update($b) {
   if ($u.state -eq 'installing' -and ([DateTime]::UtcNow - $script:UpAt).TotalSeconds -gt 90) { $u.state = 'new'; if (-not $u.version) { $u.state = 'idle' } }
   if ('checking', 'getting', 'installing' -contains $u.state) { return }
   switch ([string]$b.do) {
-    'check' { if ($b.auto -eq $true -and ([DateTime]::UtcNow - $u.at).TotalHours -lt 6) { return }; $u.why = ''; $u.state = 'checking'; Start-UpdateThread 'check' }
+    'check' { if ($b.auto -eq $true -and ([DateTime]::UtcNow - $u.at).TotalMinutes -lt 10) { return }; $u.why = ''; $u.err = ''; $u.state = 'checking'; Start-UpdateThread 'check' }
     'get' {
       if (-not $u.version) { throw 'There is no newer version.' }; Test-CanUpdate
       if (-not (Test-Path -LiteralPath $UpdateDir)) { [void](New-Item -ItemType Directory -Path $UpdateDir) }
-      $script:UpFailed = ''; $u.why = ''; $u.got = 0; $u.state = 'getting'; Start-UpdateThread 'get'
+      $script:UpFailed = ''; $u.why = ''; $u.err = ''; $u.got = 0; $u.state = 'getting'; Start-UpdateThread 'get'
     }
     'install' {
       if ($u.state -ne 'ready') { throw 'The update is not here yet.' }; Test-CanUpdate
@@ -1233,6 +1249,100 @@ function Set-Screens($b) {
   $used = @($new.projector, $new.hall, $new.stage | Where-Object { $_ }); if (@($used | Select-Object -Unique).Count -ne $used.Count) { throw 'Two of these are set to the same screen. Each one needs its own.' }
   Save-ScreenSet $new; $script:Tv.looked = [DateTime]::MinValue; $script:Tv.fails = 0; Update-Stage
 }
+# ---------- Windows display settings ----------
+# How Windows has the screens set: which is the main one, where each sits, its size and how it is
+# scaled. They are saved here, and put back if someone changes them. A change that is not kept
+# within 20 seconds is undone, in case the screens cannot be seen.
+$DisplayFile = Join-Path $AppDir 'display.json'
+$script:DispWas = $null; $script:DispUntil = [DateTime]::MinValue
+function Add-DisplayTools {
+  if ('Gs.Disp' -as [type]) { return }
+  Add-Type -TypeDefinition @'
+using System; using System.Runtime.InteropServices;
+namespace Gs { public static class Disp {
+  [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] public struct DM {
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dev; public short spec; public short drv; public short size; public short extra; public int fields;
+    public int x; public int y; public int rot; public int fix; public short a; public short b; public short c; public short d; public short e;
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string form; public short log; public int bits; public int w; public int h; public int flags; public int hz;
+    public int m1; public int m2; public int m3; public int m4; public int r1; public int r2; public int p1; public int p2; }
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool EnumDisplaySettingsEx(string dev, int n, ref DM m, int flags);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int ChangeDisplaySettingsEx(string dev, ref DM m, IntPtr w, int flags, IntPtr p);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "ChangeDisplaySettingsEx")] static extern int Commit(string dev, IntPtr m, IntPtr w, int flags, IntPtr p);
+  [DllImport("user32.dll")] static extern int SetDisplayConfig(int np, IntPtr p, int nm, IntPtr m, int flags);
+  static DM New() { DM m = new DM(); m.dev = ""; m.form = ""; m.size = (short)Marshal.SizeOf(typeof(DM)); return m; }
+  public static int[] Read(string dev) { DM m = New(); if (!EnumDisplaySettingsEx(dev, -1, ref m, 0) || m.w == 0) return null; return new int[] { m.x, m.y, m.w, m.h, m.hz, m.bits, m.rot, m.fix }; }
+  public static int Write(string dev, int[] v, bool main, bool test) {
+    int r = -2; for (int t = 0; t < 3; t++) { // without the scaling, then without the exact speed, if the screen will not take them
+      DM m = New(); EnumDisplaySettingsEx(dev, -1, ref m, 0); m.x = v[0]; m.y = v[1]; m.w = v[2]; m.h = v[3]; m.hz = v[4]; m.bits = v[5]; m.rot = v[6]; m.fix = v[7];
+      m.fields = 0x20 | 0x80 | 0x40000 | 0x80000 | 0x100000 | (t < 2 ? 0x400000 : 0) | (t < 1 ? 0x20000000 : 0);
+      r = ChangeDisplaySettingsEx(dev, ref m, IntPtr.Zero, 2, IntPtr.Zero); if (r != 0) continue; if (test) return 0;
+      r = ChangeDisplaySettingsEx(dev, ref m, IntPtr.Zero, 0x10000001 | (main ? 0x10 : 0), IntPtr.Zero); if (r >= 0) return 0; }
+    return r; }
+  public static int Apply() { return Commit(null, IntPtr.Zero, IntPtr.Zero, 0, IntPtr.Zero); }
+  public static int Extend() { return SetDisplayConfig(0, IntPtr.Zero, 0, IntPtr.Zero, 0x84); }
+} }
+'@
+}
+function Read-Mode([string]$name) { Add-DisplayTools; return [Gs.Disp]::Read($name) }
+function Write-Mode([string]$name, [int[]]$v, [bool]$main, [bool]$test) { Add-DisplayTools; return [Gs.Disp]::Write($name, $v, $main, $test) }
+function Complete-Modes { Add-DisplayTools; $r = [Gs.Disp]::Apply(); Clear-ScreenCache; return $r }
+function Set-Extend { Add-DisplayTools; [void][Gs.Disp]::Extend(); Start-Sleep -Milliseconds 2500; Clear-ScreenCache }
+function Clear-ScreenCache { try { $f = [System.Windows.Forms.Screen].GetField('screens', [Reflection.BindingFlags]'NonPublic,Static'); if ($f) { $f.SetValue($null, $null) } } catch { } }
+function Get-DisplayNow { return @(Get-ScreenList | ForEach-Object { $v = Read-Mode $_.name; if ($v) { @{ id = $_.id; n = $_.n; main = [bool]$_.main; v = @($v | ForEach-Object { [int]$_ }) } } }) }
+function Read-DisplaySaved {
+  try {
+    if (-not (Test-Path -LiteralPath $DisplayFile)) { return $null }; $j = [IO.File]::ReadAllText($DisplayFile, $Utf8) | ConvertFrom-Json
+    $l = @(@($j.list) | Where-Object { $_.id -and @($_.v).Count -eq 8 } | ForEach-Object { @{ id = [string]$_.id; n = [int]$_.n; main = ($_.main -eq $true); v = @($_.v | ForEach-Object { [int]$_ }) } })
+    if (-not $l.Count -or @($l | Where-Object { $_.main }).Count -ne 1) { return $null }; return @{ at = [string]$j.at; list = $l }
+  } catch { return $null }
+}
+function Test-SameDisplay($a, $b) { # the speed can read one off, so it is not compared
+  if (@($a).Count -ne @($b).Count) { return $false }
+  foreach ($x in $a) { $y = @($b | Where-Object { $_.id -eq $x.id })[0]; if (-not $y -or $y.main -ne $x.main) { return $false }; foreach ($i in 0, 1, 2, 3, 6) { if ($x.v[$i] -ne $y.v[$i]) { return $false } } }
+  return $true
+}
+function Get-DisplayState {
+  $s = Read-DisplaySaved; $w = 0; if ($script:DispWas) { $w = [Math]::Max(1, [int][Math]::Ceiling(($script:DispUntil - [DateTime]::UtcNow).TotalSeconds)) }
+  if (-not $s) { return @{ saved = ''; same = $false; wait = $w } }
+  $same = $false; try { $same = Test-SameDisplay $s.list (Get-DisplayNow) } catch { }
+  return @{ saved = $s.at; same = $same; wait = $w }
+}
+function Save-Display {
+  $l = @(Get-DisplayNow); if (-not $l.Count -or @($l | Where-Object { $_.main }).Count -ne 1) { throw 'Windows did not say how the screens are set. Try again.' }
+  Write-Whole $DisplayFile (ConvertTo-Json @{ at = (Get-Date).ToString('o'); list = $l } -Depth 5 -Compress)
+}
+function Set-Display($want) { # gives back the screens that are not connected
+  $here = @(Get-ScreenList); $gone = @($want | Where-Object { $w = $_; -not @($here | Where-Object { $_.id -eq $w.id }).Count })
+  if ($gone.Count) { Set-Extend; $here = @(Get-ScreenList); $gone = @($want | Where-Object { $w = $_; -not @($here | Where-Object { $_.id -eq $w.id }).Count }) } # they may be duplicated or turned off
+  if (@($gone | Where-Object { $_.main }).Count) { throw 'This PC''s own screen is not the one that was saved, so nothing was changed. Set the screens in Windows, then save them again.' }
+  $do = @($want | Where-Object { $gone -notcontains $_ } | Sort-Object { -not $_.main }); $name = @{}; foreach ($h in $here) { $name[$h.id] = $h.name }
+  foreach ($x in $do) { if ((Write-Mode $name[$x.id] $x.v $x.main $true) -ne 0) { throw "Screen $($x.n) would not take its saved size, so nothing was changed." } }
+  foreach ($x in $do) { [void](Write-Mode $name[$x.id] $x.v $x.main $false) }
+  [void](Complete-Modes); $script:HallAt = [DateTime]::MinValue; $script:Tv.looked = [DateTime]::MinValue
+  return $gone
+}
+function Undo-Display {
+  $w = $script:DispWas; $script:DispWas = $null; if (-not $w) { return }
+  try { [void](Set-Display $w); Write-Log 'Display settings were not kept, so they went back.' } catch { Write-Log "Display settings: $($_.Exception.Message)" }
+}
+function Update-Display { if ($script:DispWas -and [DateTime]::UtcNow -gt $script:DispUntil) { Undo-Display } }
+function Invoke-Display($b) {
+  $say = ''
+  switch ([string]$b.do) {
+    'save' { if ($script:DispWas) { throw 'Press Keep these first.' }; Save-Display }
+    'back' {
+      if (Test-Live) { throw 'You are live. End the stream first.' }; if ($script:DispWas) { throw 'The screens are already changing.' }
+      $s = Read-DisplaySaved; if (-not $s) { throw 'No display settings are saved yet.' }
+      $was = @(Get-DisplayNow); $gone = @(); try { $gone = @(Set-Display $s.list) } catch { try { [void](Set-Display $was) } catch { }; throw }
+      $script:DispWas = $was; $script:DispUntil = [DateTime]::UtcNow.AddSeconds(20); if ($gone.Count) { $say = "Screen $(@($gone | ForEach-Object { $_.n }) -join ' and ') is not connected or is off." }
+    }
+    'keep' { $script:DispWas = $null }
+    'undo' { Undo-Display }
+    default { throw 'Unknown display button.' }
+  }
+  $r = Get-DisplayState; $r.say = $say; return $r
+}
+
 # ---------- The preacher's own TV ----------
 # Shows what the projector shows, with a clock under it. The dashboard sends the extra words, and
 # they are passed on in a small file. Everything stays off until a screen is chosen for it.
@@ -1476,7 +1586,7 @@ function Save-MixSet($b) {
   $script:MixSet = $o
 }
 function Test-MixerNumber($n) { if ("$n" -notmatch '^\d{1,2}$' -or [int]$n -ge $MixerChannels) { throw 'There is no such mixer channel.' }; return [int]$n }
-# One mic louder or quieter by 2 dB, never more than 6 dB over its normal level, or 0 dB when none is saved.
+# One mic louder or quieter by half a number, never more than 6 dB over its normal level, or 0 dB when none is saved.
 # The labels on the church's mixer, in words anyone knows. A name typed in the Mixer app comes first.
 function Get-PlainMic([string]$t) {
   $t = $t.Trim()
@@ -1494,8 +1604,8 @@ function Set-MixerLevel($b) {
   $normal = (Get-MixSet).normal["$n"]; $max = Get-RoomLimit @{ normal = $normal }; $now = [int]$c.level; $val = 0
   switch ($do) {
     'up'   { if ($now -ge $max) { throw 'That is as loud as it goes from here. Use the mixer to go higher.' }
-             $val = [Math]::Min($max, $now + 200); if ($null -ne $normal) { $val = Get-RoomStep $now $max 'up' } elseif ($now -lt -4000) { $val = [Math]::Min($max, -4000) } }
-    'down' { if ($now -le -6000) { return }; $val = [Math]::Max(-6000, $now - 200); if ($null -ne $normal) { $val = Get-RoomStep $now $max 'down' } }
+             $val = Get-RoomStep $now $max 'up' }
+    'down' { if ($now -le -6000) { return }; $val = Get-RoomStep $now $max 'down' }
     'normal' { if ($null -eq $normal) { throw 'Save the normal levels first.' }; $val = [int]$normal }
     default { throw 'Unknown volume button.' }
   }
@@ -1600,7 +1710,7 @@ function Set-MixerValue($b) {
 # How everything is set when it works: the vMix preset and settings, the mixer and this dashboard.
 # Kept in the Backups folder, so it can be put back if someone changes the computer.
 $SafeDir = Join-Path $Root 'Backups'
-function Get-KeptFiles { return $PlanFile, $MixFile, $ScreenFile, $AppsFile }
+function Get-KeptFiles { return $PlanFile, $MixFile, $ScreenFile, $AppsFile, $DisplayFile }
 $KeptDirs = @{ Signs = (Join-Path $Root 'Signs'); Pamphlets = (Join-Path $Root 'Pamphlets') } # the pamphlets, schedules, signs and their pictures
 function Get-Kept([string]$dir) { if (Test-Path -LiteralPath $dir) { Get-ChildItem -LiteralPath $dir -File | Where-Object { '.json', '.jpg' -contains $_.Extension.ToLower() } } }
 function Test-Quiet {
@@ -1630,6 +1740,7 @@ function Save-Safe($b) {
 }
 function Write-Safe($b, [string]$id, [string]$d) {
   $a = @{ id = $id; at = (Get-Date).ToString('o'); preset = ''; config = 0; mixer = 0; dash = $false; auto = ($b.auto -eq $true); notes = @() }
+  if (-not $a.auto -and -not $script:DispWas) { try { Save-Display } catch { $a.notes += 'The Windows display settings could not be read, so they were not copied.' } } # an automatic copy never replaces the ones that were saved
   foreach ($f in Get-KeptFiles) { if (Test-Path -LiteralPath $f) { Copy-Item -LiteralPath $f -Destination $d; $a.dash = $true } }
   foreach ($k in $KeptDirs.Keys) { foreach ($f in @(Get-Kept $KeptDirs[$k])) { $to = Join-Path $d $k; if (-not (Test-Path -LiteralPath $to)) { [void](New-Item -ItemType Directory -Path $to) }; Copy-Item -LiteralPath $f.FullName -Destination $to; $a.dash = $true } }
   $x = ''; try { $x = Invoke-Vmix '' $false } catch { }
@@ -1854,11 +1965,18 @@ function Get-RoomLimit($room) { # never more than 6 dB over normal, or 0 dB when
   $max = 0; if ($null -ne $room.normal) { $max = [Math]::Min(1000, $room.normal + 600) }
   return $max
 }
-# The page shows each room out of 10. Each press is one number, and below 1 it is silent.
+# The page shows the volume out of 10, by where the fader sits on the mixer: 0 dB is 7 and the
+# top is 10. Each press is half a number, and 0 is silent. The same list is in the pages.
+$Dial = @(@(-6000, 0), @(-4000, 1.5), @(-3000, 2.5), @(-2000, 3.5), @(-1000, 5), @(-500, 6), @(0, 7), @(500, 8.5), @(1000, 10))
+function Get-Between([double]$x, [int]$f, [int]$t) {
+  $i = 1; while ($i -lt 8 -and $x -gt $Dial[$i][$f]) { $i++ }; $a = $Dial[$i - 1]; $b = $Dial[$i]
+  return [double]$a[$t] + ($x - $a[$f]) / ($b[$f] - $a[$f]) * ($b[$t] - $a[$t])
+}
 function Get-RoomStep([int]$now, [int]$max, [string]$do) {
-  $one = [Math]::Max(-5800, $max - 1800)
-  if ($do -eq 'up') { if ($now -lt $one) { return $one }; return [Math]::Min($max, $now + 200) }
-  if ($now -le $one) { return -6000 }; return [Math]::Max($one, $now - 200)
+  $n = 0; if ($now -ge 1000) { $n = 10 } elseif ($now -gt -6000) { $n = [Math]::Max(.5, [Math]::Floor((Get-Between $now 0 1) * 2 + .5) / 2) }
+  if ($do -eq 'up') { $n += .5 } else { $n -= .5 }
+  if ($n -le 0) { return -6000 }; $l = 1000; if ($n -lt 10) { $l = [int][Math]::Floor((Get-Between $n 1 0) / 10 + .5) * 10 }
+  if ($do -eq 'up') { return [Math]::Min($max, $l) }; return $l
 }
 function Get-RoomState {
   $list = @()
@@ -2391,6 +2509,8 @@ function Invoke-Route($ctx) {
     'POST /api/screens' { Set-Screens (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx (Get-ScreenState) }
     'POST /api/stage' { if (-not $TvReady) { Send-Json $ctx @{ error = 'Not found.' } 404; return }; Set-StageWords (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx @{ ok = $true } }
     'POST /api/stage/alert' { if (-not $TvReady) { Send-Json $ctx @{ error = 'Not found.' } 404; return }; Send-StageAlert (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx @{ ok = $true } }
+    'GET /api/display'  { Send-Json $ctx (Get-DisplayState) }
+    'POST /api/display' { Send-Json $ctx (Invoke-Display (Read-Body $ctx | ConvertFrom-Json)) }
     'POST /api/screens/number' { Show-ScreenNumbers; Send-Json $ctx @{ ok = $true } }
     'GET /signs/tutorial' { Send-Page $ctx 'signs.html' $false 'signtour' }
     'GET /api/update'  { Send-Json $ctx (Get-UpdateState) }
@@ -2403,6 +2523,7 @@ function Invoke-Route($ctx) {
     'GET /api/safe'          { Send-Json $ctx (Get-SafeList) }
     'POST /api/safe'         { Send-Json $ctx (Save-Safe (Read-Body $ctx | ConvertFrom-Json)) }
     'POST /api/safe/restore' { Send-Json $ctx @{ say = (Restore-Safe (Read-Body $ctx | ConvertFrom-Json)) } }
+    'GET /powerpoint' { Send-Page $ctx 'present.html' }
     'GET /mixer'      { Send-Page $ctx 'mixer.html' }
     'GET /mixer/practice' { Send-Page $ctx 'mixer.html' $false }
     'GET /api/mixer/setup'  { Send-Json $ctx (Get-MixSet) }
@@ -2455,7 +2576,7 @@ function Invoke-Route($ctx) {
     'POST /api/test'  { Set-Testing (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx @{ test = (Test-Testing) } }
     'POST /api/vmix' { Send-VmixCommand (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx @{ ok = $true } }
     'GET /api/ppt'   { Send-Json $ctx (Get-PptState) }
-    'POST /api/ppt'  { $ask = Read-Body $ctx | ConvertFrom-Json; if ('start', 'song', 'welcome', 'blank' -contains [string]$ask.action) { Stop-Signs 'projector' '' }; Invoke-Ppt $ask; if ('next', 'prev', 'goto', 'black' -notcontains [string]$ask.action) { Save-Run }; Send-Json $ctx @{ ok = $true } }
+    'POST /api/ppt'  { $ask = Read-Body $ctx | ConvertFrom-Json; if ('start', 'song', 'welcome', 'blank', 'present' -contains [string]$ask.action) { Stop-Signs 'projector' '' }; Invoke-Ppt $ask; if ('next', 'prev', 'goto', 'black' -notcontains [string]$ask.action) { Save-Run }; Send-Json $ctx @{ ok = $true } }
     'POST /api/welcome' { Save-Welcome $ctx; Send-Json $ctx @{ ok = $true } }
     'GET /api/deck'   { Send-Json $ctx (Read-DeckQueue) }
     'GET /api/shots'  { Send-Json $ctx @{ keys = @($script:Shots.Keys) } }
@@ -2482,7 +2603,7 @@ function Invoke-Route($ctx) {
     'POST /api/folder/pick' { Start-Pick; Send-Json $ctx @{ ok = $true } }
     'POST /api/songs' { Read-Settings; Read-Songs; Send-Json $ctx @{ ok = $true } }
     'POST /api/folder' {
-      $dir = @{ slides = $SlidesDir; media = $MediaDir; songs = $script:SongsDir; program = $Root; signs = $SignDir; pamphlets = $PamDir; backups = $SafeDir }[[string](Read-Body $ctx | ConvertFrom-Json).which]
+      $dir = @{ slides = $SlidesDir; media = $MediaDir; songs = $script:SongsDir; program = $Root; signs = $SignDir; pamphlets = $PamDir; backups = $SafeDir; updates = $UpdateDir }[[string](Read-Body $ctx | ConvertFrom-Json).which]
       if (-not $dir) { $dir = $SlidesDir }; if (-not (Test-Path -LiteralPath $dir)) { [void](New-Item -ItemType Directory -Path $dir) }
       Start-Process -FilePath (Join-Path $env:SystemRoot 'explorer.exe') -ArgumentList ('"{0}"' -f $dir); Send-Json $ctx @{ ok = $true }
     }
@@ -2506,7 +2627,7 @@ function Invoke-Route($ctx) {
 }
 
 Repair-Whole $PlanFile (@(Join-Path $AppDir 'service before update.json') + @(Get-ChildItem -LiteralPath $SafeDir -Directory -ErrorAction SilentlyContinue | Sort-Object Name -Descending | ForEach-Object { Join-Path $_.FullName 'service.json' }))
-foreach ($f in $MixFile, $ScreenFile, $SignFile, $SermonFile, $AppsFile, $YtFile, $PeopleFile) { Repair-Whole $f }
+foreach ($f in $MixFile, $ScreenFile, $SignFile, $SermonFile, $AppsFile, $YtFile, $PeopleFile, $DisplayFile) { Repair-Whole $f }
 Read-Settings
 Read-ScreenSet
 Get-ChildItem -LiteralPath $ThumbDir -File | Where-Object { -not ($Resume -and $_.Name -eq 'run.json') } | Remove-Item -Force -ErrorAction SilentlyContinue
@@ -2548,7 +2669,7 @@ try {
     $ctx = $null
     try { # a connection that drops part way must not stop everything
       $task = $listener.GetContextAsync()
-      while (-not $task.AsyncWaitHandle.WaitOne(250)) { Keep-Front; Update-Stage; if (Test-Closed) { $script:Quit = $true; break } }
+      while (-not $task.AsyncWaitHandle.WaitOne(250)) { Keep-Front; Update-Stage; Update-Display; if (Test-Closed) { $script:Quit = $true; break } }
       if (-not $script:Quit) { $ctx = $task.Result }
     } catch { Write-Log "Connection: $($_.Exception.Message)"; Start-Sleep -Milliseconds 100; continue }
     if ($script:Quit) { break }

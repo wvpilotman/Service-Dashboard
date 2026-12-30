@@ -24,10 +24,6 @@ header img{width:48px;height:48px;border-radius:50%;background:#fff}header p{col
 main{padding:18px 24px 26px;max-width:1500px;margin:auto}
 #board{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px 22px;align-items:start}
 .wide{grid-column:1/-1}.hd{display:flex;align-items:center;gap:6px;min-height:44px;margin-bottom:6px;flex-wrap:wrap}
-#sets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-#sets button{min-height:74px;text-align:left;padding:10px 16px;border-radius:14px;background:var(--panel);display:grid;align-content:center}
-#sets b{font:600 19px/1.2 var(--num)}#sets span{font-size:14px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#sets .on{background:#12394d;box-shadow:inset 0 0 0 2px var(--blue)}#sets .arm{background:var(--warn);color:#241c0a}#sets .arm span{color:#241c0a}
 #mics{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:12px}#mics.few{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.hint{font-size:14px;color:var(--soft)}#side{position:sticky;top:12px}
 .mic{background:var(--panel);border-radius:14px;padding:12px;display:grid;gap:10px;align-content:start}
 .mic h3{margin:0;font:600 18px/1.2 var(--num);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;justify-content:space-between;gap:8px}.lv span{white-space:normal}.mic h3 span{overflow:hidden;text-overflow:ellipsis}.mic h3 small{font-weight:400;color:var(--soft);font-size:14px}
@@ -62,7 +58,7 @@ nav{display:flex;gap:4px;background:#0c1316;border-radius:12px;padding:4px}nav b
 .pan{display:flex;align-items:center;gap:8px}.pan span{min-width:86px;text-align:center}.cols{display:flex;gap:8px;flex-wrap:wrap}.cols button{width:44px;height:44px;padding:0;background:var(--c)}.cols [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}#chdlg{width:min(720px,calc(100vw - 24px))}
 #toast{z-index:9;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#13181b;padding:12px 20px;border-radius:12px;font-weight:600;max-width:calc(100vw - 32px)}#toast:empty{display:none}
 @media(max-width:1000px){#board{grid-template-columns:1fr}#rooms{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}#side{order:-1}}
-@media(max-width:1000px){header{flex-wrap:wrap}}@media(max-width:760px){nav{order:9;width:100%}nav button{flex:1;padding:6px 4px}.rw{grid-template-columns:minmax(0,1fr) 60px 42px 64px 42px}.rw .p5{grid-column:2/-1}#desk{gap:6px}.strip.master{flex-basis:76px}#sets{grid-template-columns:1fr 1fr}#sets button{min-height:64px}main,header{padding-left:14px;padding-right:14px}#mics{grid-template-columns:1fr 1fr}.lv{grid-template-columns:44px minmax(0,1fr) 44px;gap:4px}header p{display:none}.seg{grid-template-columns:1fr 1fr}#state span{display:none}}
+@media(max-width:1000px){header{flex-wrap:wrap}}@media(max-width:760px){nav{order:9;width:100%}nav button{flex:1;padding:6px 4px}.rw{grid-template-columns:minmax(0,1fr) 60px 42px 64px 42px}.rw .p5{grid-column:2/-1}#desk{gap:6px}.strip.master{flex-basis:76px}main,header{padding-left:14px;padding-right:14px}#mics{grid-template-columns:1fr 1fr}.lv{grid-template-columns:44px minmax(0,1fr) 44px;gap:4px}header p{display:none}.seg{grid-template-columns:1fr 1fr}#state span{display:none}}
 .ten{font:600 26px var(--num);margin-right:6px}.ten small{font-size:14px;color:var(--soft);font-weight:500}
 body.inside #b-home,body.inside header img{display:none}
 </style>
@@ -77,16 +73,15 @@ body.inside #b-home,body.inside header img{display:none}
     <div class="row"><button class="key" id="j-find">Find the mixer</button><span id="j-list"></span></div><p id="j-err" role="alert"></p>
     <details><summary>Type the address instead</summary><div class="row"><input id="j-ip" placeholder="Such as 192.168.1.50" style="width:240px" aria-label="Mixer address"><button id="j-use">Use it</button></div></details></div>
   <div id="board" hidden>
-    <section class="wide"><div class="hd"><h2>What is happening now?</h2><button class="quiet" id="b-sets">Choose the mics for each</button></div><div id="sets"></div></section>
     <section><div class="hd"><h2>Mics</h2><span class="hint">Green moves when a mic hears sound</span><span class="grow"></span><button class="quiet" id="b-all" hidden></button></div><div id="mics"></div>
-      <div class="tail"><button id="b-normal">Save these levels as normal</button><button id="b-back">Put everything back to normal</button><button class="quiet" id="b-edit">Names and rooms</button></div></section>
+      <div class="tail"><button id="b-normal">Save these levels as normal</button><button id="b-back">Put everything back to normal</button><button id="b-off">All mics off</button><button class="quiet" id="b-edit">Names and rooms</button></div></section>
     <section id="side"><div class="hd"><h2>Volume</h2></div><div id="rooms"></div></section>
   </div>
   <section id="full" hidden><div class="tools"><label>These faders set what goes to<select id="f-mix"></select></label><div class="banks" id="f-banks" role="group" aria-label="Which channels"></div></div>
     <div id="desk"><div id="strips"></div><div id="master" style="display:flex"></div></div><p class="note2" id="f-note"></p></section>
 </main>
-<dialog id="setdlg" aria-labelledby="sd-h"><h2 id="sd-h">Which mics should be on?</h2><p>One press turns these on and the other mics off. Levels do not change.</p><div class="seg" id="sd-k"></div><div class="pick" id="sd-l"></div><div class="foot"><button id="sd-no">Cancel</button><button class="key" id="sd-yes">Save</button></div></dialog>
-<dialog id="edlg" aria-labelledby="ed-h"><h2 id="ed-h">Names and rooms</h2><p>Tick the ones to show here. Type a name people will know, such as Danny’s lapel mic. The name on the mixer does not change.</p><h3>Mics</h3><div class="edit" id="ed-l"></div><h3>Which mixer output feeds each one?</h3><div class="out" id="ed-o"></div><div class="foot"><button id="ed-no">Cancel</button><button class="key" id="ed-yes">Save</button></div></dialog>
+<dialog id="setdlg" aria-labelledby="sd-h"><h2 id="sd-h">Mics for each part</h2><p>Used only if Settings in Stream is set to switch the mics by themselves. Levels do not change.</p><div class="seg" id="sd-k"></div><div class="pick" id="sd-l"></div><div class="foot"><button id="sd-no">Cancel</button><button class="key" id="sd-yes">Save</button></div></dialog>
+<dialog id="edlg" aria-labelledby="ed-h"><h2 id="ed-h">Names and rooms</h2><p>Tick the ones to show here. Type a name people will know, such as Danny’s lapel mic. The name on the mixer does not change.</p><h3>Mics</h3><div class="edit" id="ed-l"></div><h3>Which mixer output feeds each one?</h3><div class="out" id="ed-o"></div><p style="margin-top:14px"><button class="quiet" id="b-sets">Mics for each part of the service</button></p><div class="foot"><button id="ed-no">Cancel</button><button class="key" id="ed-yes">Save</button></div></dialog>
 <dialog id="chdlg" aria-labelledby="ch-h"><div class="hd"><h2 id="ch-h"></h2></div><div id="ch-b"></div><div class="foot"><button class="key" id="ch-ok">Done</button></div></dialog>
 <div id="toast" role="status"></div>
 <script>
@@ -104,17 +99,20 @@ async function call(m, p, b) {
 const chans = () => (mix?.ch || []).filter(c => own.shown ? own.shown.includes(c.n) : set.mics ? set.mics.includes(c.n) : c.n < 10);
 const nameOf = c => c.name.trim() || 'Channel ' + (c.n + 1);
 const isMusic = c => /\bpc\b|computer|laptop|music|\bcd\b|phone|\baux\b/i.test(c.board + ' ' + c.name); // not a microphone, so the one-press buttons leave it alone
-// Easy shows the mics in use: the ones that are on, the ones for what is happening now, and any just switched here.
-let allMics = false, nowSet = '', touched = {};
-const inUse = () => { const l = chans(); if (allMics) return l; const w = nowSet && want(nowSet) || [], u = l.filter(c => c.on || w.includes(c.n) || Date.now() - (touched[c.n] || 0) < 60000); return u.some(c => !isMusic(c)) ? u : l; };
+// Easy shows the mics in use: the ones that are on, the ones chosen for a part of the service, and any just switched here.
+let allMics = false, touched = {};
+const inUse = () => { const l = chans(); if (allMics) return l; const w = Object.keys(SETS).flatMap(k => want(k) || []), u = l.filter(c => c.on || w.includes(c.n) || Date.now() - (touched[c.n] || 0) < 60000); return u.some(c => !isMusic(c)) ? u : l; };
 const mics = () => chans().filter(c => !isMusic(c));
 const want = k => own.sets[k] || (k === 'sermon' && set.sermonMics?.length ? set.sermonMics : k === 'announce' && set.handMics?.length ? set.handMics : null);
-// Room volume out of 10, the same as in Stream: normal is 7, and each press is one number.
-const ten = r => r.level <= -6000 ? 0 : Math.max(1, Math.min(10, Math.round(10 - ((r.normal != null ? r.normal + 600 : 0) - r.level) / 200)));
+// Volume out of 10, the same as in Stream: where the fader sits on the mixer. 0 dB is 7, and each press is half a number.
+const DIAL = [[-6000, 0], [-4000, 1.5], [-3000, 2.5], [-2000, 3.5], [-1000, 5], [-500, 6], [0, 7], [500, 8.5], [1000, 10]];
+const between = (x, f, t) => { const i = Math.max(1, DIAL.findIndex(d => x <= d[f])), a = DIAL[i - 1], b = DIAL[i]; return a[t] + (x - a[f]) / (b[f] - a[f]) * (b[t] - a[t]); };
+const dial = l => l <= -6000 ? 0 : l >= 1000 ? 10 : Math.max(.5, Math.round(between(l, 0, 1) * 2) / 2), dialTo = n => n <= 0 ? -6000 : n >= 10 ? 1000 : Math.round(between(n, 1, 0) / 10) * 10;
+const ten = r => dial(r.level), top10 = x => x.level >= x.max && x.level < 1000 ? 'Loudest from here' : '';
 const outOf10 = r => r.on ? ten(r) : 0;
-function roomWords(r) { if (!r.on) return 'Muted'; if (r.level <= -6000) return 'All the way down'; const d = outOf10(r) - 7; return r.normal == null ? '' : !d ? 'Normal' : d > 0 ? 'Louder than normal' : 'Quieter than normal'; }
+function roomWords(r) { if (!r.on) return 'Muted'; if (r.level <= -6000) return 'All the way down'; const d = r.level - r.normal; return r.normal == null ? top10(r) : Math.abs(d) < 50 ? 'Normal' : d > 0 ? 'Louder than normal' : 'Quieter than normal'; }
 function words(x) {
-  if (x.level <= -6000) return 'Silent'; if (x.normal == null) return ''; const d = ten(x) - 7; return !d ? 'Normal' : d > 0 ? 'Louder' : 'Quieter';
+  if (x.level <= -6000) return 'Silent'; if (x.normal == null) return top10(x); const d = x.level - x.normal; return Math.abs(d) < 50 ? 'Normal' : d > 0 ? 'Louder' : 'Quieter';
 }
 const offNormal = x => x.normal != null && Math.abs(x.level - x.normal) >= 50;
 let pressed = null; addEventListener('pointerdown', e => { pressed = e.target; }, true); addEventListener('click', () => { pressed = null; }, true); addEventListener('pointermove', e => { if (pressed && !e.buttons) pressed = null; }, true); addEventListener('blur', () => { pressed = null; }); for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => setTimeout(() => { pressed = null; }, 0), true);
@@ -122,14 +120,11 @@ const cache = {}; function put(id, h) { const el = $(id); if (cache[id] === h ||
 function draw() {
   const ok = !!mix?.set && !failed; $('state').className = ok ? 'ok' : ''; $('state').querySelector('span').textContent = ok ? 'Connected' : 'Not connected';
   $('join').hidden = ok; for (const [id, t] of [['board', 'easy'], ['full', 'full']]) $(id).hidden = !ok || tab !== t; $('tabs').hidden = !ok; if (!ok || tab !== 'easy') return;
-  const l = mics(), on = l.filter(c => c.on).map(c => c.n);
-  put('sets', Object.entries(SETS).map(([k, t]) => { const w = want(k)?.filter(n => l.some(c => c.n === n)), now = w?.length && w.length === on.length && w.every(n => on.includes(n)); if (now) nowSet = k; return `<button data-set="${k}" data-k="s${k}" class="${now ? 'on' : ''}" aria-pressed="${!!now}"><b>${t}</b><span>${w?.length ? esc(w.map(n => nameOf(l.find(c => c.n === n))).join(', ')) : 'Press to choose the mics'}</span></button>`; }).join('') +
-    `<button data-set="off" data-k="soff" class="${armed === 'off' ? 'arm' : !on.length ? 'on' : ''}"><b>${armed === 'off' ? 'Turn all off?' : 'All mics off'}</b><span>${armed === 'off' ? 'Press again' : on.length ? on.length + (on.length === 1 ? ' is on' : ' are on') : 'Every mic is off'}</span></button>`);
   const u = inUse(), n = chans().length; $('b-all').hidden = !allMics && u.length === n; $('b-all').textContent = allMics ? 'Show only the mics in use' : 'Show all mics'; $('mics').className = u.length < 7 ? 'few' : '';
   put('mics', u.map(c => `<div class="mic ${c.on ? '' : 'off'}"><h3><span title="${esc(nameOf(c))}">${esc(nameOf(c))}</span><small>${c.n + 1}</small></h3><button class="sw ${c.on ? 'on' : ''}" data-on="${c.n}" data-k="o${c.n}" aria-pressed="${c.on}" aria-label="${esc(nameOf(c))}">${c.on ? 'On' : 'Off'}</button><div class="sig" title="Sound reaching the mixer"><i data-sig="InCh" data-x="${c.n}"></i></div>${c.level == null ? '' : `<div class="lv"><button data-n="${c.n}" data-do="down" data-k="d${c.n}" aria-label="${esc(nameOf(c))} quieter" ${c.level <= -6000 ? 'disabled' : ''}>\u2212</button>${offNormal(c) ? `<button class="back" data-n="${c.n}" data-do="normal" data-k="n${c.n}"><b class="ten">${ten(c)}<small>/10</small></b>Reset</button>` : `<span><b class="ten">${ten(c)}<small>/10</small></b><small>${words(c)}</small></span>`}<button data-n="${c.n}" data-do="up" data-k="u${c.n}" aria-label="${esc(nameOf(c))} louder" ${c.level >= c.max ? 'disabled' : ''}>+</button></div>`}</div>`).join('') || '<p>Reading the mixer\u2026</p>');
   put('rooms', Object.entries(ROOMS).map(([k, t]) => { const r = mix.rooms?.find(x => x.id === k); if (!r) return `<div class="room"><h3>${t}</h3><p>${mix.outs?.length ? 'Choose which mixer output feeds this room.' : 'Reading the mixer\u2026'}</p>${mix.outs?.length ? '<button data-edit="1">Choose it</button>' : ''}</div>`;
     return `<div class="room ${r.on ? '' : 'off'}"><div class="rt"><h3>${t}</h3><span><b class="ten">${outOf10(r)}<small>/10</small></b>${offNormal(r) && r.on ? '' : roomWords(r)}</span>${offNormal(r) ? `<button class="quiet" data-room="${k}" data-do="normal" data-k="rn${k}">Reset</button>` : ''}</div><div class="bar"><i style="width:${outOf10(r) * 10}%"></i></div><div class="rb"><button data-room="${k}" data-do="down" data-k="rd${k}" aria-label="${t} quieter" ${r.level <= -6000 ? 'disabled' : ''}>\u2212</button><button data-room="${k}" data-do="up" data-k="ru${k}" aria-label="${t} louder" ${r.level >= r.max ? 'disabled' : ''}>+</button><button class="m ${r.on ? '' : 'on'}" data-room="${k}" data-do="${r.on ? 'off' : 'on'}" data-k="rm${k}">${r.on ? 'Mute' : 'Turn on'}</button></div></div>`; }).join(''));
-  $('b-back').disabled = ![...chans(), ...(mix.rooms || [])].some(offNormal); $('b-back').textContent = armed === 'back' ? 'Press again to reset' : 'Put everything back to normal';
+  $('b-off').disabled = !mics().some(c => c.on); $('b-off').textContent = armed === 'off' ? 'Press again to turn off' : 'All mics off'; $('b-back').disabled = ![...chans(), ...(mix.rooms || [])].some(offNormal); $('b-back').textContent = armed === 'back' ? 'Press again to reset' : 'Put everything back to normal';
 }
 let polling = false;
 async function poll() {
@@ -224,8 +219,6 @@ const only = l => { const all = mics().map(c => c.n), on = l.filter(n => all.inc
 $('board').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.edit) return openEdit();
-  if (d.set === 'off') return arm('off', () => only([]));
-  if (d.set) { const w = want(d.set); if (w?.length) { nowSet = d.set; touched = {}; } return w?.length ? only(w).then(() => toast(`Set for ${SETS[d.set].toLowerCase()}`)) : openSets(d.set); }
   if (d.on !== undefined) { const c = mix.ch.find(x => x.n === +d.on), on = !c.on; touched[c.n] = Date.now(); return act('/api/mixer', { n: c.n, on }, () => { c.on = on; }); }
   if (d.n !== undefined) return act('/api/mixer/level', { n: +d.n, do: d.do });
   if (d.room) return act('/api/room', { room: d.room, do: d.do });
@@ -237,7 +230,7 @@ function drawSets() {
   $('sd-l').innerHTML = mics().map(c => `<label><input type="checkbox" value="${c.n}" ${picks[kind]?.includes(c.n) ? 'checked' : ''}><span>${esc(nameOf(c))}</span></label>`).join('');
 }
 $('b-all').onclick = () => { allMics = !allMics; draw(); };
-$('b-sets').onclick = () => openSets(); $('sd-k').onclick = e => { const k = e.target.dataset.kind; if (k) { kind = k; drawSets(); } };
+$('b-sets').onclick = () => { $('edlg').close(); openSets(); }; $('b-off').onclick = () => arm('off', () => only([])); $('sd-k').onclick = e => { const k = e.target.dataset.kind; if (k) { kind = k; drawSets(); } };
 $('sd-l').onchange = () => { picks[kind] = [...$('sd-l').querySelectorAll(':checked')].map(x => +x.value); const b = $('sd-k').querySelector(`[data-kind=${kind}]`); b.textContent = SETS[kind] + (picks[kind].length ? ' \u2713' : ''); };
 $('sd-no').onclick = () => $('setdlg').close(); $('sd-yes').onclick = async () => { if (await keep({ sets: Object.fromEntries(Object.entries(picks).filter(([, l]) => l?.length)) })) { $('setdlg').close(); toast('Saved'); } };
 async function keep(x) { try { own = tidy(await call('POST', '/api/mixer/setup', { ...own, ...x })); draw(); poll(); return true; } catch (e) { toast(e.message); return false; } }
@@ -290,7 +283,7 @@ addEventListener('keydown', e => { const k = { PageDown: 'next', PageUp: 'prev' 
 $('b-home').onclick = () => /^http/.test(location.protocol) ? location.href = '/' : parent !== window ? parent.postMessage('apps', '*') : 0;
 /* ---------- preview ---------- */
 const D = { v: {}, ch: ['W/L 1', 'W/L 2', 'LAV 1', 'LAV 2', 'W/L 5', 'W/L 6', 'W/L 7', 'PULPIT', 'STAGE', 'PC'].map((board, n) => ({ n, board, on: n === 7 || n === 9, level: [-500, -500, -300, -300, -600, -600, -600, -200, -900, -800][n] })), rooms: { aud: { out: 'St/0', on: true, level: -500 }, hall: { out: 'Mix/0', on: true, level: -1000 }, stream: { out: 'Mix/1', on: true, level: -300 } }, set: { mixerHost: 'x', rooms: { aud: { out: 'St/0', normal: -500 }, hall: { out: 'Mix/0', normal: -1000 }, stream: { out: 'Mix/1', normal: -300 } }, sermonMics: [2], handMics: [0, 1] }, own: { names: {}, shown: null, normal: Object.fromEntries([-500, -500, -300, -300, -600, -600, -600, -200, -900, -800].map((l, n) => [n, l])), sets: { songs: [7], prayers: [0, 7] } } };
-const top_ = n => n == null ? 0 : Math.min(1000, n + 600), step = (x, d, n, room) => { const one = room || n != null ? top_(n) - 1800 : -4000; room ||= n != null; x.level = d === 'normal' ? n : d === 'up' ? x.level < one ? one : Math.min(top_(n), x.level + 200) : room && x.level <= one ? -6000 : Math.max(room ? one : -6000, x.level - 200); };
+const top_ = n => n == null ? 0 : Math.min(1000, n + 600), step = (x, d, n) => { x.level = d === 'normal' ? n : d === 'up' ? Math.min(top_(n), dialTo(dial(x.level) + .5)) : dialTo(dial(x.level) - .5); };
 async function demo(m, p, b) {
   if (p === '/api/plan') { if (b) { D.set = b.settings; for (const k in D.rooms) if (D.set.rooms?.[k]) D.rooms[k].out = D.set.rooms[k].out; } return { v: 14, settings: D.set }; }
   if (p === '/api/mixer/set') { D.v[`${b.p}|${b.x}|${b.y}`] = b.v; if (/^InCh\/Fader/.test(b.p) && D.ch[b.x]) D.ch[b.x][/On$/.test(b.p) ? 'on' : 'level'] = /On$/.test(b.p) ? !!b.v : b.v; return {}; }

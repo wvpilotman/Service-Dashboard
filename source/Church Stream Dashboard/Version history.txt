@@ -1,6 +1,21 @@
 SERVICE DASHBOARD - VERSION HISTORY
 Built by Blue Ridge Communications
 
+VERSION 1.36.0 - December 30, 2026
+  - The volume number now matches the fader on the mixer. A fader at its usual 0 mark shows 7,
+    not 10. Each press moves it half a number.
+  - Mixer: "What is happening now" is gone. "All mics off" is now under the mics.
+  - "Start service over" is now "End service". It ends the live stream, closes the slides and
+    clears the service. The songs and names stay.
+  - PowerPoint: a new tile on the home screen. Choose any PowerPoint, and it goes on the
+    projector with your notes, the next slide and a timer in front of you.
+  - Test mode works the same as a real service now, from setting up to the end. It is still
+    never streamed or recorded.
+  - Screens: "Save display settings" keeps how Windows has the screens set, and "Put them
+    back" fixes them if someone changes them. A safe copy holds them too.
+  - Updates: it now looks every 15 minutes instead of every 6 hours, tries a second way to
+    connect, and says exactly why if an update does not work.
+
 VERSION 1.35.0 - December 30, 2026
   - The preacher's TV now has its own screen. It shows what is on the projector with the time
     under it, a LIVE sign while streaming, and large print for the scripture.

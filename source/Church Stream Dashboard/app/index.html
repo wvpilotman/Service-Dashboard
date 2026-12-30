@@ -476,7 +476,7 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
 .lead2{color:var(--soft);margin:0 0 14px;max-width:66ch}#sc-msg{color:var(--blue);margin:0;min-height:1.45em}#sc-map{position:relative;max-width:760px;margin:4px 0 16px}#sc-map>div{position:absolute;padding:4px}#sc-map i{display:grid;place-content:center;justify-items:center;height:100%;background:var(--raise);border:2px solid var(--line);border-radius:10px;font-style:normal;text-align:center;overflow:hidden}#sc-map b{font:600 34px/1.1 var(--num)}#sc-map span{font-size:14px;color:var(--soft);line-height:1.2}#sc-rows{margin-top:14px}.srow select{min-width:220px;width:auto}
 .srow{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-top:1px solid var(--rule);flex-wrap:wrap}.srow p{margin:2px 0 0;color:var(--soft);font-size:15px}#p-screens{max-width:860px}#p-screens h3{font:600 20px var(--num);margin:0 0 6px}#p-screens .check{min-height:46px}#p-screens .row{display:flex;gap:10px;flex-wrap:wrap}
 @media(max-width:620px){.srow select{width:100%}#sc-map span{display:none}}
-#wz-find{display:grid;gap:8px}.words{grid-column:1/-1}#serving .words{grid-template-columns:minmax(120px,190px) 1fr;align-items:start}.wsrc{grid-column:1/-1;display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap;font-size:15px;color:var(--soft)}.wsrc:empty{display:none}.wsrc select{min-height:44px;width:auto;max-width:100%}#testbar{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:8px 18px;color:#1c1500;background:repeating-linear-gradient(135deg,#f2c14e 0 26px,#e8b23a 26px 52px);flex:none}#testbar[hidden]{display:none}#testbar b{font:600 18px var(--num);letter-spacing:.03em}#testbar span{flex:1;min-width:200px}#testbar button{background:#1c1500;color:#fff;border:0;font-weight:600}#testdlg,#redlg{width:min(560px,calc(100vw - 24px));padding:24px 26px}#testdlg h2,#redlg h2{font-size:26px;margin:0 0 8px}#testdlg p,#redlg p{margin:0 0 12px}.testing #stats .live{background:#8a6412!important}
+#wz-find{display:grid;gap:8px}.words{grid-column:1/-1}#serving .words{grid-template-columns:minmax(120px,190px) 1fr;align-items:start}.wsrc{grid-column:1/-1;display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap;font-size:15px;color:var(--soft)}.wsrc:empty{display:none}.wsrc select{min-height:44px;width:auto;max-width:100%}#testbar{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:8px 18px;color:#1c1500;background:repeating-linear-gradient(135deg,#f2c14e 0 26px,#e8b23a 26px 52px);flex:none}#testbar[hidden]{display:none}#testbar b{font:600 18px var(--num);letter-spacing:.03em}#testbar span{flex:1;min-width:200px}#testbar button{background:#1c1500;color:#fff;border:0;font-weight:600}#testdlg,#redlg{width:min(560px,calc(100vw - 24px));padding:24px 26px}#testdlg h2,#redlg h2{font-size:26px;margin:0 0 8px}#testdlg p,#redlg p{margin:0 0 12px}
 .scnew{background:#3a2c08;border:1px solid #8a6a17;border-radius:10px;padding:10px 14px;margin:14px 0;color:#ffe2a0}#sc-tv{margin-top:26px}#sc-tvl{display:grid;gap:10px}#sc-tvl label{display:grid;grid-template-columns:24px 1fr;gap:2px 12px;align-items:center;font-size:17px;cursor:pointer}#sc-tvl input{width:22px;height:22px}#sc-tvl small{grid-column:2;color:var(--soft);font-size:14px}
 #saydlg{width:min(560px,calc(100vw - 24px));padding:24px 26px}#saydlg h2{font-size:26px;margin:0 0 6px}#saydlg p{margin:0 0 14px}#say-l{display:grid;grid-template-columns:1fr 1fr;gap:10px}#say-l button{min-height:60px;font-size:17px}#say-form{display:flex;gap:10px;padding:0;margin:14px 0}#say-form input{flex:1;min-width:0;min-height:50px;font-size:17px}
 #whodlg{width:min(620px,calc(100vw - 24px));padding:24px 26px}#whodlg h2{font-size:26px;margin:0 0 6px}#whodlg p{margin:0 0 14px}#who-form{padding:0;display:block}#who-l{display:grid;gap:8px}#who-l label{display:grid;grid-template-columns:minmax(130px,200px) 1fr;gap:12px;align-items:center;font-size:16px}#who-l input,#who-l select{min-height:46px;width:100%}#who-l b{color:var(--blue);margin-left:6px}#whodlg .foot{position:sticky;bottom:-24px;background:var(--panel);padding:12px 0 24px;margin:8px 0 -24px}@media(max-width:480px){#who-l label{grid-template-columns:1fr;gap:4px}}dialog[open]:not(:modal){position:fixed;inset:0;margin:auto;height:fit-content;z-index:40;box-shadow:0 14px 50px #000c}
@@ -496,7 +496,7 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
   </div>
 </header>
 <div id="wave" title="Stream sound level"><i></i><i id="wavefill"></i></div>
-<div id="testbar" hidden><b>TEST MODE</b><span>Nothing goes to YouTube. The projector, hall TV, cameras and sound are real.</span><button id="b-endtest">End test</button></div>
+<div id="testbar" hidden><b>TEST MODE</b><span>Everything works the same as a real service, but nothing is streamed or recorded.</span><button id="b-endtest">End test</button></div>
 <div id="alerts" role="alert"></div>
 
 <main>
@@ -510,7 +510,7 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
       <button class="drop" id="ev-open"><b>Choose a PowerPoint</b><span>Or drop it here. It opens ready to show</span></button><input type="file" id="ev-file" accept=".pptx,.ppsx,.ppt" hidden><button id="ev-start" class="key" hidden>Show it on the projector</button>
       <button id="ev-num">Song by number</button>
       <button id="ev-signs">Open Signs</button></section>
-    <section id="ordersec"><div class="head"><h2 id="order-h">Service order</h2><span class="grow"></span><button class="quiet" id="b-who">Names</button><button class="quiet" data-go="setup">Change</button></div><div id="ord-b"><button id="b-num">Song by number</button><button id="b-restart" hidden>Start service over</button></div><ol id="order"></ol></section>
+    <section id="ordersec"><div class="head"><h2 id="order-h">Service order</h2><span class="grow"></span><button class="quiet" id="b-who">Names</button><button class="quiet" data-go="setup">Change</button></div><div id="ord-b"><button id="b-num">Song by number</button><button id="b-restart" hidden>End service</button></div><ol id="order"></ol></section>
     <div id="nextbar"><button class="key" id="next"></button></div>
   </div>
   <div class="col">
@@ -564,7 +564,7 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
 
 <div class="page" id="p-screens">
   <p id="sc-msg" role="status"></p>
-  <section class="block"><h3>Which screen is which</h3><p class="lead2"><span id="sc-say"></span> To check, press the button and look around. A number shows on every screen for a few seconds.</p><div id="sc-map"></div><div class="row"><button class="key" id="sc-num">Show the numbers</button><button id="sc-look">Look again</button></div><p id="sc-new" class="scnew" hidden></p><div id="sc-rows"></div><div id="sc-tv" hidden><h3>On the preacher’s TV</h3><p class="lead2">It always shows what the projector shows, the time, and any alert you send.</p><div id="sc-tvl"></div></div></section>
+  <section class="block"><h3>Which screen is which</h3><p class="lead2"><span id="sc-say"></span> To check, press the button and look around. A number shows on every screen for a few seconds.</p><div id="sc-map"></div><div class="row"><button class="key" id="sc-num">Show the numbers</button><button id="sc-look">Look again</button></div><p id="sc-new" class="scnew" hidden></p><div id="sc-rows"></div><div id="sc-disp"><h3>Windows display settings</h3><p class="lead2" id="sd-t"></p><div class="row"><button id="sd-save">Save display settings</button><button id="sd-back" hidden>Put them back</button><button class="key" id="sd-keep" hidden>Keep these</button><button id="sd-undo" hidden>Undo</button></div></div><div id="sc-tv" hidden><h3>On the preacher’s TV</h3><p class="lead2">It always shows what the projector shows, the time, and any alert you send.</p><div id="sc-tvl"></div></div></section>
 </div>
 
 <div class="page" id="p-mixer"></div>
@@ -619,15 +619,15 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
     <div class="two"><label>Name goes in<select id="o-f1"></select></label><label>Role goes in<select id="o-f2"></select></label></div></div></details>
   <details class="sec" name="sec" id="o-tf"><summary>Yamaha TF1 and room volume</summary><div><p class="small" id="o-mstate"></p>
     <label>Address<input id="o-mix" placeholder="Such as 192.168.1.50. Leave empty if not used"></label><div><button type="button" data-findmix="o-mix">Find the mixer</button><p class="small soft" data-foundmix></p></div>
-    <div class="roomform"></div><label class="check"><input type="checkbox" id="o-amics">Switch the mics by themselves for each part of the service</label><p class="small soft">Uses the mics chosen for Singing, Prayers, Sermon and Announcements in the Mixer app. Try it in Test mode first.</p><div id="o-mics-w"><p style="margin-bottom:8px">Channels to show</p><div id="o-mics"></div></div></div></details>
+    <div class="roomform"></div><label class="check"><input type="checkbox" id="o-amics">Switch the mics by themselves for each part of the service</label><p class="small soft">To choose the mics, open Names and rooms in the Mixer app. Try it in Test mode first.</p><div id="o-mics-w"><p style="margin-bottom:8px">Channels to show</p><div id="o-mics"></div></div></div></details>
   <details class="sec" name="sec"><summary>Stream Deck</summary><div><p class="soft">For each button, add a Website action in the Stream Deck app, paste its link, and turn on the background request option. Button pictures are in the Stream Deck buttons folder. Keep this dashboard open and visible.</p>
     <ul class="flist" id="o-deck"></ul></div></details>
   <details class="sec" name="sec"><summary>Keyboard</summary><div><p class="soft">Space, right arrow or Page Down: next slide. Left arrow or Page Up: back. N: next part. B: blank the projector.</p></div></details>
-  <div class="foot"><span id="ver">Version 1.35.0</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
+  <div class="foot"><span id="ver">Version 1.36.0</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
 </form></dialog>
 <dialog id="ckdlg" aria-labelledby="ck-h"><h2 id="ck-h"></h2><ul class="ytests" id="ck-l"></ul><div id="ck-cams"></div><div class="foot"><button id="ck-again">Check again</button><button class="key" id="ck-done">Done</button></div></dialog>
-<dialog id="testdlg" aria-labelledby="test-h"><h2 id="test-h">Start test mode?</h2><p>Run a whole service with the real projector, hall TV, cameras, sound and PowerPoints. <b>Nothing is streamed or recorded.</b> The Go live button only pretends.</p><p class="soft">When you end the test, the service order starts over. It also ends if you close the dashboard, or after three hours.</p><p id="test-err" role="alert" class="missing"></p><div class="foot"><button id="test-no">Cancel</button><button class="key" id="test-yes">Start test mode</button></div></dialog>
-<dialog id="redlg" aria-labelledby="re-h"><h2 id="re-h">Start the service over?</h2><p id="re-t"></p><p class="soft">The songs, names and sermon stay the same.</p><p id="re-err" role="alert" class="missing"></p><div class="foot"><button id="re-no">Cancel</button><button class="key" id="re-yes">Start over</button></div></dialog>
+<dialog id="testdlg" aria-labelledby="test-h"><h2 id="test-h">Start test mode?</h2><p>Everything works the same as a real service, on the real screens. <b>Nothing is streamed or recorded.</b></p><p class="soft">When you end the test, the service order starts over. It also ends if you close the dashboard, or after three hours.</p><p id="test-err" role="alert" class="missing"></p><div class="foot"><button id="test-no">Cancel</button><button class="key" id="test-yes">Start test mode</button></div></dialog>
+<dialog id="redlg" aria-labelledby="re-h"><h2 id="re-h">End the service?</h2><p id="re-t"></p><p class="soft">The songs, names and sermon stay the same.</p><p id="re-err" role="alert" class="missing"></p><div class="foot"><button id="re-no">Cancel</button><button class="key" id="re-yes">End service</button></div></dialog>
 <dialog id="numdlg" aria-labelledby="num-h"><h2 id="num-h">Song by number</h2><input id="num-q" inputmode="numeric" maxlength="60" placeholder="Number" aria-label="Song number or title" autocomplete="off"><ul id="num-l"></ul><div class="foot"><button id="num-no">Close</button></div></dialog>
 <dialog id="whodlg" aria-labelledby="who-h"><h2 id="who-h">Change who is serving</h2><p class="soft">For today only. If the slide with that name is up, it changes too.</p><form id="who-form"><div id="who-l"></div><div class="foot"><button type="button" id="who-no">Cancel</button><button class="key">Save</button></div></form></dialog>
 <dialog id="saydlg" aria-labelledby="say-h"><h2 id="say-h">Alert the preacher</h2><p class="soft">Flashes on his TV only. It keeps flashing until you take it down.</p><div id="say-l"></div><form id="say-form"><input id="say-t" maxlength="60" placeholder="Or type your own" aria-label="Your own alert" autocomplete="off"><button class="key">Send</button></form><div class="foot"><button id="say-off" hidden>Take it down</button><button id="say-no">Close</button></div></dialog>
@@ -723,10 +723,10 @@ async function send(path, body) {
 let testOn = false, testLive = false;
 let starting = 0, ending = 0, lastLive = 0, lostLive = 0, badSince = 0;
 const v = (fn, p = {}) => { if (fn === 'StartStreaming') { starting = Date.now(); ending = lostLive = 0; } if (fn === 'StopStreaming') { ending = Date.now(); starting = lostLive = 0; } if (testOn && /^(Start|Stop)Streaming$|^StartRecording$/.test(fn)) { if (/Streaming/.test(fn)) { testLive = fn === 'StartStreaming'; store.set('testLive', testLive ? '1' : null); } return pollV().then(() => true); } return send('/api/vmix', { fn, ...p }); };
-function sawTest(on) { if (on === testOn) return; testOn = on; testLive = on && !!store.get('testLive'); if (!on) store.set('testLive', null); if (on && wz?.gate) closeWiz(); drawTest(); }
+function sawTest(on) { if (on === testOn) return; testOn = on; testLive = on && !!store.get('testLive'); if (!on) store.set('testLive', null); drawTest(); }
 function drawTest() { $('testbar').hidden = !testOn; document.documentElement.classList.toggle('testing', testOn); label('b-test', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5.500 9.500A1.800 1.800 0 0 0 6 21h12a1.800 1.800 0 0 0 1.500-2.500L14 9V3M7.500 15h9"/></svg>' + (testOn ? 'End test' : 'Test mode'), ''); }
 async function startTest() {
-  try { if (DASHBOARD_LIVE) await call('POST', '/api/test', { on: true }); store.set('testDeck', plan.noDeck ? '1' : null); store.set('testLive', null); cue = -1; freshOrder(); saveCue(); sawTest(true); $('testdlg').close(); go('service'); await pollP(); drawOrder(); drawTop(); toast('Test mode is on. Nothing will be streamed.'); } catch (e) { $('test-err').textContent = e.message; }
+  try { if (DASHBOARD_LIVE) await call('POST', '/api/test', { on: true }); store.set('testDeck', plan.noDeck ? '1' : null); store.set('testLive', null); cue = -1; freshOrder(); saveCue(); sawTest(true); $('testdlg').close(); go('service'); await pollP(); drawOrder(); drawTop(); toast('Test mode is on. Nothing will be streamed or recorded.'); gate(); } catch (e) { $('test-err').textContent = e.message; }
 }
 async function endTest() {
   try { if (DASHBOARD_LIVE) await call('POST', '/api/test', { on: false }); } catch (e) { return toast(e.message); }
@@ -857,7 +857,7 @@ function drawTop() {
   if (isEvent()) drawEvent();
   $('clock').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   const live = !!vm?.live, off = !vm || !!vmErr, m = vm?.master, quiet = Math.floor((Date.now() - lastSound) / 1000);
-  label('b-live', off ? '<b>Stream</b><span>No vMix</span>' : ending && live ? '<b>Ending\u2026</b><span></span>' : waitLive() && !live ? '<b>Starting\u2026</b><span></span>' : live ? `<b>${testOn ? 'Test' : 'Live'} ${mmss((Date.now() - liveSince) / 1000)}</b><span>End</span>` : plan.stream ? '<b>Go live</b><span>Off</span>' : '<b>No stream</b><span></span>', 'stat ' + (live ? 'live' : ''));
+  label('b-live', off ? '<b>Stream</b><span>No vMix</span>' : ending && live ? '<b>Ending\u2026</b><span></span>' : waitLive() && !live ? '<b>Starting\u2026</b><span></span>' : live ? `<b>Live ${mmss((Date.now() - liveSince) / 1000)}</b><span>End</span>` : plan.stream ? '<b>Go live</b><span>Off</span>' : '<b>No stream</b><span></span>', 'stat ' + (live ? 'live' : ''));
   const snd = off || !m ? 'No vMix' : m.muted ? 'Muted' : quiet > 12 || !heard ? 'None' : m.level > .9 ? 'Too loud' : live && Date.now() - lastGood > 25000 ? 'Quiet' : 'Good';
   document.documentElement.classList.toggle('onair', live);
   label('b-sound', `<b>Sound</b><span>${snd}</span>`, 'stat' + (off ? ' idle' : snd === 'Good' ? '' : ' arm'));
@@ -955,7 +955,7 @@ function drawLooks() {
 // The helper takes small pictures of that screen, and they are shown one after another.
 let tvOn = false, tvBad = 0;
 function drawTv() {
-  const live = !!vm?.live && !vmErr; $('tvair').hidden = !live; $('tvair').textContent = testOn ? 'TEST' : 'LIVE'; $('tv').classList.toggle('air', live);
+  const live = !!vm?.live && !vmErr; $('tvair').hidden = !live; $('tvair').textContent = 'LIVE'; $('tv').classList.toggle('air', live);
   if (!DASHBOARD_LIVE) { const i = vm && !vmErr && !vm.ftb ? vm.inputs.find(x => x.n === vm.pg) : null; $('tvart').hidden = !i; if (i) put('tvart', lookArt(nick(i.title), i.key)); $('tvsay').textContent = i ? '' : vm?.ftb ? 'Black' : 'No picture'; return; }
   const i = !tvOn && tvBad > 3 && vm && !vmErr && !vm.ftb ? vm.inputs.find(x => x.n === vm.pg) : null; $('tvart').hidden = !i; if (i) put('tvart', lookArt(nick(i.title), i.key)); // what vMix is sending, if the screen itself cannot be copied
   $('tvpic').hidden = !tvOn; $('tvsay').textContent = tvOn || i ? '' : tvBad > 3 ? 'No picture from the hall TV' : 'Getting the picture\u2026';
@@ -1039,7 +1039,7 @@ function drawOrder() {
     return `<li class="${air ? 'air' : ''}">${c.done && !now ? `<button class="undo" data-undo="${i}" title="Mark it as not done" aria-label="${esc(s.t)} is done. Mark it as not done"></button>` : ''}<button class="part ${now ? 'now' : c.done ? 'done' : ''}" data-c="${i}" ${now ? 'aria-current="step"' : ''}><span class="node">${c.done && !now ? '<svg viewBox="0 0 16 16" role="img" aria-label="Done"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg>' : ''}</span>${s.n ? `<span class="tile">${esc(s.n)}</span>` : ''}<span class="tx"><span class="t cut">${esc(s.t)}</span><span class="m cut">${esc([partWho(c), c.note].filter(Boolean).join(' \u00b7 ') || (S().simple === false ? describe(c) : ''))}</span></span><span class="r ${over ? 'over' : ''}">${(liveOf(c) && !(now && vm?.live) ? `<span class="golive">${c.live === 'start' ? 'Goes live' : 'Ends stream'}</span> ` : '') + (!now && i < cue && !c.done ? '<span class="soft small">Not done</span> ' : '') + (!i && helloUp() ? '<span class="soft small">Showing</span> ' : '') + (now ? mmss(used) + (c.mins ? ` / ${+c.mins} min` : '') : c.mins ? +c.mins + ' min' : '')}</span></button></li>`;
   }).join('') || '<li class="soft">Nothing planned yet. Press Change to add songs and parts.</li>');
   const n = plan.items[nextIdx()], s = n && partName(n);
-  const ask = armPart !== null && (armPart >= plan.items.length ? 'End the live stream?' : flips(plan.items[armPart]) === 'start' ? testOn ? 'Go live, just pretend?' : 'Go live on ' + S().dests.filter(d => d.on).map(d => d.name).join(' and ') + '?' : 'End the live stream?');
+  const ask = armPart !== null && (armPart >= plan.items.length ? 'End the live stream?' : flips(plan.items[armPart]) === 'start' ? 'Go live on ' + S().dests.filter(d => d.on).map(d => d.name).join(' and ') + '?' : 'End the live stream?');
   $('next').className = ask ? 'arm' : 'key';
   put('next', moving ? '<span><b>Changing\u2026</b></span>' : ask ? `<span><b>${ask}</b><span class="sub">Press again to start ${esc(plan.items[armPart] ? partName(plan.items[armPart]).t : 'the end of the service')}</span></span>` : n ? `<span class="lab">${cue < 0 ? 'Start' : 'Next'}</span><span class="grow"><b class="nm">${esc((s.n + ' ' + s.t).trim())}</b><span class="sub cut">${esc(S().simple === false ? describe(n) : flips(n) === 'start' ? 'Starts the live stream' : [partWho(n), n.note].filter(Boolean).join(' \u00b7 '))}</span></span>` : vm?.live ? '<span><b>End the live stream</b><span class="sub">The service order is finished</span></span>' : `<span><b>Finish up</b><span class="sub">Mics, slides and closing the dashboard</span></span>`);
   $('next').disabled = moving || !plan.items.length;
@@ -1417,13 +1417,22 @@ $('num-l').onclick = async e => {
   goPart(i);
 };
 // Back to the first part, with everything that was set up left alone.
-$('b-restart').onclick = () => { const live = !!vm?.live, p = partName(plan.items[0]).t; $('re-t').textContent = `${/^welcome/i.test(p) ? 'The welcome slide' : p} goes back up, and every part is marked not done.`; $('re-err').textContent = live ? 'You are live now. End the stream first.' : ''; $('re-yes').disabled = live; $('redlg').showModal(); };
+$('b-restart').onclick = () => { $('re-t').textContent = `${vm?.live ? 'You are live now. This ends the live stream too. ' : ''}The slides close, and every part is marked not done.`; $('re-err').textContent = ''; $('re-yes').disabled = false; $('redlg').showModal(); };
 $('re-no').onclick = () => $('redlg').close();
-$('re-yes').onclick = () => { $('redlg').close(); if (vm?.live) return toast('You are live now. End the stream first.'); if (moving) return toast('A part is still changing. Try again in a moment.'); clearTimeout(armT); armPart = null; stuck = -1; cue = -1; freshOrder(); saveCue(); savePlan(); goPart(0); };
+$('re-yes').onclick = async () => {
+  if (moving) { $('re-err').textContent = 'A part is still changing. Try again in a moment.'; return; }
+  $('re-yes').disabled = true; $('re-err').textContent = ''; clearTimeout(armT); armPart = null;
+  try {
+    if (vm?.live) { await endStream(); for (let n = 0; n < 16 && vm?.live; n++) { await new Promise(r => setTimeout(r, 500)); await pollV(); } if (vm?.live) { $('re-err').textContent = 'The live stream did not stop, so the service is still on. Try again, or stop it in vMix.'; return; } }
+    if (techOn()) await tech(false); if (bapOn()) endBap(); if (vm?.rec) await v('StopRecording');
+    const shut = !ppt?.show || await slide('stop'); stuck = -1; lostLive = 0; songAfter = null; store.set('boot', null); cue = -1; freshOrder(); await savePlan(); saveCue(); $('redlg').close(); $('overdlg').close();
+    const n = micsLeft().length; toast(!shut ? 'The service has ended, but a slide is still up. Close it in PowerPoint.' : `The service has ended.${n ? ` ${n} ${n === 1 ? 'mic is' : 'mics are'} still on.` : ''}`);
+  } catch (e) { $('re-err').textContent = 'That did not finish. Try again.'; report(`End service: ${e.stack || e}`); } finally { $('re-yes').disabled = false; }
+};
 const askTest = () => { $('test-err').textContent = vm?.live && !testOn ? 'You are live now. End the stream before testing.' : ''; $('test-yes').disabled = !!vm?.live; $('testdlg').showModal(); };
 $('b-test').onclick = () => testOn ? endTest() : askTest(); $('b-endtest').onclick = () => endTest(); $('test-no').onclick = () => $('testdlg').close(); $('test-yes').onclick = startTest; drawTest();
 if (!DASHBOARD_LIVE && PAGE !== 'practice') $('b-test').hidden = true;
-$('wz-body').addEventListener('click', e => { if (e.target.dataset.z === 'test') askTest(); if (e.target.dataset.z === 'songdir') fix('songdir'); });
+$('wz-body').addEventListener('click', e => { if (e.target.dataset.z === 'songdir') fix('songdir'); });
 // Names often change once the service has started, so they can be changed from the Service page at any time.
 $('b-who').onclick = () => {
   const near = Math.max(0, cue), rows = plan.items.map((c, i) => [c, i]).filter(([c]) => !isSong(c) && c.show !== 'welcome');
@@ -1693,17 +1702,20 @@ const ROOMS = { aud: 'Auditorium', hall: 'Fellowship hall' };
 const roomCfg = k => ({ out: k === 'aud' ? 'St/0' : 'Mix/0', normal: null, ...(S().rooms?.[k] || {}) });
 const roomNow = k => !mixErr && mix?.rooms?.find(r => r.id === k);
 const mics4 = () => S().sermonMics || [], hands = () => S().handMics || [];
-// 0 is silent and 10 is as loud as it goes from here. Each press of the buttons is one number, and normal is 7.
-const outOf10 = r => !r.on || r.level <= -6000 ? 0 : Math.max(1, Math.min(10, Math.round(10 - ((r.normal != null ? r.normal + 600 : 0) - r.level) / 200)));
+// The volume out of 10 is where the fader sits on the mixer: 0 dB is 7, and the top is 10. Each press is half a number.
+const DIAL = [[-6000, 0], [-4000, 1.5], [-3000, 2.5], [-2000, 3.5], [-1000, 5], [-500, 6], [0, 7], [500, 8.5], [1000, 10]];
+const between = (x, f, t) => { const i = Math.max(1, DIAL.findIndex(d => x <= d[f])), a = DIAL[i - 1], b = DIAL[i]; return a[t] + (x - a[f]) / (b[f] - a[f]) * (b[t] - a[t]); };
+const dial = l => l <= -6000 ? 0 : l >= 1000 ? 10 : Math.max(.5, Math.round(between(l, 0, 1) * 2) / 2), dialTo = n => n <= 0 ? -6000 : n >= 10 ? 1000 : Math.round(between(n, 1, 0) / 10) * 10;
+const outOf10 = r => r.on ? dial(r.level) : 0;
 function roomText(r) {
   if (!r.on) return 'Muted'; if (r.level <= -6000) return 'All the way down';
-  if (r.normal == null) return ''; const d = outOf10(r) - 7; return !d ? 'Normal' : d > 0 ? 'Louder than normal' : 'Quieter than normal';
+  if (r.normal == null) return r.level >= r.max && r.level < 1000 ? 'Loudest from here' : ''; const d = r.level - r.normal; return Math.abs(d) < 50 ? 'Normal' : d > 0 ? 'Louder than normal' : 'Quieter than normal';
 }
 function drawRooms() {
   const l = Object.keys(ROOMS).map(roomNow).filter(Boolean);
   const html = !S().mixerHost ? '<p class="soft small">Volume for the auditorium and fellowship hall goes here.</p><button data-rm="set">Connect the mixer</button>'
     : mixErr ? `<p class="missing">${esc(mixErr)} Use the TF1 itself for now.</p>` : !l.length ? '<p class="soft small">Reading the mixer\u2026</p>'
-    : l.map(r => { const n = ROOMS[r.id]; return `<div class="room ${r.on ? '' : 'off'}"><div class="rt"><b>${n}</b><span class="rdb" title="Volume, out of 10">${outOf10(r)}<small>/10</small></span>${r.on && r.normal != null && r.level !== r.normal ? `<button class="rn" data-rm="normal" data-room="${r.id}" title="Back to normal">${roomText(r).split(' ')[0]} \u00b7 Reset</button>` : `<span>${roomText(r)}</span>`}</div><div class="rb"><button data-rm="down" data-room="${r.id}" aria-label="${n} quieter" ${r.on && r.level > -6000 ? '' : 'disabled'}>\u2212</button><button data-rm="up" data-room="${r.id}" aria-label="${n} louder" ${r.on && r.level < r.max ? '' : 'disabled'}>+</button><button data-rm="${r.on ? 'off' : 'on'}" data-room="${r.id}" class="${r.on ? '' : 'arm'}">${r.on ? 'Mute' : 'Turn on'}</button></div></div>`; }).join('') + (roomCfg('hall').out ? '' : `<button class="quiet small addhall" data-rm="set">Add the fellowship hall</button>`);
+    : l.map(r => { const n = ROOMS[r.id]; return `<div class="room ${r.on ? '' : 'off'}"><div class="rt"><b>${n}</b><span class="rdb" title="Volume, out of 10">${outOf10(r)}<small>/10</small></span>${r.on && r.normal != null && Math.abs(r.level - r.normal) >= 50 ? `<button class="rn" data-rm="normal" data-room="${r.id}" title="Back to normal">${roomText(r).split(' ')[0]} \u00b7 Reset</button>` : `<span>${roomText(r)}</span>`}</div><div class="rb"><button data-rm="down" data-room="${r.id}" aria-label="${n} quieter" ${r.on && r.level > -6000 ? '' : 'disabled'}>\u2212</button><button data-rm="up" data-room="${r.id}" aria-label="${n} louder" ${r.on && r.level < r.max ? '' : 'disabled'}>+</button><button data-rm="${r.on ? 'off' : 'on'}" data-room="${r.id}" class="${r.on ? '' : 'arm'}">${r.on ? 'Mute' : 'Turn on'}</button></div></div>`; }).join('') + (roomCfg('hall').out ? '' : `<button class="quiet small addhall" data-rm="set">Add the fellowship hall</button>`);
   $('roomsec').hidden = !l.length && !mixErr && (cue >= 0 || !!vm?.live); put2($('rooms'), html); put2($('rooms2'), html);
 }
 document.addEventListener('click', async e => {
@@ -1846,12 +1858,12 @@ const STEP = { speak: 'Speaker', serve: 'Who is serving', songs: 'Songs', slides
 let kindAt = '';
 function nextKind() { // left open since the last service: move on to the coming one
   const k = today() + kindNow(); if (!kindAt) { kindAt = k; return; } if (k === kindAt) return;
-  if (wz || sy || testOn || !planLoaded || vm?.live || cue >= 0 || document.querySelector('dialog[open]') || (isEvent() && isReady())) return;
+  if (wz || sy || !planLoaded || vm?.live || cue >= 0 || document.querySelector('dialog[open]') || (isEvent() && isReady())) return;
   kindAt = k; if (kindNow() === plan.current) return; useKind(kindNow()); cue = -1; freshOrder(); saveCue(); fillWelcome(); drawPlan(); drawOrder(); drawNames(); savePlan(); if (isReady()) toast(`Ready for ${KINDS[plan.current]}`);
 }
 function gate() {
   if (DASHBOARD_LIVE) nextKind();
-  if (sy) return; if (sysNeeded()) return openSys(); if (testOn) return;
+  if (sy) return; if (sysNeeded()) return openSys();
   if (wz || !planLoaded || vm?.live || cue >= 0 || isReady()) return;
   if (isEvent()) { useKind(kindNow()); fillWelcome(); drawPlan(); drawOrder(); if (isReady()) return; } // yesterday's event is over
   if (plan.ready) { clearWeek(); fillWelcome(); drawPlan(); drawOrder(); savePlan(); }
@@ -1914,7 +1926,7 @@ function drawWiz() {
   $('wz-steps').hidden = at < 0 || !!wz.only;
   $('wz-steps').innerHTML = s.map((k, i) => `<li class="${i === at ? 'now' : i < at ? 'done' : ''}"><button data-zs="${k}" ${wz.gate && i > at ? 'disabled' : ''}><i>${i < at ? '\u2713' : i + 1}</i>${STEP[k]}</button></li>`).join('');
   const body = {
-    intro: () => `<div class="intro"><span class="bang">!</span><h2>This service needs to be set up</h2><p class="lead">${{ am: 'Sunday morning', pm: 'Sunday evening', wed: 'Wednesday evening' }[plan.current]}, ${longDate().replace(/^\w+, /, '')}</p><p>${wz.drop ? 'The minister has already added the sermon. Check the names, then add the songs.' : wz.pam ? 'What is known so far is filled in from the Pamphlet app. Check it, then add the songs.' : `Answer ${s.length} short questions, then you can run the service.`}</p><div class="kinds big">${Object.entries(KINDS).map(([k, t]) => { const r = k !== plan.current && plan.saved[k]?.ready >= today(); return `<button data-kind="${k}" aria-pressed="${k === plan.current}">${t}${r ? ' \u2713' : ''}</button>`; }).join('')}</div><p class="soft small">Not a church service? Choose Other event. There is nothing to set up.</p><p><button class="quiet" data-z="test">Only testing? Use test mode</button></p></div>`,
+    intro: () => `<div class="intro"><span class="bang">!</span><h2>This service needs to be set up</h2><p class="lead">${{ am: 'Sunday morning', pm: 'Sunday evening', wed: 'Wednesday evening' }[plan.current]}, ${longDate().replace(/^\w+, /, '')}</p><p>${wz.drop ? 'The minister has already added the sermon. Check the names, then add the songs.' : wz.pam ? 'What is known so far is filled in from the Pamphlet app. Check it, then add the songs.' : `Answer ${s.length} short questions, then you can run the service.`}</p><div class="kinds big">${Object.entries(KINDS).map(([k, t]) => { const r = k !== plan.current && plan.saved[k]?.ready >= today(); return `<button data-kind="${k}" aria-pressed="${k === plan.current}">${t}${r ? ' \u2713' : ''}</button>`; }).join('')}</div><p class="soft small">Not a church service? Choose Other event. There is nothing to set up.</p></div>`,
     speak: () => `<h2>Who is speaking?</h2><div class="pair2"><div class="zform"><div class="chips" id="wz-who">${plan.preachers.map((p, i) => p.name ? `<button data-pw="${i}" class="${i === w.who ? 'on' : ''}" aria-pressed="${i === w.who}">${esc(p.name)}</button>` : '').join('')}</div>
       <label>${cap} name<input id="wz-title" value="${esc(w.title)}" autocomplete="off"></label><label>Scripture, if there is one<input id="wz-ref" value="${esc(w.ref)}" placeholder="Such as 1 Timothy 6:11-21" autocomplete="off"></label>
       ${plan.preachers[w.who] ? `<button class="quiet" id="wz-photo">${plan.preachers[w.who].photo ? 'Change photo' : 'Add a photo'}</button>` : ''}${plan.stream ? `<label>YouTube name<input id="wz-yt" maxlength="100" value="${esc(plan.ytName || '')}" placeholder="${esc(ytAuto())}" autocomplete="off"></label><p class="small soft" id="wz-ytn">${yt?.connected ? 'Set by itself when you go live. Type here only to change it.' : '<button class="quiet" id="wz-ytc">Copy the name</button> or connect YouTube in Settings to set it by itself.'}</p>` : ''}<p id="wz-err" role="alert"></p></div><div><canvas id="wz-pic" width="960" height="540" role="img" aria-label="Welcome slide"></canvas><p class="small soft">This is the welcome slide.</p></div></div>`,
@@ -2126,7 +2138,7 @@ const TOUR = [
   { s: '#wz-find', t: 'Add a song', x: 'Type a song\u2019s number or part of its title. For now, type <b>grace</b>, then tap a song under it.', w: () => plan.items.filter(isSong).length > tourBase, p: () => { tourBase = plan.items.filter(isSong).length; $('wz-q')?.focus({ preventScroll: true }); } },
   { s: nextBtn, t: 'Song added', x: 'If the songs are not known yet, there is a button for that too. Press <b>Next</b>.', w: () => wz?.step === 'slides' },
   { s: nextBtn, t: 'The sermon PowerPoint', x: 'The minister can add it from the home screen, so it is often here already. If not, press the big box or drop the file on it. On Wednesday this step is optional. Press <b>Finish</b>.', w: () => !wz },
-  { s: '#ordersec', t: 'The service order', x: 'Every part of the service, from top to bottom. The red line shows what is live streamed. A finished part gets a check. Tap the check to mark it not done. <b>Start service over</b> goes back to the first part and keeps the songs and names.' },
+  { s: '#ordersec', t: 'The service order', x: 'Every part of the service, from top to bottom. The red line shows what is live streamed. A finished part gets a check. Tap the check to mark it not done. <b>End service</b> stops everything and clears the checks. The songs and names stay.' },
   { s: '#hero', t: 'The projector', x: 'This is what the room sees right now. The welcome slide went up by itself when you finished set up.' },
   { s: '#b-who', t: 'Someone switched places', x: 'Press <b>Names</b> any time, even while live, to change who is doing what. If their slide is up, it changes too.' },
   { s: '#b-check', t: 'Check everything', x: 'About 20 minutes before a real service, press this. It tests vMix, sound, songs, mics and internet, and helps fix what it finds.' },
@@ -2136,7 +2148,7 @@ const TOUR = [
   { s: '#s-next', t: 'Turn the page', x: '<b>Next slide</b> turns the slides of a song. In the sermon, the minister\u2019s clicker does this. Press it.', w: () => ppt?.song && ppt.slide > 1 },
   { s: partBtn(later), t: 'The song leader skips ahead', x: 'It happens. Tap the song they started. The ones you passed say <b>Not done</b>, and you can still use them.', w: () => later(plan.items[cue] || {}) && !moving },
   { s: '#looks', t: 'The hall TV', x: 'The pictures come from the cameras every little while. Tap one to put it on the hall TV, and on the stream once you are live. Tap <b>Front camera</b>.', w: () => vm?.pg === 2 },
-  { s: '#roomsec', t: 'Sound in the building', x: 'Quieter, louder and mute for the auditorium and the fellowship hall. The number is the volume out of 10. Normal is 7. It moves the real mixer, a little at a time.' },
+  { s: '#roomsec', t: 'Sound in the building', x: 'Quieter, louder and mute for the auditorium and the fellowship hall. The number is the volume out of 10, the same as the fader on the mixer. Most of the time it is about 7. It moves the real mixer, a little at a time.' },
   { s: partBtn(c => /^communion/i.test(c.title)), t: 'Jump to any part', x: 'Tap <b>Communion</b>. Its slide names the speaker and both prayers, and stays up through them.', w: () => /^communion/i.test(plan.items[cue]?.title) && !moving },
   { s: partBtn(isReading), t: 'The scripture', x: 'Tap <b>Scripture Reading</b>, the last part before the sermon.', w: () => isReading(plan.items[cue]) && !moving },
   { s: '#hero', t: 'The words are on the screen', x: 'A long passage takes more than one slide. <b>Next slide</b> turns them.' },
@@ -2183,10 +2195,10 @@ $('say-form').onsubmit = e => { e.preventDefault(); const t = $('say-t').value.t
 let tvFirst = false, tvClick = 0; // a stream that dropped and came back is not a new start
 function tvWords() {
   const tv = ppt.stage.tv || {}, c = onScreen(), o = {}, up = c && ppt.show && !ppt.black && ppt.camera !== 'on', card = up && ppt.song === WEL;
-  if (tv.live && vm?.live && !vmErr && !testOn) o.live = true;
+  if (tv.live && vm?.live && !vmErr) o.live = true;
   const on = !!vm?.live && !vmErr, astray = up && ppt.total > 1 && ppt.focus === false && !document.hasFocus() && !mixFocus(); tvClick = astray ? tvClick || Date.now() : 0;
   if (waitLive() && !on) tvFirst = !(lastLive && Date.now() - lastLive < 2700000);
-  if (tv.golive && tvFirst && !testOn) { if (waitLive() && !on) o.cue = 'Starting the stream. One moment'; else if (on && Date.now() - liveSince < 12000) { o.cue = 'You\u2019re live'; o.go = true; } }
+  if (tv.golive && tvFirst) { if (waitLive() && !on) o.cue = 'Starting the stream. One moment'; else if (on && Date.now() - liveSince < 12000) { o.cue = 'You\u2019re live'; o.go = true; } }
   if (tv.clock && !pptErr && !(ppt.open && ppt.show && !ppt.black) && ppt.camera !== 'on' && !ppt.signs?.includes('projector')) o.clock = true;
   if (tv.click && tvClick && Date.now() - tvClick > 4000) o.warn = 'The clicker is not working';
   if (tv.mic && isSermon(plan.items[cue]) && ministerOff()) o.warn = 'Your mic is off';
@@ -2219,9 +2231,25 @@ function drawScreens() {
   const free = l.filter(s => !s.main && !roleOf(s.id)); $('sc-new').hidden = !(scr.ready && l.length > 3 && free.length); $('sc-new').textContent = `Screen ${free.map(s => s.n).join(' and ')} is not set yet. If the preacher\u2019s TV has its own cable now, choose it below.`;
   $('sc-say').textContent = scrSay(); $('sc-tv').hidden = !scr.stage; $('sc-tvl').innerHTML = Object.entries(TVP).map(([k, [t, x]]) => `<label><input type="checkbox" data-tv="${k}" ${scr.tv?.[k] ? 'checked' : ''}><b>${t}</b><small>${x}</small></label>`).join('');
 }
-async function openScreens() { scSay(''); try { scr = DASHBOARD_LIVE ? await call('GET', '/api/screens') : demoScr; drawScreens(); } catch (e) { scSay(e.message); } }
+// The Windows display settings: saved once they are right, and put back if someone changes them.
+let dsp = null, dspT = 0, dspSay = '';
+function drawDisp() {
+  const d = dsp || {}, w = d.wait > 0; $('sd-t').textContent = w ? `Do the screens look right? They change back in ${d.wait} seconds unless you press Keep these. ${dspSay}` : dspSay || (!d.saved ? 'Save them when every screen is right. Then one press puts them back if someone changes them.' : d.same ? `Saved ${new Date(d.saved).toLocaleString('en-US', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })}. The screens match.` : 'The screens are different from the ones that were saved.');
+  $('sd-save').hidden = w; $('sd-back').hidden = w || !d.saved || !!d.same; $('sd-back').className = 'key'; $('sd-keep').hidden = $('sd-undo').hidden = !w;
+}
+async function doDisp(x) {
+  if (!DASHBOARD_LIVE) { dspSay = 'At church, this saves how Windows has the screens set.'; return drawDisp(); }
+  if (x === 'back' && (vm?.live || cue >= 0)) { dspSay = 'A service is under way. End it first.'; return drawDisp(); }
+  for (const b of $('sc-disp').querySelectorAll('button')) b.disabled = true; dspSay = x === 'back' ? 'Changing the screens\u2026' : ''; drawDisp();
+  try { dsp = await call('POST', '/api/display', { do: x }); dspSay = dsp.say || (x === 'save' ? 'Saved.' : x === 'keep' ? 'Kept.' : ''); } catch (e) { dspSay = e.message; }
+  for (const b of $('sc-disp').querySelectorAll('button')) b.disabled = false; drawDisp(); openScreens(true); waitDisp();
+}
+function waitDisp() { clearTimeout(dspT); if (dsp?.wait > 0) dspT = setTimeout(async () => { try { const was = dsp.say; dsp = { ...await call('GET', '/api/display'), say: was }; if (!dsp.wait) { dspSay = 'They were not kept, so the screens went back.'; openScreens(true); } } catch {} drawDisp(); waitDisp(); }, 1000); }
+async function loadDisp() { dspSay = ''; if (DASHBOARD_LIVE) try { dsp = await call('GET', '/api/display'); } catch {} drawDisp(); waitDisp(); }
+for (const x of ['save', 'back', 'keep', 'undo']) $('sd-' + x).onclick = () => doDisp(x);
+async function openScreens(quiet) { if (quiet !== true) loadDisp(); scSay(''); try { scr = DASHBOARD_LIVE ? await call('GET', '/api/screens') : demoScr; drawScreens(); } catch (e) { scSay(e.message); } }
 async function saveScr(x) { const want = { ...scr, ...x }; if (!DASHBOARD_LIVE) { Object.assign(scr, x); return drawScreens(); } try { const { projector, hall, stage, tv } = want; scr = await call('POST', '/api/screens', { projector, hall, stage, tv }); scSay('Saved'); } catch (e) { scSay(e.message); } drawScreens(); }
-$('sc-look').onclick = openScreens; $('sc-tvl').onchange = e => { const k = e.target.dataset.tv; if (k) saveScr({ tv: { ...scr.tv, [k]: e.target.checked } }); };
+$('sc-look').onclick = () => openScreens(); $('sc-tvl').onchange = e => { const k = e.target.dataset.tv; if (k) saveScr({ tv: { ...scr.tv, [k]: e.target.checked } }); };
 $('sc-num').onclick = async () => { if (!DASHBOARD_LIVE) return scSay('Shows a number on every screen at church.'); try { await call('POST', '/api/screens/number', {}); scSay('Look at each screen now.'); } catch (e) { scSay(e.message); } };
 $('sc-rows').onchange = e => { const id = e.target.dataset.sc, k = e.target.value; if (!id) return; if ((vm?.live || cue >= 0)) { drawScreens(); return scSay('A service is under way. Finish it first.'); } const x = {}; for (const r of Object.keys(SCR)) if (scr[r] === id) x[r] = ''; if (k) { const other = scr[k], mine = roleOf(id); if (other && other !== id && mine) x[mine] = other; x[k] = id; } saveScr(x); };
 
@@ -2345,7 +2373,7 @@ async function demo(method, path, b) {
   if (path === '/api/camera') { D.cam = b.on ? 'on' : ''; return {}; }
   if (path === '/api/mixer') { if (method === 'POST') { D.mics[b.n].on = b.on; return {}; } return { set: true, ch: D.mics.map(c => ({ ...c })), rooms: Object.keys(D.rooms).filter(k => roomCfg(k).out).map(k => { const n = roomCfg(k).normal; return { ...D.rooms[k], normal: n, max: n == null ? 0 : n + 600 }; }), outs: [{ id: 'St/0', name: 'ST L' }, { id: 'Mix/0', name: 'Stage' }, { id: 'Mtrx/0', name: 'Hall' }] }; }
   if (path === '/api/mixer/mics') { for (const c of D.mics) if (b.on.includes(c.n)) c.on = true; else if (b.off.includes(c.n)) c.on = false; return {}; }
-  if (path === '/api/room') { const r = D.rooms[b.room], n = roomCfg(b.room).normal, x = b.do; if (x === 'on' || x === 'off') r.on = x === 'on'; const top = n == null ? 0 : n + 600, one = top - 1800; if (x === 'up') r.level = r.level < one ? one : Math.min(top, r.level + 200); if (x === 'down') r.level = r.level <= one ? -6000 : Math.max(one, r.level - 200); if (x === 'normal') r.level = n; return {}; }
+  if (path === '/api/room') { const r = D.rooms[b.room], n = roomCfg(b.room).normal, x = b.do; if (x === 'on' || x === 'off') r.on = x === 'on'; const top = n == null ? 0 : Math.min(1000, n + 600); if (x === 'up') r.level = Math.min(top, dialTo(dial(r.level) + .5)); if (x === 'down') r.level = dialTo(dial(r.level) - .5); if (x === 'normal') r.level = n; return {}; }
   if (path === '/api/precheck') { await new Promise(ok => setTimeout(ok, 900)); return { net: 'ok', disks: [{ name: 'C:', free: 212 }], battery: false, restart: false, screens: 3 }; }
   if (path === '/api/folder') throw Error('Opens the folder on the streaming PC.');
   if (path === '/api/media') { D.inputs.push({ title: b.name, vol: null }); return {}; }

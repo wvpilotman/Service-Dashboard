@@ -125,7 +125,7 @@ main .tick{display:flex;gap:12px;align-items:center;min-height:46px;cursor:point
   <div class="row"><button class="key" id="ab-copy">Copy for support</button><button id="ab-folder">Open the program folder</button><span id="ab-msg" role="status"></span></div>
   <details id="ab-hist"><summary>What changed in each version</summary><pre></pre></details>
 </main>
-<footer><span id="ver">Version 1.35.0</span></footer>
+<footer><span id="ver">Version 1.36.0</span></footer>
 <dialog id="rdlg" aria-labelledby="r-h"><h2 id="r-h">Total reset</h2>
   <p><b>This erases:</b></p><ul><li>All three service plans, ministers and their photos</li><li>System setup and every Stream setting</li><li>The YouTube connection and the Stream Deck links</li><li>Mixer names, normal levels and buttons</li><li>Which screen is which</li></ul>
   <p><b>This stays:</b> your songs folder, pictures, pamphlets, signs, vMix and the Service Dashboard program. You can bring your plans and settings back with Undo in Settings.</p>
@@ -140,7 +140,7 @@ main .tick{display:flex;gap:12px;align-items:center;min-height:46px;cursor:point
   <p id="s-err" role="alert"></p><div class="foot"><button class="quiet" id="s-rm" hidden>Remove it</button><span style="flex:1"></span><button id="s-no">Cancel</button><button class="key" id="s-yes">Add sermon</button></div></div>
   <div id="s-done" hidden><div class="big">&#10003;</div><h2 id="s-dt"></h2><p id="s-dd"></p><p>You are finished. Leave the dashboard open for whoever runs the stream.</p><div class="foot"><button id="s-more">Add another</button><button class="key" id="s-ok">Done</button></div></div></dialog>
 <dialog id="ndlg" aria-labelledby="n-h"><h2 id="n-h">What’s new</h2><p class="lead2" id="n-t"></p><div id="n-l"></div><div class="foot"><button class="key" id="n-ok">Got it</button></div></dialog>
-<dialog id="udlg" aria-labelledby="u-h"><h2 id="u-h"></h2><p id="u-t" role="status"></p><div id="u-l"></div><div id="u-bar" hidden><i></i></div><p id="u-e"></p><div class="foot"><button id="u-no">Not now</button><button class="key" id="u-yes">Update now</button></div></dialog>
+<dialog id="udlg" aria-labelledby="u-h"><h2 id="u-h"></h2><p id="u-t" role="status"></p><div id="u-l"></div><div id="u-bar" hidden><i></i></div><p id="u-e"></p><div class="foot"><button id="u-f" hidden>Open the setup file’s folder</button><button id="u-no">Not now</button><button class="key" id="u-yes">Update now</button></div></dialog>
 <dialog id="cdlg" aria-labelledby="c-h"><h2 id="c-h"></h2><p id="c-t"></p><div class="foot"><button id="c-no">Cancel</button><button class="key" id="c-yes"></button></div></dialog>
 <script>
 const DASHBOARD_LIVE = false; // the local helper switches this on when it serves the page
@@ -148,6 +148,7 @@ const STREAM_PREVIEW = '';
 const PAMPHLET_PREVIEW = '';
 const SIGNS_PREVIEW = '';
 const MIXER_PREVIEW = '';
+const POWERPOINT_PREVIEW = '';
 const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 let links = [], built = [], removing = false, status = ['', 'Checking'];
 const room = `<svg viewBox="0 0 320 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 0h320v96H0z" fill="#c9d1d4"/><path d="M0 0h320v12L160 5 0 12z" fill="#b98a56"/><path d="M0 50h320v46H0z" fill="#a39a92"/><path d="M0 76h320v20H0z" fill="#6b4a35"/><path d="M98 44h124v34H98z" fill="#3f7f86"/><path d="M110 78V58q50-18 100 0v20z" fill="#dcc39c"/><path d="M112 10h96v36h-96z" fill="#26485a" stroke="#39434a" stroke-width="2.5"/><path d="M112 36q24-6 48 0t48 0v10h-96z" fill="#25a9e0"/><path d="M151 17l17 9.500-17 9.500z" fill="#fff"/><path d="M150 56h3.500v20H150zM144.500 61h14.500v3.400h-14.500z" fill="#8a5a34"/><circle cx="190" cy="59" r="4" fill="#e3b594"/><path d="M183 78V70q0-6 7-6t7 6v8z" fill="#2f4a5c"/><path d="M186 69h17l-3 5h-2v6h-7v-6h-3z" fill="#94602f"/><path d="M34 24h13v26H34zM273 24h13v26h-13z" fill="#4aa9cf"/><path d="M-6 84h140v5H-6zM186 84h140v5H186z" fill="#8a6248"/></svg>`;
@@ -159,11 +160,12 @@ const tool = (k, name, tip, path) => `<a href="/${k === 'signtour' ? 'signs/tuto
 const SIGNS = () => `<li><a class="app" href="/signs" data-page="signs"><span class="art"><svg viewBox="0 0 320 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 0h320v96H0z" fill="#ffd44d"/><circle cx="262" cy="14" r="30" fill="#ff9d2e"/><path d="M0 74q80-16 160 0t160 0v22H0z" fill="#57a839"/><rect x="72" y="14" width="136" height="70" rx="6" fill="#13202a"/><rect x="78" y="20" width="124" height="58" rx="3" fill="#1f6b3b"/><path d="M92 38h72M92 52h96M92 64h54" stroke="#ffe27a" stroke-width="7" stroke-linecap="round"/><path d="M126 84h28v8h-28z" fill="#13202a"/></svg>${signsOn ? '<span class="pill ok">Showing</span>' : ''}</span><span class="tx"><b>Signs</b><span class="d">Slides on the hall TV and projector for VBS and events</span></span></a><div class="learn"><span>Learn it</span>${tool('signtour', (() => { try { return localStorage.getItem('signtour'); } catch {} })() ? 'Tutorial \u2713' : 'Tutorial', 'How to make and show signs', '<path d="M2 9l10-5 10 5-10 5zM6 11.500V16q6 4 12 0v-4.500M22 9v6"/>')}</div></li>`;
 let signsOn = false;
 const MIXER = `<li><a class="app" href="/mixer" data-page="mixer"><span class="art"><svg viewBox="0 0 320 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 0h320v96H0z" fill="#2b3f55"/><path d="M0 0h320v14H0z" fill="#223346"/><g stroke="#111c27" stroke-width="7" stroke-linecap="round"><path d="M72 24v56M116 24v56M160 24v56M204 24v56M248 24v56"/></g><g fill="#f2f5f6"><rect x="58" y="34" width="28" height="15" rx="4"/><rect x="102" y="50" width="28" height="15" rx="4"/><rect x="146" y="28" width="28" height="15" rx="4"/><rect x="190" y="58" width="28" height="15" rx="4"/></g><rect x="234" y="40" width="28" height="15" rx="4" fill="#38b0ea"/><g stroke="#13202a" stroke-width="2.500"><path d="M62 41.500h20M106 57.500h20M150 35.500h20M194 65.500h20M238 47.500h20"/></g><g fill="#4bb543"><circle cx="72" cy="8" r="4"/><circle cx="160" cy="8" r="4"/><circle cx="248" cy="8" r="4"/></g><g fill="#52677d"><circle cx="116" cy="8" r="4"/><circle cx="204" cy="8" r="4"/></g></svg></span><span class="tx"><b>Mixer</b><span class="d">Mics on and off, and how loud each room is</span></span></a></li>`;
+const POWERPOINT = `<li><a class="app" href="/powerpoint" data-page="powerpoint"><span class="art"><svg viewBox="0 0 320 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 0h320v96H0z" fill="#8f3f2b"/><path d="M0 78h320v18H0z" fill="#6d2d1e"/><rect x="60" y="14" width="124" height="70" rx="5" fill="#fff"/><path d="M76 32h60" stroke="#c5532f" stroke-width="8" stroke-linecap="round"/><path d="M76 50h92M76 64h70" stroke="#c9b3ab" stroke-width="6" stroke-linecap="round"/><rect x="198" y="14" width="62" height="35" rx="4" fill="#f3d9cf"/><path d="M198 62h62M198 76h44" stroke="#f3d9cf" stroke-width="5" stroke-linecap="round"/></svg></span><span class="tx"><b>PowerPoint</b><span class="d">Show any PowerPoint, with your notes and the next slide</span></span></a></li>`;
 const PAMPHLET = `<li><a class="app" href="/pamphlet" data-page="pamphlet"><span class="art"><svg viewBox="0 0 320 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 0h320v96H0z" fill="#1f5f86"/><g transform="translate(76 14) rotate(-4 84 45)"><path d="M0 6l56-6v92l-56 6z" fill="#e4eaed"/><path d="M56 0l56 6v92l-56-6z" fill="#fff"/><path d="M112 6l56-6v92l-56 6z" fill="#eef2f4"/><g stroke="#8b979d" stroke-width="3" stroke-linecap="round"><path d="M10 24l34-3M10 36l34-3M16 48l22-2M70 24l30 3M66 36l38 4M70 48l30 3M66 60l38 4"/></g><circle cx="140" cy="38" r="17" fill="none" stroke="#0c4f8f" stroke-width="6"/><path d="M130 40q5-4 10 0t10 0" stroke="#25a9e0" stroke-width="4" fill="none"/><path d="M126 70l28-3M130 79l20-2" stroke="#8b979d" stroke-width="3" stroke-linecap="round"/></g></svg></span><span class="tx"><b>Pamphlet</b><span class="d">The Sunday handout and the monthly duties schedule</span></span></a></li>`;
 function draw() {
   const card = (a, i) => `<li><a class="app" href="${esc(a.url)}" ${a.built ? '' : 'target="_blank" rel="noopener"'}><span class="art"><span class="mono" style="background:${tint(a.name)}" aria-hidden="true">${esc(a.name.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase())}</span></span><span class="tx"><b>${esc(a.name)}</b><span class="d">${esc(a.desc || (a.built ? '' : 'Opens in the browser'))}</span></span></a>${removing && !a.built ? `<button class="rm" data-rm="${i}">Remove</button>` : ''}</li>`;
   $('apps').innerHTML = `<li class="stream"><a class="app" id="stream" href="/stream"><span class="art">${room}<span class="pill ${status[0]}" id="pill">${esc(status[1])}</span></span><span class="tx"><b>Stream</b><span class="d">Run the service: projector, cameras, sound and YouTube</span></span></a><div class="learn"><span>Learn it</span>${tool('tutorial', done() ? 'Tutorial \u2713' : 'Tutorial', 'A guided pretend service', '<path d="M2 9l10-5 10 5-10 5zM6 11.500V16q6 4 12 0v-4.500M22 9v6"/>')}${tool('stream#test', 'Test', 'The real screens and cameras, without streaming', '<path d="M9 3h6M10 3v6L4.500 18.500A1.800 1.800 0 0 0 6 21h12a1.800 1.800 0 0 0 1.500-2.500L14 9V3M7.500 15h9"/>')}${tool('practice', 'Practice', 'A sandbox for trying things', '<circle cx="12" cy="12" r="9"/><path d="M10 8.500l6 3.500-6 3.500z"/>')}</div></li>` +
-    MIXER + PAMPHLET + SIGNS() +
+    POWERPOINT + MIXER + PAMPHLET + SIGNS() +
     built.map(a => card({ ...a, built: true })).join('') + links.map(card).join('');
   $('manage').hidden = !links.length; $('manage').textContent = removing ? 'Done' : 'Remove an app';
 }
@@ -276,8 +278,8 @@ $('apps').onclick = async e => {
 function openPage(pg, go = '') {
   if (pg === 'stream#test') return openPage('practice', 'test'); // only in the preview file, which carries Stream inside it
   document.querySelector('iframe')?.remove(); const f = document.createElement('iframe'); f.title = 'Stream'; f.name = go;
-  if (pg === 'pamphlet') f.title = 'Pamphlet'; if (pg === 'signs') f.title = 'Signs'; if (pg === 'mixer') f.title = 'Mixer';
-  f.srcdoc = new TextDecoder().decode(Uint8Array.from(atob(pg === 'mixer' ? MIXER_PREVIEW : pg === 'pamphlet' ? PAMPHLET_PREVIEW : /^sign/.test(pg) ? SIGNS_PREVIEW : STREAM_PREVIEW), c => c.charCodeAt(0))).replace("const PAGE = 'practice'", () => `const PAGE = '${pg}'`); document.body.append(f);
+  if (pg === 'pamphlet') f.title = 'Pamphlet'; if (pg === 'signs') f.title = 'Signs'; if (pg === 'mixer') f.title = 'Mixer'; if (pg === 'powerpoint') f.title = 'PowerPoint';
+  f.srcdoc = new TextDecoder().decode(Uint8Array.from(atob(pg === 'mixer' ? MIXER_PREVIEW : pg === 'powerpoint' ? POWERPOINT_PREVIEW : pg === 'pamphlet' ? PAMPHLET_PREVIEW : /^sign/.test(pg) ? SIGNS_PREVIEW : STREAM_PREVIEW), c => c.charCodeAt(0))).replace("const PAGE = 'practice'", () => `const PAGE = '${pg}'`); document.body.append(f);
 }
 addEventListener('message', e => { if (e.data === 'apps') { document.querySelector('iframe')?.remove(); draw(); } else if (/^again:(practice|tutorial|signs|signtour)$/.test(e.data) && STREAM_PREVIEW) openPage(e.data.slice(6)); });
 /* ---------- about ---------- */
@@ -310,29 +312,30 @@ async function openSettings(msg) {
 }
 // A service that is under way must not lose its plan.
 const busy = () => { try { const [c, t] = JSON.parse(localStorage.getItem('cue') || '[-1,0]'); return DASHBOARD_LIVE && c >= 0 && Date.now() - t < 3 * 3600e3; } catch { return false; } };
-const BUSY = 'A service is under way. Finish it in Stream first.';
+const BUSY = 'A service is under way. In Stream, press End service first.';
 function sure(title, text, yes) { $('c-h').textContent = title; $('c-t').textContent = text; $('c-yes').textContent = yes; $('cdlg').showModal(); return new Promise(r => { let a = false; $('c-yes').onclick = () => { a = true; $('cdlg').close(); }; $('c-no').onclick = () => $('cdlg').close(); $('cdlg').onclose = () => r(a); }); }
 /* ---------- updates: looks on GitHub, installs only when someone presses Update ---------- */
 let upd = null, upWork = false; const wait = ms => new Promise(r => setTimeout(r, ms));
 function drawUpd() {
   const u = upd; if (!u) return; const has = !!u.next;
   $('up-n').hidden = !has || u.quiet; $('up-n').textContent = has ? `Version ${u.next} is ready` : '';
-  $('up-t').textContent = u.failed || (u.state === 'checking' ? 'Checking…' : u.why || (has ? `Version ${u.next} is ready. You have ${u.version}.` : u.checked ? `You have the newest version, ${u.version}.` : `You have version ${u.version}. It looks for a newer one by itself.`));
+  $('up-t').textContent = u.failed || (u.state === 'checking' ? 'Checking…' : (u.why ? u.why + (u.err ? ` (${u.err})` : '') : '') || (has ? `Version ${u.next} is ready. You have ${u.version}.` : u.checked ? `You have the newest version, ${u.version}.` : `You have version ${u.version}. It looks for a newer one by itself.`));
   $('up-g').hidden = !has; $('up-c').hidden = has; $('up-c').disabled = u.state === 'checking';
   $('up-bw').hidden = !u.back; $('up-bt').textContent = u.back ? `Puts version ${u.back} back if ${u.version} gives you trouble. Your plans and settings stay.` : '';
 }
 async function askUpd(b) { upd = await call(b ? 'POST' : 'GET', '/api/update', b); drawUpd(); return upd; }
 async function lookUpd(auto) { try { await askUpd({ do: 'check', auto }); for (let i = 0; i < 45 && upd.state === 'checking'; i++) { await wait(900); await askUpd(); } } catch (e) { if (!auto) $('up-t').textContent = e.message; } }
+$('u-f').onclick = () => call('POST', '/api/folder', { which: 'updates' }).catch(e => { $('u-e').textContent = e.message; });
 function uSay(h, t, err) { $('u-h').textContent = h; $('u-t').textContent = t; $('u-e').textContent = err || ''; }
 function openUpd() {
-  if (busy()) return say(BUSY), view('settings'); uSay(`Update to version ${upd.next}?`, 'It takes about a minute. The dashboard closes and opens again by itself, and your plans, songs and settings stay.');
+  if (busy()) return say(BUSY), view('settings'); $('u-f').hidden = true; uSay(`Update to version ${upd.next}?`, 'It takes about a minute. The dashboard closes and opens again by itself, and your plans, songs and settings stay.');
   $('u-l').innerHTML = newsOf(upd.notes).filter(x => vnum(x.v) > vnum(upd.version)).map((x, i, a) => (a.length > 1 ? `<h3>Version ${esc(x.v)}</h3>` : '') + `<ul>${x.items.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`).join('');
   $('u-l').hidden = false; $('u-bar').hidden = true; $('u-yes').hidden = $('u-no').hidden = false; $('udlg').showModal();
 }
 async function runSetup(to) { // the window stays up to say so until the new version closes it
   $('u-l').hidden = true; $('u-bar').hidden = true; $('u-yes').hidden = $('u-no').hidden = true; uSay(`Changing to version ${to}`, 'The dashboard will close and open again. Leave the PC on.'); if (!$('udlg').open) $('udlg').showModal();
   let gone = false; for (let i = 0; i < 100; i++) { await wait(1500); let done = false; try { const r = await fetch('/api/update', { cache: 'no-store', signal: AbortSignal.timeout(3000) }); done = r.ok ? (await r.json()).version === to : r.status === 401 || r.status === 403; } catch { gone = true; } if (done) { dispatchEvent(new Event('retired')); uSay('Finished', 'It opened in a new window, so you can close this one.'); return void window.close(); } if (!gone && i > 40) break; }
-  uSay(gone ? 'It has not opened again' : 'The update did not start', gone ? 'Open Service Dashboard from its icon on the desktop.' : 'Nothing was changed. Norton may have stopped it. Try again, or download the setup file and run it by hand.'); $('u-no').hidden = gone;
+  uSay(gone ? 'It has not opened again' : 'The update did not start', gone ? 'Open Service Dashboard from its icon on the desktop.' : 'Nothing was changed. Norton may have stopped it. Press the button below, then double-click the newest Service Dashboard Setup.'); $('u-f').hidden = gone; $('u-no').hidden = gone;
 }
 $('u-yes').onclick = async () => {
   if (upWork) return; upWork = true; $('u-yes').disabled = $('u-no').disabled = true; $('u-e').textContent = '';
@@ -340,7 +343,7 @@ $('u-yes').onclick = async () => {
     await askUpd({ do: 'get' }); $('u-l').hidden = true; $('u-bar').hidden = false;
     while (upd.state === 'getting') { uSay(`Getting version ${upd.next}`, `${upd.percent}% of ${upd.mb} MB`); $('u-bar').firstChild.style.width = upd.percent + '%'; await wait(600); await askUpd(); }
     if (upd.state !== 'ready') throw Error(upd.why || 'That did not work. Try again.'); await askUpd({ do: 'install' }); await runSetup(upd.next);
-  } catch (e) { $('u-e').textContent = e.message; $('u-bar').hidden = true; } finally { upWork = false; $('u-yes').disabled = $('u-no').disabled = false; }
+  } catch (e) { $('u-e').textContent = e.message + (upd?.err ? ` (${upd.err})` : ''); $('u-bar').hidden = true; $('u-f').hidden = !upd?.file; } finally { upWork = false; $('u-yes').disabled = $('u-no').disabled = false; }
 };
 $('u-no').onclick = () => $('udlg').close(); $('udlg').oncancel = e => { if (upWork || $('u-no').hidden) e.preventDefault(); };
 $('up-n').onclick = $('up-g').onclick = openUpd; $('up-c').onclick = () => DASHBOARD_LIVE ? lookUpd() : ($('up-t').textContent = 'You have the newest version.');
@@ -433,7 +436,7 @@ $('manage').onclick = () => { removing = !removing; draw(); };
   $('demo').hidden = DASHBOARD_LIVE; hello(); draw();
   if (DASHBOARD_LIVE) try { const a = await call('GET', '/api/apps'); links = a.links || []; built = a.built || []; draw(); } catch {}
   if (location.hash === '#settings') { history.replaceState(null, '', location.pathname); openSettings(); } else $('stream').focus({ preventScroll: true });
-  check(); setInterval(check, 5000); setInterval(hello, 1000); loadSermons(); if (DASHBOARD_LIVE) { showNews(); boot(); setTimeout(() => lookUpd(true), 8000); setInterval(() => lookUpd(true), 3600e3); }
+  check(); setInterval(check, 5000); setInterval(hello, 1000); loadSermons(); if (DASHBOARD_LIVE) { showNews(); boot(); setTimeout(() => lookUpd(true), 8000); setInterval(() => lookUpd(true), 900e3); addEventListener('focus', () => { if (!upWork && upd?.state !== 'checking') lookUpd(true); }); }
 })();
 </script>
 </body>
