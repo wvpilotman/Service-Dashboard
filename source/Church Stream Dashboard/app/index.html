@@ -564,7 +564,7 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
 
 <div class="page" id="p-screens">
   <p id="sc-msg" role="status"></p>
-  <section class="block"><h3>Which screen is which</h3><p class="lead2">1 is this PC, <span id="sc-say">2 is the projector and the preacher's TV, and 3 is the hall TV</span>. To check, press the button and look around. A number shows on every screen for a few seconds.</p><div id="sc-map"></div><div class="row"><button class="key" id="sc-num">Show the numbers</button><button id="sc-look">Look again</button></div><p id="sc-new" class="scnew" hidden></p><div id="sc-rows"></div><div id="sc-tv" hidden><h3>On the preacher’s TV</h3><p class="lead2">It always shows what the projector shows, the time, and any alert you send.</p><div id="sc-tvl"></div></div></section>
+  <section class="block"><h3>Which screen is which</h3><p class="lead2"><span id="sc-say"></span> To check, press the button and look around. A number shows on every screen for a few seconds.</p><div id="sc-map"></div><div class="row"><button class="key" id="sc-num">Show the numbers</button><button id="sc-look">Look again</button></div><p id="sc-new" class="scnew" hidden></p><div id="sc-rows"></div><div id="sc-tv" hidden><h3>On the preacher’s TV</h3><p class="lead2">It always shows what the projector shows, the time, and any alert you send.</p><div id="sc-tvl"></div></div></section>
 </div>
 
 <div class="page" id="p-mixer"></div>
@@ -623,7 +623,7 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
   <details class="sec" name="sec"><summary>Stream Deck</summary><div><p class="soft">For each button, add a Website action in the Stream Deck app, paste its link, and turn on the background request option. Button pictures are in the Stream Deck buttons folder. Keep this dashboard open and visible.</p>
     <ul class="flist" id="o-deck"></ul></div></details>
   <details class="sec" name="sec"><summary>Keyboard</summary><div><p class="soft">Space, right arrow or Page Down: next slide. Left arrow or Page Up: back. N: next part. B: blank the projector.</p></div></details>
-  <div class="foot"><span id="ver">Version 1.34.2</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
+  <div class="foot"><span id="ver">Version 1.35.0</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
 </form></dialog>
 <dialog id="ckdlg" aria-labelledby="ck-h"><h2 id="ck-h"></h2><ul class="ytests" id="ck-l"></ul><div id="ck-cams"></div><div class="foot"><button id="ck-again">Check again</button><button class="key" id="ck-done">Done</button></div></dialog>
 <dialog id="testdlg" aria-labelledby="test-h"><h2 id="test-h">Start test mode?</h2><p>Run a whole service with the real projector, hall TV, cameras, sound and PowerPoints. <b>Nothing is streamed or recorded.</b> The Go live button only pretends.</p><p class="soft">When you end the test, the service order starts over. It also ends if you close the dashboard, or after three hours.</p><p id="test-err" role="alert" class="missing"></p><div class="foot"><button id="test-no">Cancel</button><button class="key" id="test-yes">Start test mode</button></div></dialog>
@@ -2149,7 +2149,7 @@ const TOUR = [
   { s: '#b-bap', t: 'Back to the service', x: 'Press it again. The recording stops, and the slide that was up is still there.', w: () => !bapOn() },
   { s: partBtn(c => /closing prayer/i.test(c.title)), t: 'The closing prayer', x: 'Tap <b>Closing Prayer</b>. You stay live through it.', w: () => /closing prayer/i.test(plan.items[cue]?.title) && !moving },
   { s: '#next', t: 'End the stream', x: 'After the amen, press this. It asks first, so press it twice. YouTube keeps the video by itself.', w: () => !vm?.live },
-  { s: 'nav [data-go=screens]', t: 'Screens', x: 'Which screen is the projector and which is the hall TV. It is already set, so you only check it once.' },
+  { s: 'nav [data-go=screens]', t: 'Screens', x: 'Which screen is the projector, the preacher\u2019s TV and the hall TV. It is already set, so you only check it once.' },
   { t: 'You ran a service', x: 'Next, open Practice. Run one on your own, then press <b>Make something go wrong</b> and see how fast you can fix it.', end: 1 }
 ];
 function tourGo(i) {
@@ -2206,17 +2206,18 @@ async function tellTv() { // sends only what changed, and says it is still here 
 
 /* ---------- screens: the same page as in Settings on the home screen ---------- */
 const SCR = { projector: 'Projector and preacher\u2019s TV', hall: 'Fellowship hall TV', stage: 'Preacher\u2019s TV' }; // the last one is offered only when a fourth screen is connected
-const scrName = k => k === 'projector' && scr.stage ? 'Projector' : SCR[k] || '', roles = () => Object.keys(SCR).filter(k => k !== 'stage' || scr.stage || scr.ready && scr.list.length > 3);
+const scrName = k => k === 'projector' && (scr.stage || scr.ready && scr.list.length > 3) ? 'Projector' : SCR[k] || '', roles = () => Object.keys(SCR).filter(k => k !== 'stage' || scr.stage || scr.ready && scr.list.length > 3);
 const TVP = { live: ['LIVE light', 'A red LIVE sign while the service is streaming.'], words: ['Scripture in large print', 'During the scripture reading.'], mic: ['Mic warning', 'Flashes if the minister\u2019s mic is off during the sermon.'], golive: ['When to begin', 'Says when the stream is starting, then \u201cYou\u2019re live\u201d.'], click: ['Clicker warning', 'Flashes if the clicker is not reaching the slides.'], clock: ['Clock only', 'The time fills the screen while the projector is blank.'], serving: ['Who is serving', 'Before the service starts.'], list: ['Announcements in large print', 'During the announcements.'], next: ['What comes next', 'The next part of the service, beside the clock.'], peek: ['The next slide', 'Beside the current one, during the sermon.'] };
 let scr = null; const scSay = t => { $('sc-msg').textContent = t || ''; };
-const demoScr = { list: [[1, 0, true], [2, 1920], [3, 3840]].map(([n, l, main]) => ({ n, id: 'd' + n, main: !!main, l, t: 0, w: 1920, h: 1080 })), projector: 'd2', hall: 'd3' };
+const demoScr = { list: [[1, 1920, 0], [2, 3840, 0, 2], [3, 0, 1], [4, 7680, 0]].map(([n, l, main, k = 1]) => ({ n, id: 'd' + n, main: !!main, l, t: k > 1 ? 0 : 540, w: 1920 * k, h: 1080 * k })), projector: 'd1', stage: 'd2', hall: 'd4', ready: true, tv: { live: true, words: true, mic: true, golive: true, click: true, clock: true } };
 const roleOf = id => Object.keys(SCR).find(k => scr[k] === id) || '';
+const scrSay = () => { const w = scr.list.filter(s => !s.main && roleOf(s.id)).map(s => `${s.n} is the ${scrName(roleOf(s.id)).replace(/^P/, 'p').replace('Fellowship hall', 'hall')}`), d = scr.list.find(s => s.main); return `Screen ${d?.n || 1} is this PC${w.length ? w.map((t, i) => (i === w.length - 1 ? (i ? ', and ' : ' and ') : ', ') + t).join('') : ''}.`; };
 function drawScreens() {
   const l = scr.list, x0 = Math.min(...l.map(s => s.l)), y0 = Math.min(...l.map(s => s.t)), W = Math.max(...l.map(s => s.l + s.w)) - x0, H = Math.max(...l.map(s => s.t + s.h)) - y0, pc = n => (n * 100).toFixed(2) + '%';
   $('sc-map').style.aspectRatio = `${W}/${H}`; $('sc-map').innerHTML = l.map(s => `<div style="left:${pc((s.l - x0) / W)};top:${pc((s.t - y0) / H)};width:${pc(s.w / W)};height:${pc(s.h / H)}"><i><b>${s.n}</b><span>${s.main ? 'This desk' : scrName(roleOf(s.id))}</span></i></div>`).join('');
   $('sc-rows').innerHTML = l.filter(s => !s.main).map(s => `<div class="srow"><div><b>Screen ${s.n}</b><p>${s.w} by ${s.h}</p></div><select data-sc="${esc(s.id)}" aria-label="Screen ${s.n}"><option value="">Not set</option>${roles().map(k => `<option value="${k}" ${roleOf(s.id) === k ? 'selected' : ''}>${scrName(k)}</option>`).join('')}</select></div>`).join('') || '<p class="lead2">Only this desk\u2019s screen is connected.</p>';
   const free = l.filter(s => !s.main && !roleOf(s.id)); $('sc-new').hidden = !(scr.ready && l.length > 3 && free.length); $('sc-new').textContent = `Screen ${free.map(s => s.n).join(' and ')} is not set yet. If the preacher\u2019s TV has its own cable now, choose it below.`;
-  $('sc-say').textContent = scr.stage ? '2 is the projector, 3 is the hall TV, and 4 is the preacher\u2019s TV' : '2 is the projector and the preacher\u2019s TV, and 3 is the hall TV'; $('sc-tv').hidden = !scr.stage; $('sc-tvl').innerHTML = Object.entries(TVP).map(([k, [t, x]]) => `<label><input type="checkbox" data-tv="${k}" ${scr.tv?.[k] ? 'checked' : ''}><b>${t}</b><small>${x}</small></label>`).join('');
+  $('sc-say').textContent = scrSay(); $('sc-tv').hidden = !scr.stage; $('sc-tvl').innerHTML = Object.entries(TVP).map(([k, [t, x]]) => `<label><input type="checkbox" data-tv="${k}" ${scr.tv?.[k] ? 'checked' : ''}><b>${t}</b><small>${x}</small></label>`).join('');
 }
 async function openScreens() { scSay(''); try { scr = DASHBOARD_LIVE ? await call('GET', '/api/screens') : demoScr; drawScreens(); } catch (e) { scSay(e.message); } }
 async function saveScr(x) { const want = { ...scr, ...x }; if (!DASHBOARD_LIVE) { Object.assign(scr, x); return drawScreens(); } try { const { projector, hall, stage, tv } = want; scr = await call('POST', '/api/screens', { projector, hall, stage, tv }); scSay('Saved'); } catch (e) { scSay(e.message); } drawScreens(); }
@@ -2339,6 +2340,7 @@ async function demo(method, path, b) {
   if (/^\/api\/welcome/.test(path)) { const n = +(path.match(/page=(\d+)/) || [])[1] || 1; demoWelcome.length = n - 1; demoWelcome.push(shown.toDataURL('image/jpeg', .85)); return {}; }
   if (/^\/api\/verse/.test(path)) { const q = new URLSearchParams(path.split('?')[1]); if (!/^1 tim\w* 6:15.16$/i.test(q.get('ref'))) throw Error('This preview only has the words for 1 Timothy 6:15-16. On the church PC it finds any passage.'); return { text: !/^(kjv|ylt|asv)$/.test(q.get('v')) ? '15 which the blessed and only Sovereign One\u2014the King of kings and Lord of lords\u2014will bring about in His own time.\n16 He alone is immortal and dwells in unapproachable light. No one has ever seen Him, nor can anyone see Him. To Him be honor and eternal dominion! Amen.' : '15 Which in his times he shall shew, who is the blessed and only Potentate, the King of kings, and Lord of lords;\n16 Who only hath immortality, dwelling in the light which no man can approach unto; whom no man hath seen, nor can see: to whom be honour and power everlasting. Amen.' }; }
   if (path === '/api/screens') return {};
+  if (path === '/api/stage/alert') { D.say = b.text || ''; clearTimeout(D.sayT); if (b.secs) D.sayT = setTimeout(() => D.say = '', b.secs * 1000); return {}; }
   if (path === '/api/youtube') { if (b?.action === 'watch') { D.watch = 1; D.peak = 0; } if (b?.action === 'unwatch') D.watch = 0; const vw = D.watch ? 34 + Math.round(6 * Math.sin(Date.now() / 9000)) : 0; D.peak = Math.max(D.peak || 0, vw); if (b?.action === 'name') { D.yt = 'working'; setTimeout(() => D.yt = 'done', 4000); } return { watching: !!D.watch, stats: D.watch ? { viewers: vw, peak: D.peak, likes: '7', views: '58', health: D.bad ? 'bad' : 'good', age: 3 } : null, key: true, connected: true, channel: 'George Street Church of Christ', status: D.yt || '', why: '' }; }
   if (path === '/api/camera') { D.cam = b.on ? 'on' : ''; return {}; }
   if (path === '/api/mixer') { if (method === 'POST') { D.mics[b.n].on = b.on; return {}; } return { set: true, ch: D.mics.map(c => ({ ...c })), rooms: Object.keys(D.rooms).filter(k => roomCfg(k).out).map(k => { const n = roomCfg(k).normal; return { ...D.rooms[k], normal: n, max: n == null ? 0 : n + 600 }; }), outs: [{ id: 'St/0', name: 'ST L' }, { id: 'Mix/0', name: 'Stage' }, { id: 'Mtrx/0', name: 'Hall' }] }; }
@@ -2360,7 +2362,7 @@ async function demo(method, path, b) {
       if (x === 'stop') { D.show = D.black = false; if (D.song) { D.song = ''; D.slide = D.back; D.gen++; } }
       return {};
     }
-    return { camera: D.cam || '', cameraWhy: '', open: true, show: D.show, slide: D.slide, total: s.length, last: D.show && D.slide === s.length, focus: true, name: D.song || demoDeck(), song: D.song, message: demoDeck(), messagePath: demoDeck(), title: s[D.slide - 1][0], notes: s[D.slide - 1][1], nextTitle: s[D.slide]?.[0] || '', black: D.black, gen: D.gen };
+    return { camera: D.cam || '', cameraWhy: '', open: true, show: D.show, slide: D.slide, total: s.length, last: D.show && D.slide === s.length, focus: true, name: D.song || demoDeck(), song: D.song, message: demoDeck(), messagePath: demoDeck(), title: s[D.slide - 1][0], notes: s[D.slide - 1][1], nextTitle: s[D.slide]?.[0] || '', black: D.black, gen: D.gen, stage: { on: true, say: D.say || '', why: '', tv: {} } };
   }
   if (method === 'POST') {
     const n = b.Input ? +b.Input : 0, i = D.inputs[n - 1];

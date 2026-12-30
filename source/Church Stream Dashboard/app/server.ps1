@@ -4,7 +4,7 @@
 param([int]$Port = 8770, [switch]$NoBrowser, [switch]$Resume)
 
 $ErrorActionPreference = 'Stop'
-$Version   = '1.34.2'
+$Version   = '1.35.0'
 $AppDir    = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root      = Split-Path -Parent $AppDir
 $SlidesDir = Join-Path $Root 'Slides'
@@ -1159,13 +1159,13 @@ function Get-Verses([string]$version, [string]$ref) {
 }
 
 # ---------- Which screen is which ----------
-# Kept apart from the plans because it belongs to this PC. The church has three: 1 is this desk,
-# 2 is the projector (the preacher's TV is wired to it and always shows the same), 3 is the hall TV.
-# If the preacher's TV gets its own cable it becomes 'stage'. Until one is chosen, nothing here runs.
+# Kept apart from the plans because it belongs to this PC. The church has four, by Windows' numbers:
+# 3 is this desk, 1 is the projector, 2 is the preacher's TV ('stage') and 4 is the hall TV.
+# With only two besides the desk, the preacher's TV is wired to the projector and nothing extra runs.
 $ScreenFile = Join-Path $AppDir 'screens.json'
 $StageExe = Join-Path $Root 'Service Dashboard.exe'
 $script:ScreenSet = @{ projector = ''; hall = ''; stage = ''; auto = $false; tv = @{} }
-$TvReady = $false # the preacher's own TV is written but not in use: this one switch turns all of it on
+$TvReady = $true # turns the preacher's own TV on or off everywhere
 $TvParts = [ordered]@{ live = $true; words = $true; mic = $true; golive = $true; click = $true; clock = $true; serving = $false; list = $false; next = $false; peek = $false }
 $StageFile = Join-Path $AppDir 'stage.txt'
 $script:Tv = @{ proc = $null; key = ''; looked = [DateTime]::MinValue; opened = [DateTime]::MinValue; fails = 0; say = ''; until = [DateTime]::MaxValue; words = @{}; heard = [DateTime]::MinValue; wrote = ''; why = '' }
@@ -1185,15 +1185,21 @@ function Read-ScreenSet {
 function Save-ScreenSet($new) {
   Write-Whole $ScreenFile (ConvertTo-Json @{ projector = $new.projector; hall = $new.hall; stage = [string]$new.stage; auto = ($new.auto -eq $true); tv = $(if ($new.tv) { $new.tv } else { $script:ScreenSet.tv }) } -Compress); Read-ScreenSet; $script:HallAt = [DateTime]::MinValue
 }
-# This desk is 1. The others follow Windows' own numbers.
+# The same order as Windows' own numbers, so they match the ones in Windows Settings.
 function Get-ScreenList {
-  $n = 0; $list = @(Get-Screens | Sort-Object { -not $_.main }, { if ($_.name -match '(\d+)\D*$') { [int]$Matches[1] } else { 99 } } | ForEach-Object { $n++; @{ n = $n; id = $_.id; main = $_.main; l = $_.l; t = $_.t; w = $_.r - $_.l; h = $_.b - $_.t; linked = $_.linked; name = $_.name } })
+  $n = 0; $list = @(Get-Screens | Sort-Object { if ($_.name -match '(\d+)\D*$') { [int]$Matches[1] } else { 99 } } | ForEach-Object { $n++; @{ n = $n; id = $_.id; main = $_.main; l = $_.l; t = $_.t; w = $_.r - $_.l; h = $_.b - $_.t; linked = $_.linked; name = $_.name } })
   return $list
 }
-# What was chosen, or else the church's usual order when all three screens are there. The usual order
-# is written down, so connecting a fourth screen later does not lose it.
+# What was chosen, or else the church's usual order: projector, preacher's TV, hall TV. It is written
+# down once, so a screen that is off or unplugged later does not move the others.
 function Get-Roles {
   $s = $script:ScreenSet
+  if ($TvReady -and -not $s.stage) { # the preacher's TV has just been given its own cable
+    $x = @(Get-ScreenList | Where-Object { -not $_.main } | ForEach-Object { $_.id })
+    if ($x.Count -eq 3 -and ($s.auto -or $x -notcontains $s.projector -or $x -notcontains $s.hall)) {
+      try { Save-ScreenSet @{ projector = $x[0]; stage = $x[1]; hall = $x[2]; auto = $false; tv = $s.tv }; return $script:ScreenSet } catch { }
+    }
+  }
   if (-not $s.auto -and ($s.projector -or $s.hall -or $s.stage)) {
     # A changed cable or splitter can give a screen a new name. When only one can be missing and only one is spare, that is it.
     if ($s.projector -and $s.hall -and -not $s.stage) {

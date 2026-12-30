@@ -1,6 +1,15 @@
 SERVICE DASHBOARD - VERSION HISTORY
 Built by Blue Ridge Communications
 
+VERSION 1.35.0 - December 30, 2026
+  - The preacher's TV now has its own screen. It shows what is on the projector with the time
+    under it, a LIVE sign while streaming, and large print for the scripture.
+  - Alert preacher, above the slide picture in Stream, flashes a message on his TV. It also
+    warns him by itself if his mic is off or the clicker stops working.
+  - The four screens are matched by themselves. Check them once: in Stream, open Screens and
+    press Show the numbers. The numbers now match the ones in Windows.
+  - In vMix, set the full screen output to the hall TV, and Desktop Capture to the projector.
+
 VERSION 1.34.2 - December 30, 2026
   - The Bugs and ideas sheet is simpler: check Bug or Idea, and write it down.
 
