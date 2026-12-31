@@ -1,5 +1,6 @@
 // Service Dashboard.exe - starts the local helper, which opens the home screen.
 //   (nothing)   start, or reopen the window if it is already running; stays to restart the helper if it crashes
+//   /startup    the same, right after signing in to Windows: full screen, with vMix behind it
 //   /running    exit 0 if it is running, 1 if not
 //   /live       exit 1 if it is streaming now, 0 if not
 //   /stop       ask it to close, exit 0 once it has
@@ -69,16 +70,19 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE p, PWSTR args, int show) {
   swprintf(script, MAX_PATH + 32, L"%ls\\app\\server.ps1", dir);
   if (GetFileAttributesW(script) == INVALID_FILE_ATTRIBUTES) return fail(L"Part of the software is missing. Run the Service Dashboard setup again.");
   GetSystemDirectoryW(sys, MAX_PATH);
+  // Only one starts the helper, and keeps this until it closes. Any other waits until that one is up, then only brings its window forward.
+  HANDLE one = CreateMutexW(NULL, TRUE, L"ServiceDashboardOpen"); int second = GetLastError() == ERROR_ALREADY_EXISTS;
+  for (int i = 0; second && i < 150 && ask(L"GET", L"/api/hello") != 200; i++) { DWORD w = WaitForSingleObject(one, 700); if (w == WAIT_OBJECT_0 || w == WAIT_ABANDONED) second = 0; }
   // Stays in the background while the helper runs. If the helper ever stops by itself, it is started
   // again with the same key, so the window that is open carries on where it was.
   for (int again = 0;; again++) {
-    swprintf(cmd, 1400, L"\"%ls\\WindowsPowerShell\\v1.0\\powershell.exe\" -NoProfile -ExecutionPolicy Bypass -STA -File \"%ls\"%ls", sys, script, again ? L" -Resume" : L"");
+    swprintf(cmd, 1400, L"\"%ls\\WindowsPowerShell\\v1.0\\powershell.exe\" -NoProfile -ExecutionPolicy Bypass -STA -File \"%ls\"%ls", sys, script, again ? L" -Resume" : wcsstr(args, L"/startup") ? L" -Startup" : L"");
     STARTUPINFOW si = { sizeof si }; PROCESS_INFORMATION pi; DWORD code = 0, began = GetTickCount();
     wchar_t title[] = L"Service Dashboard helper"; si.lpTitle = title; si.dwFlags = STARTF_USESHOWWINDOW; si.wShowWindow = SW_SHOWMINNOACTIVE;
     if (!CreateProcessW(NULL, cmd, NULL, NULL, FALSE, CREATE_NEW_CONSOLE, NULL, dir, &si, &pi)) return fail(L"Windows could not start the software. Restart the PC and try again.");
     WaitForSingleObject(pi.hProcess, INFINITE); GetExitCodeProcess(pi.hProcess, &code);
     CloseHandle(pi.hThread); CloseHandle(pi.hProcess);
-    if (!code) return 0;
+    if (!code || second) return 0;
     if (GetTickCount() - began < 12000 || again >= 20) return fail(L"The software started and then stopped.\n\nTo see why, open \"Start Dashboard\" in the George Street folder and send a photo of the message to Blue Ridge Communications.");
     Sleep(400);
   }

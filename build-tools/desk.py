@@ -17,7 +17,7 @@ rows=lambda h,r:f'<h2>{h}</h2><table>'+''.join(f'<tr><td>{a}</td><td>{b}</td></t
 a=side('Running a service','Side 1',
  ph('Minister',[li(f'Open Service Dashboard and press {B("Add a sermon")}'),li(f'Pick the PowerPoint, type the name, press {B("Add sermon")}'),li('Leave the dashboard open')],'mn')
 +ph('Before',[li('Turn on the projector, hall TV and mixer'),li(f'Open {B("vMix")} and wait for the cameras'),li(f'Open {B("Stream")}, press {B("Set it up")} and answer the questions'),li(f'20 minutes before, press {B("Check everything")}')])
-+ph('During',[li('Press the <b>big button at the bottom</b> for each new part'),li(f'Press {B("Next slide")} during songs. The clicker moves the sermon'),li(f'<b>After the welcome slide</b>, press it twice to {R("go live")}','live'),li(f'<b>After the closing prayer</b>, press it twice to {R("end the stream")}','live')])
++ph('During',[li('Press the <b>big button at the bottom</b> for each new part'),li(f'Press {B("Next slide")} during songs. The clicker moves the sermon. Test it in Check everything'),li(f'<b>After the welcome slide</b>, press it twice to {R("go live")}','live'),li(f'<b>After the closing prayer</b>, press it twice to {R("end the stream")}','live')])
 +ph('After',[li(f'When it ends, press {B("Go to the home screen")}'),li('Mics in their chargers, projector off')])
 +'<p class="note">Sunday morning and evening are streamed. Wednesday is not.</p>')
 b=side('Changes and problems','Side 2',

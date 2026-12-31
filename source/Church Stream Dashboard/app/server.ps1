@@ -1,10 +1,10 @@
 # Church Stream Dashboard - local helper.
 # Serves the dashboard to this PC only and passes commands to vMix, PowerPoint and the mixer.
 # Works with the Windows PowerShell 5.1 that ships with Windows 10 and 11.
-param([int]$Port = 8770, [switch]$NoBrowser, [switch]$Resume)
+param([int]$Port = 8770, [switch]$NoBrowser, [switch]$Resume, [switch]$Startup)
 
 $ErrorActionPreference = 'Stop'
-$Version   = '1.40.1'
+$Version   = '1.41.0'
 $AppDir    = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root      = Split-Path -Parent $AppDir
 $SlidesDir = Join-Path $Root 'Slides'
@@ -240,7 +240,7 @@ function Get-DashWindow {
   for ($i = 0; $i -lt 200; $i++) { # front to back
     $h = [Gs.Win]::FindWindowEx([IntPtr]::Zero, $h, 'Chrome_WidgetWin_1', [NullString]::Value); if ($h -eq [IntPtr]::Zero) { break }
     if (-not [Gs.Win]::IsWindowVisible($h)) { continue }; [void][Gs.Win]::GetWindowText($h, $t, 200); $n = $t.ToString()
-    if ('Service Dashboard', 'Pamphlet', 'Signs', 'Mixer' -ccontains $n -or $n -cmatch '^(Pamphlet \d|Worship duties )' -or $n.StartsWith([string][char]0x26A0)) { return $h }
+    if ('Service Dashboard', 'Hand Outs', 'Signs', 'Mixer', 'Songs', 'DVD only', 'PowerPoint only' -ccontains $n -or $n -cmatch '^(Pamphlet \d|Worship duties )' -or $n.StartsWith([string][char]0x26A0)) { return $h }
   }
   return [IntPtr]::Zero
 }
@@ -252,12 +252,114 @@ function Keep-Front {
     if (-not $f.up) { $f.up = $now; $f.until = $now.AddSeconds(150) }
     Add-WindowTools; $h = [Gs.Win]::GetForegroundWindow(); $id = [uint32]0; [void][Gs.Win]::GetWindowThreadProcessId($h, [ref]$id); if (@($mine | ForEach-Object { $_.Id }) -notcontains [int]$id) { return }
     $li = New-Object 'Gs.Win+LI'; $li.size = 8; [void][Gs.Win]::GetLastInputInfo([ref]$li); $idle = [int64][Gs.Win]::GetTickCount() - $li.time
-    if ($f.seen.ContainsKey([string]$h) -and $idle -ge 0 -and $idle -lt 1500) { $script:Front = $null; return } # a person went to vMix on purpose
+    if ($f.seen.ContainsKey([string]$h) -and $idle -ge 0 -and $idle -lt 1500) { $script:Front = $null; Clear-Top; return } # a person went to vMix on purpose
     $d = Get-DashWindow; if ($d -eq [IntPtr]::Zero -or [Gs.Win]::IsIconic($d)) { return }
     $f.seen[[string]$h] = 1
-    foreach ($z in -1, -2) { [void][Gs.Win]::SetWindowPos($d, [IntPtr]$z, 0, 0, 0, 0, 0x13) }
+    foreach ($z in $(if ($script:Boot -and $script:Boot.top) { , -1 } else { -1, -2 })) { [void][Gs.Win]::SetWindowPos($d, [IntPtr]$z, 0, 0, 0, 0, 0x13) }
     [void][Gs.Win]::SetForegroundWindow($d)
   } catch { $script:Front = $null; Write-Log "Keeping the dashboard in front of vMix: $($_.Exception.Message)" }
+}
+
+# ---------- Opening with Windows ----------
+# A per-user startup entry, the kind Windows lists under Startup apps. It needs no administrator,
+# stores no password, and is the only place the choice is kept, so updates leave it alone.
+$RunKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'; $RunName = 'Service Dashboard'
+$RunAsk = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run' # where Task Manager notes that one was turned off
+$DashExe = Join-Path $Root 'Service Dashboard.exe'
+function Read-Reg([string]$k, [string]$n) { try { return (Get-ItemProperty -LiteralPath $k -Name $n -ErrorAction Stop).$n } catch { return $null } }
+function Write-Reg([string]$k, [string]$n, [string]$v) { if (-not (Test-Path -LiteralPath $k)) { [void](New-Item -Path $k -Force) }; Set-ItemProperty -LiteralPath $k -Name $n -Value $v -Type String }
+function Clear-Reg([string]$k, [string]$n) { Remove-ItemProperty -LiteralPath $k -Name $n -ErrorAction SilentlyContinue }
+function Get-RunLine { return "`"$DashExe`" /startup" }
+function Test-Startup { # on, off, or turned off in Windows
+  if (-not (Read-Reg $RunKey $RunName)) { return 'off' }
+  $a = Read-Reg $RunAsk $RunName; if ($a -is [byte[]] -and $a.Length -and ($a[0] -band 1)) { return 'blocked' }
+  return 'on'
+}
+function Set-Startup([bool]$on) {
+  if (-not $on) { Clear-Reg $RunKey $RunName; Clear-Reg $RunAsk $RunName; if (Read-Reg $RunKey $RunName) { throw 'Windows did not turn it off. Try again.' }; return }
+  if (-not (Test-Path -LiteralPath $DashExe -PathType Leaf)) { throw 'Service Dashboard.exe is missing. Run the setup file again.' }
+  $l = Get-RunLine; if ($l.Length -gt 255) { throw 'Windows cannot open it from a folder with a name this long.' }
+  Clear-Reg $RunAsk $RunName; Write-Reg $RunKey $RunName $l; if ([string](Read-Reg $RunKey $RunName) -cne $l) { throw 'Windows did not save that. Try again.' }
+}
+function Repair-Startup { # the program's folder was moved or renamed
+  try { $l = [string](Read-Reg $RunKey $RunName); if ($l -and $l -cne (Get-RunLine) -and (Test-Path -LiteralPath $DashExe -PathType Leaf) -and -not ($l -match '^"([^"]+)"' -and (Test-Path -LiteralPath $Matches[1]))) { Write-Reg $RunKey $RunName (Get-RunLine) } } catch { }
+}
+
+# Full screen is Edge's own, the same as pressing F11, so F11 always gets out of it.
+function Get-MainBox { return @(Get-Screens | Where-Object { $_.main })[0] }
+function Test-FullScreen([IntPtr]$h) {
+  $b = Get-WindowBox $h; $m = Get-MainBox; if (-not $b -or -not $m) { return $false }
+  return ($b.l -le $m.l -and $b.t -le $m.t -and $b.r -ge $m.r -and $b.b -ge $m.b -and -not ([Gs.Win]::GetWindowLong($h, -16) -band 0x40000)) # full screen has no sizing border; a maximized window does
+}
+function Send-F11([IntPtr]$h) { [void][Gs.Win]::PostMessage($h, 0x100, [IntPtr]0x7A, [IntPtr]0x570001); [void][Gs.Win]::PostMessage($h, 0x101, [IntPtr]0x7A, [IntPtr][int64]0xC0570001) }
+function Set-OnMain([IntPtr]$h) { # the operator's screen is the one Windows calls main
+  $b = Get-WindowBox $h; $m = Get-MainBox; if (-not $b -or -not $m) { return }; $x = ($b.l + $b.r) / 2; $y = ($b.t + $b.b) / 2
+  if ([Gs.Win]::IsIconic($h) -or $x -lt $m.l -or $x -ge $m.r -or $y -lt $m.t -or $y -ge $m.b) { [void][Gs.Win]::ShowWindow($h, 9); [void][Gs.Win]::SetWindowPos($h, [IntPtr]::Zero, $m.l + 40, $m.t + 40, [Math]::Min(1280, $m.r - $m.l - 80), [Math]::Min(800, $m.b - $m.t - 80), 0x14) }
+}
+function Show-Window([IntPtr]$h) { if ([Gs.Win]::IsIconic($h)) { [void][Gs.Win]::ShowWindow($h, 9) }; foreach ($z in -1, -2) { [void][Gs.Win]::SetWindowPos($h, [IntPtr]$z, 0, 0, 0, 0, 0x13) }; [void][Gs.Win]::SetForegroundWindow($h) }
+# While vMix loads after signing in, this window stays above it, so vMix never flashes over it.
+function Clear-Top { $b = $script:Boot; if (-not $b -or -not $b.top) { return }; $b.top = $false; try { $h = Get-DashWindow; if ($h -ne [IntPtr]::Zero) { [void][Gs.Win]::SetWindowPos($h, [IntPtr](-2), 0, 0, 0, 0, 0x13) } } catch { } }
+function Set-Full([bool]$on) {
+  Add-WindowTools; Clear-Top; $h = Get-DashWindow; if ($h -eq [IntPtr]::Zero) { throw 'The window was not found. Press F11 on the keyboard instead.' }
+  Use-RealPixels { if ((Test-FullScreen $h) -ne $on) { if ($on) { Set-OnMain $h }; Show-Window $h; Send-F11 $h; for ($i = 0; $i -lt 15; $i++) { Start-Sleep -Milliseconds 100; if ((Test-FullScreen $h) -eq $on) { return } } } }
+}
+function Show-Desktop { # only this window is put away, so nothing on the projector or hall TV moves
+  Set-Full $false; $h = Get-DashWindow; if ($h -ne [IntPtr]::Zero) { [void][Gs.Win]::ShowWindow($h, 6) }
+}
+function Show-Vmix {
+  Add-WindowTools; $q = @(Get-Process -Name 'vMix', 'vMix64' -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero })[0]; if (-not $q) { throw 'vMix is not open yet.' }
+  $script:Front = $null; Clear-Top; $h = Get-DashWindow; Show-Window $q.MainWindowHandle; if ($h -ne [IntPtr]::Zero) { [void][Gs.Win]::ShowWindow($h, 6) } # this window goes to the taskbar, still full screen
+}
+
+# What happens after signing in: this window, full screen, vMix behind it, then the home screen runs its checks.
+# One small step at a time from the main loop, so a slow PC only makes it take longer. Nothing here can go live or record.
+$script:Boot = $null
+function Start-Boot { $n = [DateTime]::UtcNow; $script:Boot = @{ step = 'full'; at = (Get-Date).ToString('o'); since = $n; next = $n; tries = 0; full = $false; top = $false; vmix = 'wait'; say = ''; note = '' } }
+function Set-BootVmix([string]$s, [string]$say) { if ($s -ne 'wait') { Clear-Top }; $script:Boot.vmix = $s; $script:Boot.say = $say; if ($say) { Write-Log "Opening with Windows: $say" } }
+function Update-Boot {
+  $b = $script:Boot; if (-not $b) { return }; $now = [DateTime]::UtcNow; if ($b.step -eq 'done') { if ($b.top -and ($now - $b.next).TotalSeconds -gt 12) { Clear-Top }; return }; if ($now -lt $b.next) { return }; $b.next = $now.AddMilliseconds(800); $age = ($now - $b.since).TotalSeconds
+  try {
+    if ($b.step -eq 'full') {
+      Add-WindowTools; $h = Get-DashWindow
+      if ($h -ne [IntPtr]::Zero) { Use-RealPixels { $b.full = Test-FullScreen $h; if (-not $b.full -and $b.tries -lt 4) { $b.tries++; Set-OnMain $h; Show-Window $h; Send-F11 $h; $b.next = [DateTime]::UtcNow.AddSeconds(3) } elseif ($b.full) { Show-Window $h } } }
+      if ($b.full -or $b.tries -ge 4 -or $age -gt 90) { if (-not $b.full) { Write-Log 'Opening with Windows: the window did not go full screen.' }; $b.step = 'vmix'; $b.since = $now; if ($h -ne [IntPtr]::Zero) { $b.top = [Gs.Win]::SetWindowPos($h, [IntPtr](-1), 0, 0, 0, 0, 0x13) } }
+    } elseif ($b.step -eq 'vmix') {
+      $b.step = 'wait'; $b.since = $now
+      if ('127.0.0.1', 'localhost' -notcontains $script:VmixHost) { Set-BootVmix 'wait' '' }
+      elseif (Test-VmixOpen) { Watch-Front }
+      elseif (-not (Get-VmixExe)) { Set-BootVmix 'missing' 'vMix was not found on this PC.'; $b.step = 'done' }
+      else {
+        if (-not $script:Preset) { $b.note = 'vMix opened without a preset, because none has been used with this dashboard yet.' } elseif (-not (Test-Path -LiteralPath $script:Preset -PathType Leaf)) { $b.note = "The vMix preset was not found: $($script:Preset)" }
+        try { Open-Vmix } catch { Set-BootVmix 'bad' $_.Exception.Message }
+      }
+    } elseif ($b.step -eq 'wait') {
+      $b.next = $now.AddSeconds($(if ($age -gt 240) { 10 } else { 4 })); $x = ''; try { $x = Invoke-Vmix '' $true } catch { $why = $_.Exception.Message }
+      if ($x) { Save-Preset $x; $b.vmix = 'ok'; $b.say = ''; $b.step = 'done' }
+      elseif ($why -match 'password') { if ($b.vmix -ne 'bad') { Set-BootVmix 'bad' $why } }
+      elseif ($age -gt 240 -and $b.vmix -eq 'wait') { if ('127.0.0.1', 'localhost' -notcontains $script:VmixHost) { Set-BootVmix 'bad' 'vMix on the other PC is not answering.' } elseif (Test-VmixOpen) { Set-BootVmix 'slow' 'vMix is open but not answering. It may be asking a question.' } else { Set-BootVmix 'bad' 'vMix closed while it was opening.' } }
+      elseif ($age -gt 1800) { $b.step = 'done' }
+    }
+  } catch { Write-Log "Opening with Windows: $($_.Exception.Message)"; $b.next = $now.AddSeconds(3); if ($b.step -eq 'full' -and ++$b.tries -ge 4) { $b.step = 'vmix'; $b.since = $now } }
+}
+function Get-Startup {
+  $b = $script:Boot; $v = $(if ('127.0.0.1', 'localhost' -notcontains $script:VmixHost) { 'other' } elseif (Get-VmixExe) { 'here' } else { 'missing' })
+  return @{ on = (Test-Startup); vmix = $v; preset = $(if ($script:Preset) { Split-Path -Leaf $script:Preset } else { '' }); gone = [bool]($script:Preset -and -not (Test-Path -LiteralPath $script:Preset -PathType Leaf))
+            boot = $(if ($b) { @{ step = $b.step; at = $b.at; full = $b.full; vmix = $b.vmix; say = $b.say; note = $b.note } } else { $null }) }
+}
+function Invoke-Startup($q) {
+  switch ([string]$q.do) {
+    'on' { Set-Startup $true } 'off' { Set-Startup $false } 'full' { Set-Full $true } 'window' { Set-Full $false } 'desktop' { Show-Desktop } 'showvmix' { Show-Vmix }
+    'vmix' { if (-not $script:Boot) { Start-Boot }; $script:Boot.vmix = 'wait'; $script:Boot.say = ''; $script:Boot.step = 'vmix'; $script:Boot.since = [DateTime]::UtcNow; $script:Boot.next = [DateTime]::UtcNow; $script:VmixDownUntil = [DateTime]::MinValue; Update-Boot }
+    default { throw 'That is not something it can do.' }
+  }
+}
+
+# The clicker's receiver looks like a keyboard. If one goes missing during a service, Stream says so.
+$script:Keys = @{ at = [DateTime]::MinValue; list = @() }
+function Read-Keyboards { Add-WindowTools; return @([Gs.Win]::Keyboards()) }
+function Get-Keyboards {
+  if (([DateTime]::UtcNow - $script:Keys.at).TotalSeconds -gt 3) { $script:Keys.at = [DateTime]::UtcNow; try { $script:Keys.list = @(Read-Keyboards | ForEach-Object { if ($_ -match '(?i)VID[_&][0-9A-F]+.{0,3}PID[_&][0-9A-F]+') { $Matches[0].ToUpperInvariant() } } | Select-Object -Unique) } catch { $script:Keys.list = @() } }
+  return , $script:Keys.list
 }
 
 function Test-Live { try { return [bool]((Invoke-Vmix '' $false) -match '<streaming[^>]*>\s*True') } catch { return $false } }
@@ -408,6 +510,7 @@ function Get-ScreenCount {
 # Once per run: a plain welcome screen, unless something is already on the projector.
 function Start-Welcome([string]$mode, [bool]$again) {
   if ($script:Booted -and -not $again) { return @{ show = $false } }
+  if (-not $again -and (Get-Roles).projector -and -not (Get-RoleScreen 'projector')) { return @{ show = $false; wait = $true } } # or it would open on top of the dashboard
   $script:Booted = $true
   if (-not $again -and (Get-PptShow (Get-PptApp))) { return @{ show = $false } }
   $script:WelcomeCard = $false; $script:WelcomePages = 1
@@ -533,7 +636,7 @@ function Read-PptState {
   try { Update-Camera } catch { Write-Log "Camera window: $($_.Exception.Message)" }
   try { Update-Signs } catch { Write-Log "Signs: $($_.Exception.Message)" }
   Update-Dvd; Update-Hall
-  $s = @{ dvd = (Get-DvdState); hall = $script:Hall.mode; signs = @($script:Sign.win.Keys); stage = (Get-StageState); camera = $script:Cam.status; cameraWhy = $script:Cam.why; cameraNote = $script:Cam.note; test = (Test-Testing); open = $false; show = $false; slide = 0; total = 0; name = ''; title = ''; notes = '';
+  $s = @{ dvd = (Get-DvdState); hall = $script:Hall.mode; signs = @($script:Sign.win.Keys); stage = (Get-StageState); camera = $script:Cam.status; cameraWhy = $script:Cam.why; cameraNote = $script:Cam.note; test = (Test-Testing); keys = (Get-Keyboards); away = @(Get-Away); open = $false; show = $false; slide = 0; total = 0; name = ''; title = ''; notes = '';
           nextTitle = ''; black = $false; ended = $false; last = $false; focus = $true; song = ''; card = $script:WelcomeCard; message = ''; gen = $script:ThumbGen }
   $app = Get-PptApp
   $deck = Get-PptDeck $app
@@ -806,6 +909,18 @@ function Add-WindowTools {
 [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)] public struct LI { public uint size; public uint time; }
 [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool GetLastInputInfo(ref LI i);
 [System.Runtime.InteropServices.DllImport("kernel32.dll")] public static extern uint GetTickCount();
+[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr h, int how);
+[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern int GetWindowLong(System.IntPtr h, int i);
+[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)] public struct RD { public System.IntPtr h; public uint type; }
+[System.Runtime.InteropServices.DllImport("user32.dll")] static extern uint GetRawInputDeviceList([System.Runtime.InteropServices.In, System.Runtime.InteropServices.Out] RD[] l, ref uint n, uint size);
+[System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] static extern uint GetRawInputDeviceInfo(System.IntPtr h, uint what, System.Text.StringBuilder s, ref uint n);
+// The names of the keyboards plugged in. A clicker's receiver is one. No keys are read.
+public static string[] Keyboards() {
+  uint n = 0, z = (uint)System.Runtime.InteropServices.Marshal.SizeOf(typeof(RD)); GetRawInputDeviceList(null, ref n, z); if (n == 0) return new string[0];
+  RD[] l = new RD[n + 8]; n += 8; uint got = GetRawInputDeviceList(l, ref n, z); System.Collections.Generic.List<string> o = new System.Collections.Generic.List<string>(); if (got == 0xFFFFFFFF) return new string[0];
+  for (int i = 0; i < got; i++) { if (l[i].type != 1) continue; System.Text.StringBuilder s = new System.Text.StringBuilder(600); uint c = 600; if (GetRawInputDeviceInfo(l[i].h, 0x20000007, s, ref c) != 0xFFFFFFFF && s.Length > 0) o.Add(s.ToString()); }
+  return o.ToArray();
+}
 '@
 }
 
@@ -1743,13 +1858,40 @@ $SignProfile = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 
 $script:Sign = @{ set = ''; why = ''; swap = $false; win = @{}; looked = [DateTime]::MinValue; proj = $null }
 
 function Get-Screens {
-  Add-Type -AssemblyName System.Windows.Forms; Add-WindowTools
+  Add-Type -AssemblyName System.Windows.Forms; Add-WindowTools; Clear-ScreenCache # Windows' own list is only made once here, so a TV turned on later would never be seen
   return @([System.Windows.Forms.Screen]::AllScreens | ForEach-Object {
     # The monitor's own id stays the same after a restart; Windows' screen numbers may not.
     $id = $_.DeviceName; $n = 0
     for ($i = 0; $i -lt 4; $i++) { $d = New-Object 'Gs.Win+DD'; $d.cb = [Runtime.InteropServices.Marshal]::SizeOf($d); if (-not [Gs.Win]::EnumDisplayDevices($_.DeviceName, $i, [ref]$d, 1)) { break }; if ($d.Flags -band 1) { $n++; if ($n -eq 1 -and $d.Id) { $id = $d.Id } } }
     @{ l = $_.Bounds.Left; t = $_.Bounds.Top; r = $_.Bounds.Right; b = $_.Bounds.Bottom; main = $_.Primary; name = $_.DeviceName; id = $id; linked = ($n -gt 1) }
   })
+}
+# A screen that was off can be turned on at any time. Once Windows has settled, everything that belongs on it is put there.
+$script:Seen = @{ at = [DateTime]::MinValue; sig = $null; maybe = ''; have = @{}; hall = $null }
+function Get-Away { return @('projector', 'stage', 'hall' | Where-Object { $script:Seen.have.ContainsKey($_) -and -not $script:Seen.have[$_] }) }
+function Watch-Screens {
+  $w = $script:Seen; $now = [DateTime]::UtcNow; if (($now - $w.at).TotalSeconds -lt 2) { return }; $w.at = $now
+  try {
+    $l = @(Get-Screens); $sig = @($l | ForEach-Object { "$($_.id) $($_.l),$($_.t),$($_.r),$($_.b)" } | Sort-Object) -join '|'
+    if ($w.hall -and $now -gt $w.hall) { $w.hall = $null; Restart-HallPicture }
+    if ($sig -ceq $w.sig) { $w.maybe = ''; return }
+    if ($null -ne $w.sig -and $sig -cne $w.maybe) { $w.maybe = $sig; return } # Windows moves things more than once, so wait for it to stop
+    $first = $null -eq $w.sig; $w.sig = $sig; $w.maybe = ''; $o = Get-Roles; $was = $w.have; $w.have = @{}
+    foreach ($k in 'projector', 'stage', 'hall') { if ($o[$k]) { $w.have[$k] = (@($l | ForEach-Object { $_.id }) -contains $o[$k]) } }
+    if ($first) { return }
+    $script:HallAt = [DateTime]::MinValue; $script:Tv.looked = [DateTime]::MinValue; if ($script:Copy.proc) { Stop-HallCopy }
+    foreach ($k in @($script:Sign.win.Keys)) { $b = Get-SignBox $k; if ($b) { $script:Sign.win[$k].box = $b; $script:Sign.win[$k].tries = 0 } }
+    if ($script:Dvd.on) { $b = Get-RoleScreen 'projector'; if ($b) { $script:Dvd.box = Get-RealBox $b } }
+    if ($script:Cam.on -and $script:Cam.rect) { $b = Get-RoleScreen 'projector'; if ($b) { $script:Cam.rect = @{ l = $b.l; t = $b.t; r = $b.r; b = $b.b } } }
+    if ($w.have.projector) { Set-SlideScreen; $q = Get-PptShow (Get-PptApp); if ($q) { Move-SlideShow $q } }
+    if ($w.have.hall -and -not $was.hall) { $w.hall = $now.AddSeconds(3) }
+    foreach ($k in $w.have.Keys) { if ($was.ContainsKey($k) -and $was[$k] -ne $w.have[$k]) { Write-Log "Screens: the $(@{ projector = 'projector'; stage = 'preacher''s TV'; hall = 'hall TV' }[$k]) $(if ($w.have[$k]) { 'came on.' } else { 'went off.' })" } }
+  } catch { Write-Log "Screens: $($_.Exception.Message)" }
+}
+# vMix puts its full screen picture up when it opens. If the hall TV was off then, it has to be told again. The stream is not touched.
+function Restart-HallPicture {
+  try { $x = Invoke-Vmix '' $true } catch { return }
+  try { if ($x -match '<fullscreen>\s*True') { [void](Invoke-Vmix '?Function=FullscreenOff' $false); Start-Sleep -Milliseconds 400 }; [void](Invoke-Vmix '?Function=FullscreenOn' $false) } catch { Write-Log "Hall TV picture: $($_.Exception.Message)" }
 }
 # The projector is the screen with the slide show. If nothing is up, it is the first extra screen.
 function Get-SignBox([string]$which) {
@@ -2932,6 +3074,8 @@ function Invoke-Route($ctx) {
     'POST /api/songlog' { Set-Sung (Read-Body $ctx); Send-Json $ctx @{ list = @(Get-Sung) } }
     'GET /api/vmix/look'  { Send-Json $ctx (Get-Look) }
     'POST /api/vmix/look' { Start-Look ([string](Read-Body $ctx | ConvertFrom-Json).key); Send-Json $ctx (Get-Look) }
+    'GET /api/startup'  { Send-Json $ctx (Get-Startup) }
+    'POST /api/startup' { Invoke-Startup (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx (Get-Startup) }
     'GET /api/dvd'     { Send-Json $ctx (Get-DvdDiscs) }
     'POST /api/dvd'    { Invoke-Dvd (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx (Get-DvdState) }
     'GET /api/camera'  { Send-Json $ctx @{ on = ($script:Cam.on -and -not $script:Cam.mirror); name = $script:Cam.name } }
@@ -3002,25 +3146,37 @@ function Invoke-Route($ctx) {
   }
 }
 
+$url = "http://localhost:$Port/"
+# Already running, or another copy is starting at this moment: its window is brought forward, so there is never a second one.
+function Join-Running([bool]$wait) {
+  if ($NoBrowser -or $Resume) { return }
+  for ($i = 0; $i -lt 40; $i++) { # up to 20 seconds, for a PC that is still busy signing in
+    if ($i) { Start-Sleep -Milliseconds 500 }
+    try { $q = [Net.HttpWebRequest][Net.WebRequest]::Create($url + 'api/hello'); $q.Proxy = $null; $q.Timeout = 1500; $a = $q.GetResponse(); $a.Close() } catch { if (-not $wait) { return }; continue }
+    try { Add-WindowTools; $h = Get-DashWindow; if ($h -ne [IntPtr]::Zero) { Show-Window $h; exit 0 } } catch { }
+    if ($i -lt 8) { continue } # its window may still be opening
+    try { # it is running with no window, so it is asked for a ticket to open one
+      $w = New-Object Net.WebClient; $w.Proxy = $null
+      $w.Headers['X-Dashboard'] = '1'; $w.Headers['Cookie'] = 'gsdash=' + [IO.File]::ReadAllText($KeyFile, $Utf8).Trim()
+      $t = ($w.UploadString($url + 'api/ticket', '{}') | ConvertFrom-Json).t
+      if ($t) { Open-Dashboard ($url + 'open?t=' + $t); exit 0 }
+    } catch { }
+  }
+}
+Join-Running $false
+
 Repair-Whole $PlanFile (@(Join-Path $AppDir 'service before update.json') + @(Get-ChildItem -LiteralPath $SafeDir -Directory -ErrorAction SilentlyContinue | Sort-Object Name -Descending | ForEach-Object { Join-Path $_.FullName 'service.json' }))
 foreach ($f in $MixFile, $ScreenFile, $SignFile, $SermonFile, $AppsFile, $YtFile, $PeopleFile, $DisplayFile, $SungFile, $ScriptFile) { Repair-Whole $f }
 Read-Settings
 Read-ScreenSet
 Get-ChildItem -LiteralPath $ThumbDir -File | Where-Object { -not ($Resume -and $_.Name -eq 'run.json') } | Remove-Item -Force -ErrorAction SilentlyContinue
-$url = "http://localhost:$Port/"
 $script:Quit = $false; $script:PowerOff = $false
 $listener = New-Object Net.HttpListener
 $listener.Prefixes.Add($url)
 try { $listener.TimeoutManager.HeaderWait = [TimeSpan]::FromSeconds(10) } catch { }
 try { $listener.Start() }
 catch {
-  # Already running: ask it for a ticket and open another window.
-  try {
-    $w = New-Object Net.WebClient; $w.Proxy = $null
-    $w.Headers['X-Dashboard'] = '1'; $w.Headers['Cookie'] = 'gsdash=' + [IO.File]::ReadAllText($KeyFile, $Utf8).Trim()
-    $t = ($w.UploadString($url + 'api/ticket', '{}') | ConvertFrom-Json).t
-    if ($t) { if (-not $NoBrowser) { Open-Dashboard ($url + 'open?t=' + $t) }; exit 0 }
-  } catch { }
+  Join-Running $true
   Write-Host "Service Dashboard could not start: $($_.Exception.Message)"
   exit 1
 }
@@ -3033,8 +3189,9 @@ Write-Host '  Leave this window alone. It closes by itself when you close Servic
 Write-Host ''
 if ($Resume) { Write-Log 'Service Dashboard stopped by itself and was started again.'; Read-Run; $script:ResumeBy = [DateTime]::UtcNow.AddSeconds(90) }
 elseif (-not $NoBrowser) {
-  Initialize-Updates; Open-Dashboard ($url + 'open?t=' + (New-Ticket)); Watch-Front
-  if ($script:OpenVmix -and -not (Test-VmixOpen)) { try { Open-Vmix } catch { Write-Log "Opening vMix: $($_.Exception.Message)" } }
+  Initialize-Updates; Repair-Startup; Open-Dashboard ($url + 'open?t=' + (New-Ticket)); Watch-Front
+  if ($Startup) { Start-Boot }
+  elseif ($script:OpenVmix -and -not (Test-VmixOpen)) { try { Open-Vmix } catch { Write-Log "Opening vMix: $($_.Exception.Message)" } }
 }
 
 Read-Songs # done while the window is opening, and every time it starts, so new songs are found
@@ -3045,11 +3202,11 @@ try {
     $ctx = $null
     try { # a connection that drops part way must not stop everything
       $task = $listener.GetContextAsync()
-      while (-not $task.AsyncWaitHandle.WaitOne(250)) { Keep-Front; Update-Stage; Update-Display; Update-Dvd; if (Test-Closed) { $script:Quit = $true; break } }
+      while (-not $task.AsyncWaitHandle.WaitOne(250)) { Watch-Screens; Update-Boot; Keep-Front; Update-Stage; Update-Display; Update-Dvd; if (Test-Closed) { $script:Quit = $true; break } }
       if (-not $script:Quit) { $ctx = $task.Result }
     } catch { Write-Log "Connection: $($_.Exception.Message)"; Start-Sleep -Milliseconds 100; continue }
     if ($script:Quit) { break }
-    $script:Quiet = 0; Keep-Front; Update-Stage
+    $script:Quiet = 0; Watch-Screens; Update-Boot; Keep-Front; Update-Stage
     $watch = [Diagnostics.Stopwatch]::StartNew(); $what = "$($ctx.Request.HttpMethod) $($ctx.Request.Url.AbsolutePath)"
     try { Invoke-Route $ctx }
     catch {

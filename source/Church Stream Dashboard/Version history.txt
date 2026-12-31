@@ -1,6 +1,19 @@
 SERVICE DASHBOARD - VERSION HISTORY
 Built by Blue Ridge Communications
 
+VERSION 1.41.0 - December 31, 2026
+  - Launch at Windows startup, in Settings. After someone signs in to Windows, the dashboard opens
+    full screen, vMix opens behind it with the church's preset, and the home screen says what still
+    needs attention. Nothing is streamed, recorded or started. It is off until you turn it on.
+  - Full screen button on the home screen. F11 does the same. Settings can also go to the desktop
+    or show vMix.
+  - A screen that was off can be turned on at any time. The slides, the hall TV picture and the
+    preacher's TV come up by themselves, without restarting the dashboard.
+  - The clicker: Stream flashes a warning during the sermon if the clicker is unplugged, or if
+    another program would get its presses. Check everything asks for one press to test it.
+  - Opening the program twice brings its window forward instead of opening a second one.
+  - vMix no longer covers the dashboard while Hand Outs, Songs or DVD only is open.
+
 VERSION 1.40.1 - December 31, 2026
   - An Other event that runs past midnight stays open until 5 AM. Before, Stream could switch to the
     next church service just after midnight.

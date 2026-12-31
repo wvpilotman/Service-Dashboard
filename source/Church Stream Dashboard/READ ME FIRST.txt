@@ -1,6 +1,6 @@
 GEORGE STREET CHURCH OF CHRIST
 SERVICE DASHBOARD
-Version 1.40.1
+Version 1.41.0
 Built by Blue Ridge Communications
 
 This is the short version. The full manual has every step and picture, and the desk sheet

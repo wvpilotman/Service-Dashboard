@@ -61,7 +61,7 @@ h1 span{color:var(--blue)}
 #wave i{position:absolute;inset:0;background:var(--line);-webkit-mask:var(--w) 0 50%/34px 12px repeat-x;mask:var(--w) 0 50%/34px 12px repeat-x;--w:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='12'%3E%3Cpath d='M0 9C6 9 11 3 17 3s11 6 17 6' fill='none' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E")}
 #wave i+i{background:var(--blue);clip-path:inset(0 100% 0 0);transition:clip-path .25s linear}
 #alerts div{padding:9px 16px;font-weight:600;background:var(--warn);color:var(--on-warn);border-bottom:1px solid #0003;display:flex;gap:12px;align-items:center;justify-content:space-between}
-#alerts div.bad{background:var(--bad);color:#fff}
+#alerts div.bad{background:var(--bad);color:#fff}#alerts div.flash{animation:flash 1.1s steps(1) infinite;font-size:19px}@keyframes flash{50%{background:#fff;color:#a3150c}}@media(prefers-reduced-motion:reduce){#alerts div.flash{animation:none}}
 #alerts button{background:#fff;border-color:#fff;color:#222;min-height:34px;padding:3px 12px;white-space:nowrap}
 
 main{flex:1;min-height:0;overflow-y:auto;position:relative}
@@ -628,7 +628,7 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
   <details class="sec" name="sec"><summary>Stream Deck</summary><div><p class="soft">For each button, add a Website action in the Stream Deck app, paste its link, and turn on the background request option. Button pictures are in the Stream Deck buttons folder. Keep this dashboard open and visible.</p>
     <ul class="flist" id="o-deck"></ul></div></details>
   <details class="sec" name="sec"><summary>Keyboard</summary><div><p class="soft">Space, right arrow or Page Down: next slide. Left arrow or Page Up: back. N: next part. B: blank the projector.</p></div></details>
-  <div class="foot"><span id="ver">Version 1.40.1</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
+  <div class="foot"><span id="ver">Version 1.41.0</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
 </form></dialog>
 <dialog id="ckdlg" aria-labelledby="ck-h"><h2 id="ck-h"></h2><ul class="ytests" id="ck-l"></ul><div id="ck-cams"></div><div class="foot"><button id="ck-fix">Fix what it can</button><button id="ck-again">Check again</button><button class="key" id="ck-done">Done</button></div></dialog>
 <dialog id="testdlg" aria-labelledby="test-h"><h2 id="test-h">Start test mode?</h2><p>Everything works the same as a real service, on the real screens. <b>Nothing is streamed or recorded.</b></p><p class="soft">When you end the test, the service order starts over. It also ends if you close the dashboard, or after three hours.</p><p id="test-err" role="alert" class="missing"></p><div class="foot"><button id="test-no">Cancel</button><button class="key" id="test-yes">Start test mode</button></div></dialog>
@@ -872,6 +872,16 @@ function checks() {
     ...(miss.length ? [[false, '', 'Not in vMix: ' + miss.map(nick).join(', '), 'setup', 'Fix']] : [])];
 }
 const TITLE = document.title;
+// The clicker's receiver looks like a keyboard to Windows. The ones plugged in when the service starts are remembered, and one that goes missing is reported.
+let astrayAt = 0, keysHad = null, keysOut = 0; const keysSkip = new Set();
+function clickerGone() {
+  const k = ppt?.keys; if (!Array.isArray(k) || pptErr) return false;
+  if (cue < 0) { keysHad = new Set(k); keysSkip.clear(); keysOut = 0; store.set('keys', null); return false; }
+  if (!keysHad) { try { keysHad = new Set(JSON.parse(store.get('keys')) || k); } catch { keysHad = new Set(k); } }
+  k.forEach(x => keysHad.add(x)); const t = JSON.stringify([...keysHad]); if (t !== store.get('keys')) store.set('keys', t);
+  const out = k.length || keysHad.size === 1 ? [...keysHad].filter(x => !k.includes(x) && !keysSkip.has(x)) : []; // none at all means Windows did not answer
+  keysOut = out.length ? keysOut || Date.now() : 0; return !!keysOut && Date.now() - keysOut > 2500;
+}
 function drawTop() {
   if (isEvent()) drawEvent();
   $('clock').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -914,10 +924,16 @@ function drawTop() {
   if (cue >= 0 && !live && plan.items.indexOf(msgPart()) > cue && !ppt?.message && !plan.sermon && !plan.noDeck && !pptErr) a.push(['', `The ${msgWord()} PowerPoint has not been chosen yet.`, 'msgstep', 'Choose it']);
   if (ppt?.stage?.say) a.push(['', `Flashing on the preacher\u2019s TV: \u201c${ppt.stage.say}\u201d`, 'sayoff', 'Take it down']); else if (ppt?.stage?.why) a.push(['', ppt.stage.why]);
   if (ppt?.signs?.length) a.push(['', `Signs are showing on ${ppt.signs.map(k => k === 'hall' ? 'the hall TV' : 'the projector').sort().join(' and ')}.${isEvent() ? '' : ' They stop when the service starts.'}`, 'signs-stop', 'Stop signs']);
-  const loud = a.find(x => x[0] === 'bad' && /sound|mic /i.test(x[1])); document.title = loud ? '\u26a0 ' + loud[1] : TITLE;
+  if (DASHBOARD_LIVE && ppt?.away?.includes('projector')) a.push([cue >= 0 ? 'bad' : '', 'The projector is off or not connected. Turn it on, and the slides go to it by themselves.']);
+  if (DASHBOARD_LIVE && ppt?.away?.includes('hall')) a.push(['', 'The hall TV is off or not connected. Turn it on, and the picture comes back by itself.']);
+  const talk = cue >= 0 && !moving && plan.items[cue] === deckPart(), astray = DASHBOARD_LIVE && ppt?.show && ppt.total > 1 && ppt.focus === false && !document.hasFocus() && !mixFocus(), lost = clickerGone();
+  astrayAt = astray ? astrayAt || Date.now() : 0;
+  if (lost && cue >= 0) a.unshift([talk ? 'bad flash' : '', talk ? 'The minister\u2019s clicker is not connected. Check its receiver, and press Next slide for him.' : 'A clicker or keyboard was unplugged from this PC. Check the clicker\u2019s receiver.', 'notclicker', 'It was not the clicker']);
+  else if (talk && astray && Date.now() - astrayAt > 3000) a.unshift(['bad flash', 'The minister\u2019s clicker will not work. Another program has the keyboard.', 'clickfix', 'Fix it']);
+  const loud = a.find(x => /^bad/.test(x[0]) && /sound|mic |clicker/i.test(x[1])); document.title = loud ? '\u26a0 ' + loud[1] : TITLE;
   const up = onScreen();
   if (cue >= 0 && !moving && ppt && !pptErr && !ppt.show && !dvdOn() && up && up.show !== 'blank') a.push(['bad', 'The slides closed, so the projector may be showing the desktop.', 'putback', 'Put them back']);
-  else if (DASHBOARD_LIVE && ppt?.show && ppt.total > 1 && ppt.focus === false && !document.hasFocus() && !mixFocus()) a.push(['', 'The clicker is going to another program. Click anywhere on this dashboard to fix it.']);
+  else if (astray && !talk) a.push(['', 'The clicker is going to another program. Click anywhere on this dashboard to fix it.']);
   put('alerts', a.map(([c, t, f, b]) => `<div class="${c}"><span>${esc(t)}</span>${f ? `<button data-fix="${f}">${b}</button>` : ''}</div>`).join(''));
 
   drawCheck();
@@ -1431,6 +1447,8 @@ function fix(f) {
   if (f === 'vmix') return openVmix(); if (f === 'tvon') return v('FullscreenOn');
   if (f === 'songdir') return pickFolder(null, t => t && toast(t));
   if (f === 'sayoff') return sayTo('');
+  if (f === 'clickfix') { window.focus(); $('b-next')?.blur(); document.activeElement?.blur(); astrayAt = 0; toast('The clicker works again'); return drawTop(); } // pressing the button already brought the keyboard back here
+  if (f === 'notclicker') { [...keysHad || []].filter(x => !ppt?.keys?.includes(x)).forEach(x => keysSkip.add(x)); return drawTop(); }
   if (f === 'signs-stop') return send('/api/signs/stop', {}).then(pollP);
   if (f === 'noisy') return Promise.all(vm.inputs.filter(i => i.audio && !i.muted && i.n !== lineIn()?.n && !isCam(i) && !/line in/i.test(i.title)).map(i => v('AudioOff', { Input: i.key }))).then(pollV).then(drawCheck);
   if (f === 'mastervol') return v('SetMasterVolume', { Value: 100 }).then(pollV).then(drawCheck); if (f === 'linevol') return lineIn() && v('SetVolume', { Input: lineIn().key, Value: 100 }).then(pollV).then(drawCheck);
@@ -1964,7 +1982,7 @@ function soundAlerts(live) {
 
 /* ---------- pre-service check ---------- */
 const camSound = () => (vm?.inputs || []).filter(i => isCam(i) && i.audio && !i.muted && i.n !== lineIn()?.n);
-let facts = null, seenBats = false, seenScreens = false, checking = false;
+let facts = null, seenClick = false, seenBats = false, seenScreens = false, checking = false;
 const soon = () => !vm?.live && cue < 0;
 let looks_ = null; // what the helper saw: does the hall TV show vMix, and does the slides input show the projector?
 const vmPart = () => { // every setting in vMix that can be seen from here
@@ -1995,6 +2013,7 @@ function fullChecks() {
   return [...(testOn ? [[false, '', 'Test mode is on, so nothing will stream', 'endtest', 'End test mode']] : []), ...x,
     [seenScreens, 'The projector and hall TV look right', 'Look at the projector and the hall TV. Do both have a picture?', 'seen', 'Yes, both'],
     [seenBats, 'The mic batteries are good', 'Turn on each lav and handheld and look at its battery light. The mics cannot report it to this PC', 'bats', 'All good', 1],
+    ...(plan.items.some(c => c.show === 'message') && !plan.noDeck && !plan.dvd ? [[seenClick, 'The clicker works', 'Press the clicker once, from where the minister stands. This turns green when it gets through', 'clicker', 'Skip', 1]] : []),
     ...(plan.later ? [[false, '', 'The songs still need to be added', 'songs', 'Add songs', 1]] : [[!gone.length, plan.items.some(isSong) ? 'Every song file was found' : 'No songs are planned', 'No PowerPoint found for ' + gone.map(c => partName(c).t).join(', ') + '. The number and title will show instead', 'songs', 'Songs', 1]]),
     ...(S().mixerHost && !mixErr && mix?.set ? [
       ...(r ? [[r.on && r.level > -6000, 'Auditorium sound is on', 'Auditorium sound is ' + (r.on ? 'all the way down' : 'muted'), r.on ? 'aud-normal' : 'aud-on', r.on ? 'Back to normal' : 'Turn on']] : []),
@@ -2026,14 +2045,14 @@ function drawCheck() {
   const cams = vm && !vmErr ? vm.inputs.filter(i => isCam(i) && shots[i.key]) : []; put2($('ck-cams'), cams.length ? '<p>Are the cameras pointed right?</p><div>' + cams.map(i => `<figure><img alt="" src="${esc(shots[i.key])}"><figcaption>${esc(nick(i.title))}</figcaption></figure>`).join('') + '</div>' : '');
 }
 async function runCheck() {
-  if (checking) return; checking = true; facts = null; seenScreens = seenBats = false; heard = false; lastSound = Date.now(); if (!$('ckdlg').open) $('ckdlg').showModal(); $('ckdlg').scrollTop = 0; drawCheck();
+  if (checking) return; checking = true; facts = null; seenScreens = seenBats = seenClick = false; heard = false; lastSound = Date.now(); if (!$('ckdlg').open) $('ckdlg').showModal(); $('ckdlg').scrollTop = 0; drawCheck();
   await Promise.all([pollV(), pollP(), pollM(), pollYt(), loadSongs()]);
   try { facts = await call('GET', '/api/precheck'); if (facts.screens > (S().screens || 0) && S().sys === 'done') { plan.settings.screens = facts.screens; savePlan(); } } catch (e) { facts = { err: e.message }; }
   checking = false; drawCheck(); lookVmix();
   if (DASHBOARD_LIVE && vm && !vmErr && vm.inputs.some(isCam)) { try { await call('POST', '/api/shots', { keys: vm.inputs.filter(isCam).map(i => i.key) }); await loadShots(true); drawCheck(); } catch {} }
 }
 $('ck-fix').onclick = fixAll; $('b-check').onclick = runCheck; $('ck-again').onclick = runCheck; $('ck-done').onclick = () => $('ckdlg').close(); $('ckdlg').onclose = drawCheck;
-$('ck-l').onclick = e => { const f = e.target.dataset.ck; if (!f) return; if (f === 'seen') { seenScreens = true; return drawCheck(); } if (f === 'bats') { seenBats = true; return drawCheck(); } if (f === 'hallscreen') return lookVmix(); if (!/^(unmute|camsound|line|aud-|hall-|addtech|minister|noisy|mastervol|linevol|ftb|ovoff|recoff|tvon)/.test(f) || (f === 'minister' && mics4().length > 1)) $('ckdlg').close(); fix(f); };
+$('ck-l').onclick = e => { const f = e.target.dataset.ck; if (!f) return; if (f === 'seen') { seenScreens = true; return drawCheck(); } if (f === 'bats') { seenBats = true; return drawCheck(); } if (f === 'clicker') { seenClick = true; return drawCheck(); } if (f === 'hallscreen') return lookVmix(); if (!/^(unmute|camsound|line|aud-|hall-|addtech|minister|noisy|mastervol|linevol|ftb|ovoff|recoff|tvon)/.test(f) || (f === 'minister' && mics4().length > 1)) $('ckdlg').close(); fix(f); };
 
 /* ---------- set up, one question at a time ---------- */
 let wz = null;
@@ -2437,7 +2456,7 @@ function tvWords() {
   if (tv.golive && tvFirst) { if (waitLive() && !on) o.cue = 'Starting the stream. One moment'; else if (on && Date.now() - liveSince < 12000) { o.cue = 'You\u2019re live'; o.go = true; } }
   if (isSermon(plan.items[cue]) && hasScript() && !isEvent()) o.script = plan.current;
   if (tv.clock && !o.script && !dvdOn() && !pptErr && !(ppt.open && ppt.show && !ppt.black) && ppt.camera !== 'on' && !ppt.signs?.includes('projector')) o.clock = true;
-  if (tv.click && tvClick && Date.now() - tvClick > 4000) o.warn = 'The clicker is not working';
+  if (tv.click && (tvClick && Date.now() - tvClick > 4000 || cue >= 0 && plan.items[cue] === deckPart() && clickerGone())) o.warn = 'The clicker is not working';
   if (tv.mic && isSermon(plan.items[cue]) && ministerOff()) o.warn = 'Your mic is off';
   if (tv.words && card && isReading(c) && c.text?.trim()) { const { pages } = readingPages(c), l = pages[Math.min(ppt.slide, pages.length) - 1] || []; o.title = c.note || c.title; o.text = l.flat().map(w => w.num ? `\n${w.w}` : w.w).join(' ').trim(); }
   if (tv.list && card && /announce/i.test(c.title) && c.text?.trim()) { o.title = c.title; o.text = c.text; }
@@ -2568,6 +2587,7 @@ document.addEventListener('keydown', e => {
   const k = e.key;
   if (k === 'F5' && ppt?.show) return e.preventDefault(); // some clickers send F5; do not reload mid-service
   if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+  if ($('ckdlg').open && /^(Page(Up|Down)|Arrow(Left|Right))$/.test(k) && !seenClick) { seenClick = true; drawCheck(); if (cue < 0) return e.preventDefault(); } // the clicker was pressed to test it
   const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName);
   if ((typing || wz || sy || document.querySelector('dialog[open]')) && !/^Page(Up|Down)$/.test(k)) return; // Page Up and Down are the clicker, even while typing
   if (k === ' ' && document.activeElement !== document.body) return; // on a button, the space bar presses it
