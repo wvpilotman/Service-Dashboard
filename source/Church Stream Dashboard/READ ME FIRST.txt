@@ -1,6 +1,6 @@
 GEORGE STREET CHURCH OF CHRIST
 SERVICE DASHBOARD
-Version 1.38.0
+Version 1.39.0
 Built by Blue Ridge Communications
 
 SET UP ONCE (on the streaming PC, not during a service)
@@ -211,6 +211,21 @@ A SCRIPT ON THE PREACHER'S TV
   - It shows in large print during the sermon, with the slide and time under it. Notes follow the
     clicker. For a Word file to follow it, put a line that says [Slide 2] or CLICK where the slide
     changes. Without those, press Start moving in Stream and set how fast.
+
+SONGS ON THE STREAM
+  - Showing song words online needs a streaming license, so people online see only the number and
+    title. The projector, preacher's TV and hall TV show the words. vMix gets a small picture for each
+    song by itself, named "Song card", and takes it out afterward.
+  - Singing copyrighted songs on a live stream can need a license too, even with no words shown.
+  - With a license that covers the songs and slides, tick "Show the words of songs on the stream" in
+    More controls, Settings, Where the stream goes.
+
+THE THANK YOU SLIDE
+  - It comes after the closing prayer. Pressing the button twice ends the stream, then puts it up.
+    It shows the next service and the weather for St. Marys, from the National Weather Service.
+    Without internet it shows the church logo instead of the weather.
+  - If there is no service that day, such as a holiday, open Set up, Edit on Thank you, and type your
+    own words. They replace the next service.
 
 POWERPOINT ONLY
   - The last resort if Stream or vMix is not working. Click PowerPoint only on the home screen and

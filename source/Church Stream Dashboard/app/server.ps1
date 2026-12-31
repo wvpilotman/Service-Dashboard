@@ -4,7 +4,7 @@
 param([int]$Port = 8770, [switch]$NoBrowser, [switch]$Resume)
 
 $ErrorActionPreference = 'Stop'
-$Version   = '1.38.0'
+$Version   = '1.39.0'
 $AppDir    = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root      = Split-Path -Parent $AppDir
 $SlidesDir = Join-Path $Root 'Slides'
@@ -537,7 +537,7 @@ function Read-PptState {
           nextTitle = ''; black = $false; ended = $false; last = $false; focus = $true; song = ''; card = $script:WelcomeCard; message = ''; gen = $script:ThumbGen }
   $app = Get-PptApp
   $deck = Get-PptDeck $app
-  if (-not $deck) { $script:GenDeck = ''; $script:Present = $false; Update-HallCopy; return $s }
+  if (-not $deck) { $script:GenDeck = ''; $script:Present = $false; Set-SongCopy $false; Update-HallCopy; return $s }
   # A different file means new pictures, even when the slide number is the same.
   if ([string]$deck.FullName -ne $script:GenDeck) { $script:GenDeck = [string]$deck.FullName; $script:ThumbGen = [Guid]::NewGuid().ToString('N'); $s.gen = $script:ThumbGen; Clear-Thumbs }
   $s.open = $true
@@ -547,7 +547,7 @@ function Read-PptState {
   $s.total = [int]$deck.Slides.Count
   if ($script:SongOpen.ContainsKey([string]$deck.FullName)) { $s.song = $script:SongOpen[[string]$deck.FullName] }
   $n = Get-EditorSlide $deck
-  $show = Get-PptShow $app; $script:Present = ($show -and $s.song -like 'Presenter/*'); Update-HallCopy; $s.dvd.hall = $script:Copy.why
+  $show = Get-PptShow $app; $script:Present = ($show -and $s.song -like 'Presenter/*'); if (-not $show -or -not $s.song -or $s.song -eq $WelcomeId) { Set-SongCopy $false }; $s.songCopy = $script:SongCopy; Update-HallCopy; $s.dvd.hall = $script:Copy.why
   if ($show) {
     $s.show = $true
     $state = [int]$show.View.State
@@ -912,10 +912,12 @@ function Update-Camera {
 # ---------- The hall TV as a copy of the projector ----------
 # For the PowerPoint tile and for DVDs. The hall TV normally shows vMix, so this puts a copy of the
 # projector over it. vMix is not needed, and what it streams does not change.
+$script:SongCopy = $false # a song is on the projector and the stream shows only its title, so the hall TV copies the projector
 $script:Present = $false; $script:Copy = @{ proc = $null; at = [DateTime]::MinValue; why = '' }
 function Stop-HallCopy { $p = $script:Copy.proc; $script:Copy.proc = $null; $script:Copy.why = ''; if ($p) { try { if (-not $p.HasExited) { $p.Kill() } } catch { } } }
+function Set-SongCopy([bool]$on) { $script:SongCopy = $on; $script:Hall.still = $on } # the small picture then comes from vMix, so it shows what people online see
 function Update-HallCopy {
-  $c = $script:Copy; $need = ($script:Present -or $script:Dvd.on) -and -not $script:Cam.on
+  $c = $script:Copy; $need = ($script:Present -or $script:Dvd.on -or $script:SongCopy) -and -not $script:Cam.on
   if (-not $need) { if ($c.proc -or $c.why) { Stop-HallCopy }; return }
   if ($c.proc -and -not $c.proc.HasExited) { return }
   if (([DateTime]::UtcNow - $c.at).TotalSeconds -lt 3) { return }; $c.at = [DateTime]::UtcNow; $c.proc = $null
@@ -1078,7 +1080,7 @@ try {
 '@
 function Start-Look([string]$key) {
   $l = $script:Look; if ($l.busy) { return }; $l.hall = ''; $l.slides = ''; $l.why = ''
-  if ('127.0.0.1', 'localhost' -notcontains $script:VmixHost -or $script:Dvd.on -or $script:Present -or $script:Cam.on) { return } # something else is over the screens
+  if ('127.0.0.1', 'localhost' -notcontains $script:VmixHost -or $script:Dvd.on -or $script:Present -or $script:SongCopy -or $script:Cam.on) { return } # something else is over the screens
   $j = @{ vmix = ('http://{0}:{1}/api/' -f $script:VmixHost, $script:VmixPort); file = (Join-Path $ThumbDir 'look'); key = ''; hall = $null; slides = $null }
   try { $h = Get-RoleScreen 'hall'; if ($h -and -not $script:Sign.win.ContainsKey('hall')) { $j.hall = Get-RealBox $h }; $p = Get-RoleScreen 'projector'; if ($p -and $key -match '^[A-Za-z0-9\-]+$') { $j.key = $key; $j.slides = Get-RealBox $p } } catch { }
   $l.busy = $true; $q = [PowerShell]::Create(); [void]$q.AddScript($LookScript).AddArgument($l).AddArgument($j); [void]$q.BeginInvoke()
@@ -1117,7 +1119,7 @@ function Get-Still {
 while (-not $H.quit) {
   if (([DateTime]::UtcNow - $H.want).TotalSeconds -gt 3) { $H.mode = ''; $H.jpg = $null; Start-Sleep -Milliseconds 120; continue }
   $sw = [Diagnostics.Stopwatch]::StartNew(); $jpg = $null; $why = ''; $now = [DateTime]::UtcNow; $box = $H.box
-  if ($ok -and $box -and $now -gt $useStill) {
+  if ($ok -and $box -and -not $H.still -and $now -gt $useStill) {
     try {
       $p = Get-Screenful $box; $jpg = $p.jpg; $H.mode = 'screen'
       if ($p.lit) { $dark = 0 } elseif (-not $dark) { $dark = 1; $darkAt = $now }
@@ -1129,7 +1131,7 @@ while (-not $H.quit) {
   Start-Sleep -Milliseconds ([int][Math]::Max(110, [Math]::Min(1000, 3 * $sw.ElapsedMilliseconds))) # a slow PC gets fewer pictures, not more work
 }
 '@
-$script:Hall = [hashtable]::Synchronized(@{ box = $null; vmix = ''; file = (Join-Path $ThumbDir 'hall'); mode = ''; why = ''; quit = $false; jpg = $null; want = [DateTime]::MinValue })
+$script:Hall = [hashtable]::Synchronized(@{ box = $null; vmix = ''; file = (Join-Path $ThumbDir 'hall'); mode = ''; why = ''; quit = $false; still = $false; jpg = $null; want = [DateTime]::MinValue })
 $script:HallRun = $null; $script:HallAt = [DateTime]::MinValue
 function Update-Hall { # where the hall TV is can change, so it is looked up again now and then
   if (([DateTime]::UtcNow - $script:HallAt).TotalSeconds -lt 10) { return }
@@ -2449,6 +2451,45 @@ function Add-Media($b) {
   [void](Invoke-Vmix ('?Function=AddInput&Value=' + [Uri]::EscapeDataString($value)) $false)
 }
 
+# ---------- Song cards ----------
+# A picture with a song's number and title, for the stream. vMix gets one for this song and one for the next.
+$CardDir = Join-Path $AppDir 'cards'
+function Add-SongCard($ctx) {
+  if ('127.0.0.1', 'localhost' -notcontains $script:VmixHost) { throw 'vMix is on another PC, so the song card could not be added.' }
+  $n = [string]$ctx.Request.QueryString['name']; if ($n -notmatch '^Song card [A-Za-z0-9 ]{0,75}\.jpg$') { throw 'That is not a song card.' }
+  $b = Read-Bytes $ctx; if ($b.Length -lt 100 -or $b[0] -ne 0xFF -or $b[1] -ne 0xD8) { throw 'The song card was not valid.' }
+  if (-not (Test-Path -LiteralPath $CardDir)) { [void](New-Item -ItemType Directory -Path $CardDir) }
+  $f = Join-Path $CardDir $n; try { [IO.File]::WriteAllBytes($f, $b) } catch { if (-not (Test-Path -LiteralPath $f)) { throw } } # vMix may still have it open
+  if ((Invoke-Vmix '' $false) -match [regex]::Escape("title=`"$n`"")) { return }
+  [void](Invoke-Vmix ('?Function=AddInput&Value=' + [Uri]::EscapeDataString("Image|$f")) $false)
+}
+function Clear-SongCards($keep) {
+  $x = [xml](Invoke-Vmix '' $false); $on = @([string]$x.vmix.active, [string]$x.vmix.preview)
+  foreach ($i in @($x.vmix.inputs.input)) { if ([string]$i.title -match '^Song card [A-Za-z0-9 ]*\.jpg$' -and @($keep) -notcontains [string]$i.title -and [string]$i.number -ne $on[0]) { [void](Invoke-Vmix ('?Function=RemoveInput&Input=' + [Uri]::EscapeDataString([string]$i.key)) $false); Remove-Item -LiteralPath (Join-Path $CardDir ([string]$i.title)) -Force -ErrorAction SilentlyContinue } }
+}
+
+# ---------- Weather ----------
+# From the National Weather Service, for St. Marys. It is free and needs no account. Looked up in the background.
+$script:Wx = [hashtable]::Synchronized(@{ url = 'https://api.weather.gov/points/39.3917,-81.2051'; raw = ''; at = [DateTime]::MinValue; tried = [DateTime]::MinValue; busy = $false; err = '' }); $script:WxRun = $null
+$WxScript = @'
+param($W)
+function Get-Text([string]$url, [bool]$direct) {
+  $r = [Net.HttpWebRequest][Net.WebRequest]::Create($url); $r.Timeout = 15000; $r.ReadWriteTimeout = 15000; $r.UserAgent = 'Service-Dashboard (blueridgecom.com)'; $r.Accept = 'application/geo+json'; if ($direct) { $r.Proxy = $null }
+  $a = $r.GetResponse(); try { $s = New-Object IO.StreamReader($a.GetResponseStream(), [Text.Encoding]::UTF8); $t = $s.ReadToEnd(); if ($t.Length -gt 500000) { throw 'too big' }; return $t } finally { $a.Close() }
+}
+function Get-Any([string]$url) { try { return Get-Text $url $false } catch { return Get-Text $url $true } }
+try {
+  [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+  $f = [string]((Get-Any $W.url) | ConvertFrom-Json).properties.forecast; if (([Uri]$f).Host -ne ([Uri]$W.url).Host) { throw 'unclear' }
+  $t = Get-Any $f; if (-not @(($t | ConvertFrom-Json).properties.periods).Count) { throw 'empty' }; $W.raw = $t; $W.at = [DateTime]::UtcNow; $W.err = ''
+} catch { $W.err = $_.Exception.Message } finally { $W.busy = $false }
+'@
+function Get-Weather {
+  $w = $script:Wx; $now = [DateTime]::UtcNow
+  if (-not $w.busy -and ($now - $w.at).TotalMinutes -gt 20 -and ($now - $w.tried).TotalSeconds -gt 45) { $w.busy = $true; $w.tried = $now; if ($script:WxRun) { $script:WxRun.Dispose() }; $script:WxRun = [PowerShell]::Create(); [void]$script:WxRun.AddScript($WxScript).AddArgument($w); [void]$script:WxRun.BeginInvoke() }
+  if ($w.raw -and ($now - $w.at).TotalHours -lt 8) { return $w.raw }; return 'null'
+}
+
 # ---------- Stream Deck ----------
 # A button opens a private link; the open dashboard picks the command up and runs it.
 $DeckKeyFile = Join-Path $AppDir 'deck-key.txt'
@@ -2891,6 +2932,10 @@ function Invoke-Route($ctx) {
     'GET /api/vmix'  { $x = Invoke-Vmix '' $true; Save-Preset $x; Send-Text $ctx 200 'text/xml' $x }
     'POST /api/vmix/open' { Open-Vmix; Send-Json $ctx @{ ok = $true } }
     'GET /api/hall'   { Send-Hall $ctx }
+    'POST /api/hall/copy' { Set-SongCopy ((Read-Body $ctx | ConvertFrom-Json).on -eq $true); Update-HallCopy; Send-Json $ctx @{ ok = $true } }
+    'GET /api/weather' { Send-Text $ctx 200 'application/json' (Get-Weather) }
+    'POST /api/songcard' { Add-SongCard $ctx; Send-Json $ctx @{ ok = $true } }
+    'POST /api/songcard/clean' { Clear-SongCards ((Read-Body $ctx | ConvertFrom-Json).keep); Send-Json $ctx @{ ok = $true } }
     'POST /api/log'  { Write-Log ('Page: ' + [string](Read-Body $ctx | ConvertFrom-Json).text); Send-Json $ctx @{ ok = $true } }
     'POST /api/test'  { Set-Testing (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx @{ test = (Test-Testing) } }
     'POST /api/vmix' { Send-VmixCommand (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx @{ ok = $true } }

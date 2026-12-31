@@ -1,6 +1,16 @@
 SERVICE DASHBOARD - VERSION HISTORY
 Built by Blue Ridge Communications
 
+VERSION 1.39.0 - December 30, 2026
+  - Songs on the stream: people online now see only the song's number and title, because streaming
+    the words needs a license. The projector, preacher's TV and hall TV still show the words. If the
+    church gets a streaming license, turn the words back on in Settings, Where the stream goes.
+  - Thank you: a new slide after the closing prayer. The stream ends first, then it shows the date
+    and time of the next service and the St. Marys weather. It is never streamed.
+  - Alert preacher is easier to see, and stays lit while a message is on his TV.
+  - When a service ends, the main button now goes to the home screen and clears the order. The
+    thank-you slide stays up while people leave. "Close the dashboard" is still there beside it.
+
 VERSION 1.38.0 - December 30, 2026
   - Songs: a new tile under Mixer. Reports show the most popular songs of any year, new songs,
     songs not sung lately, songs never sung, and the songs in every service. Print a report or
@@ -11,7 +21,7 @@ VERSION 1.38.0 - December 30, 2026
 VERSION 1.37.0 - December 30, 2026
   - The live stream now starts at the beginning of the service, with the first part after the
     welcome slide. It still ends after the closing prayer.
-  - Songs show only the words on the hall TV and stream. While the children sing, no camera can
+  - Songs show only the slides. While the children sing, no camera can
     be shown at all.
   - Check everything now looks at vMix too: missing cameras, sound levels, anything left on, and
     whether the hall TV and the slides are on the right screens. "Fix what it can" fixes most of it.
