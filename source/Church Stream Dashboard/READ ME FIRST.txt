@@ -1,6 +1,6 @@
 GEORGE STREET CHURCH OF CHRIST
 SERVICE DASHBOARD
-Version 1.37.0
+Version 1.38.0
 Built by Blue Ridge Communications
 
 SET UP ONCE (on the streaming PC, not during a service)
@@ -199,6 +199,9 @@ TURN OFF THE COMPUTER
 SONG HISTORY
   - Stream keeps the date of every song put up in a service for 20 seconds or more. Press Song
     history, above the service order, to see how often each was sung, or to print the list.
+  - The Songs tile on the home screen has the reports: most popular of the year, new songs, songs
+    not sung lately, songs never sung, and every service. Print one, or save it as a spreadsheet.
+    All songs adds a new PowerPoint. Services lets you type in the songs from past services.
   - Tap a song to see its dates, add one from before, or remove one. Test mode, the sandbox and
     other events are not counted.
 

@@ -4,7 +4,7 @@
 param([int]$Port = 8770, [switch]$NoBrowser, [switch]$Resume)
 
 $ErrorActionPreference = 'Stop'
-$Version   = '1.37.0'
+$Version   = '1.38.0'
 $AppDir    = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root      = Split-Path -Parent $AppDir
 $SlidesDir = Join-Path $Root 'Slides'
@@ -2833,6 +2833,7 @@ function Invoke-Route($ctx) {
     'GET /api/safe'          { Send-Json $ctx (Get-SafeList) }
     'POST /api/safe'         { Send-Json $ctx (Save-Safe (Read-Body $ctx | ConvertFrom-Json)) }
     'POST /api/safe/restore' { Send-Json $ctx @{ say = (Restore-Safe (Read-Body $ctx | ConvertFrom-Json)) } }
+    'GET /songs'      { Send-Page $ctx 'songs.html' }
     'GET /dvd'        { Send-Page $ctx 'dvd.html' }
     'GET /powerpoint' { Send-Page $ctx 'present.html' }
     'GET /mixer'      { Send-Page $ctx 'mixer.html' }

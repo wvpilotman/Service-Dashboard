@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Songs</title>
+<style>
+:root{--bg:#13181b;--panel:#1b2226;--raise:#263036;--line:#3a474e;--ink:#f2f5f6;--soft:#a9b5bb;--blue:#38b0ea;--on-blue:#06202d;--num:Bahnschrift,"DIN Alternate","Segoe UI",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:17px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif}
+button{font:inherit;color:inherit;background:var(--raise);border:0;border-radius:12px;min-height:48px;padding:8px 18px;cursor:pointer}
+button:hover:not(:disabled){background:color-mix(in srgb,var(--raise) 82%,var(--ink))}button:disabled{opacity:.4;cursor:default}
+button.key{background:var(--blue);color:var(--on-blue);font-weight:600}button.key:hover:not(:disabled){background:#63c3f1}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h1,h2{font-family:var(--num);font-weight:600;margin:0;line-height:1.2}h1{font-size:26px}h2{font-size:20px}p{margin:0}.soft{color:var(--soft)}.grow{flex:1;min-width:0}
+#demo{background:var(--blue);color:var(--on-blue);padding:6px 24px;font-size:14px}
+header{display:flex;align-items:center;gap:14px;padding:12px 24px;background:linear-gradient(#1b4a62,#17303d);border-bottom:3px solid #25a9e0;flex:none}
+header img{width:48px;height:48px;border-radius:50%;background:#fff}header h1,header p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header p{color:#c3d3db;font-size:15px}
+#clock{font:600 30px var(--num);font-variant-numeric:tabular-nums;white-space:nowrap}
+#msg{padding:10px 24px;background:#3a2d12;color:#ffd9a0}#msg:empty{display:none}
+#sure{width:min(520px,calc(100vw - 24px));padding:24px 26px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink)}#sure::backdrop{background:#000a}#sure p{margin:8px 0 18px}#sure div{display:flex;justify-content:flex-end;gap:10px}
+
+
+main{width:min(1040px,100%);margin:0 auto;padding:22px 24px 40px;display:grid;gap:16px;align-content:start}
+input,select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:48px;padding:8px 12px;max-width:100%}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row input[type=search]{flex:1 1 240px}
+#tabs{display:flex;gap:4px;flex-wrap:wrap}#tabs button{background:none;font-weight:600}#tabs [aria-pressed=true]{background:var(--raise);box-shadow:inset 0 -3px 0 var(--blue)}
+#kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}#kinds button{background:var(--panel);min-height:60px;font-weight:600}#kinds [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--blue)}
+#top{background:linear-gradient(120deg,#1b4a62,#17303d);border-radius:18px;padding:22px 26px}#top small{color:#c3d3db;font-size:16px}#top b{display:block;font:600 34px/1.15 var(--num);margin:4px 0 6px;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse}th{text-align:left;color:var(--soft);font-weight:400;font-size:15px}th,td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}td.n,th.n{white-space:nowrap;width:1%}td.r,th.r{text-align:right;white-space:nowrap}td b{font-weight:600}.barw{width:26%}.barw i{display:block;height:12px;border-radius:6px;background:var(--blue);margin-top:7px;min-width:4px}
+.list{list-style:none;margin:0;padding:0}.list>li{border-bottom:1px solid var(--line)}.song{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:none;border-radius:0;min-height:56px}.song .n{min-width:46px;font-weight:600}.song .r{text-align:right}
+.open{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:2px 8px 16px}.d{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding-left:12px}.d button{background:none;min-height:42px;padding:4px 12px}
+.svc{background:var(--panel);border-radius:14px;padding:16px 18px;display:grid;gap:10px}.svc h2{font-size:19px}.hits{display:flex;flex-wrap:wrap;gap:8px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#13181b;border-radius:12px;padding:12px 18px;display:flex;gap:12px;align-items:center;z-index:9}#toast button{min-height:36px;background:#0002;padding:4px 14px}
+.ph{display:none}
+@media(max-width:800px){td.n,td.r{white-space:normal}th,td{padding:9px 5px}main{padding:14px}header{padding:12px 14px;flex-wrap:wrap}header img{display:none}#clock{font-size:22px}.barw{display:none}}
+@media print{html,body{background:#fff;color:#000;display:block;height:auto;font:11.5pt/1.35 "Segoe UI",sans-serif}header,#demo,#msg,#toast,.no{display:none!important}main{padding:0;width:auto;display:block}.ph{display:block;border-bottom:3px solid #25a9e0;margin-bottom:12pt;padding-bottom:6pt}.ph h1{font-size:20pt}#top{background:none;padding:0 0 10pt;border-radius:0}#top small,th{color:#444}#top b{font-size:20pt}th,td{border-color:#bbb;padding:4pt 6pt}tr{break-inside:avoid}.barw i{background:#25a9e0;print-color-adjust:exact;-webkit-print-color-adjust:exact;height:8pt;margin-top:4pt}}
+</style>
+</head>
+<body>
+<div id="demo" hidden><b>Preview.</b> These songs are made up.</div>
+<header><button id="b-home">Home</button><img src="HEAD_LOGO" alt=""><div class="grow"><h1>Songs</h1><p>What the church sings, and how often</p></div><span id="clock"></span></header>
+<p id="msg" role="alert"></p>
+<main><div id="tabs" class="no" role="group" aria-label="Songs"><button data-tab="reports">Reports</button><button data-tab="songs">All songs</button><button data-tab="services">Services</button></div><div id="box" style="display:grid;gap:16px"></div></main>
+<input type="file" id="file" accept=".pptx,.ppsx,.ppt" multiple hidden>
+<div id="toast" role="status" hidden></div>
+<script>
+const DASHBOARD_LIVE = false; // the local helper switches this on when it serves the page
+const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), plain = t => String(t || '').normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '');
+const KIND = { am: 'Sunday morning', pm: 'Sunday evening', wed: 'Wednesday', other: 'Other' }, ORDER = { am: 0, pm: 1, wed: 2, other: 3 };
+const REPORTS = [['top', 'Most popular'], ['new', 'New songs'], ['old', 'Not sung lately'], ['never', 'Never sung'], ['all', 'Every service']];
+let log = [], lib = [], all = new Map(), tab = 'reports', rep = 'top', per = '', kind = '', many = '10', gap = '6', q = '', show = 'all', open = '', svcQ = '', svcAt = '', adding = null;
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, today = () => iso(new Date()), ago = n => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - n); d.setDate(Math.min(new Date().getDate(), new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return iso(d); };
+const day = (d, long) => new Date(d + 'T12:00').toLocaleDateString('en-US', { month: long ? 'long' : 'short', day: 'numeric', year: 'numeric' }), times = n => n === 1 ? '1 time' : `${n} times`;
+async function call(m, u, b) {
+  if (!DASHBOARD_LIVE) return demo(u, b); const raw = b instanceof Blob;
+  const r = await fetch(u, { method: m, headers: b ? { 'X-Dashboard': '1' } : {}, body: raw ? b : b && JSON.stringify(b) }).catch(() => { throw Error('Service Dashboard is not running. Open it again from the desktop.'); }), t = await r.text();
+  if (!r.ok) { let e = 'That did not work.'; try { e = JSON.parse(t).error || e; } catch {} throw Error(e); } return JSON.parse(t);
+}
+const DB = [[47, 'Holy, Holy, Holy', 1], [57, 'Great Is Thy Faithfulness', 0], [129, 'Amazing Grace', 1], [337, 'How Firm a Foundation', 1], [480, 'Blessed Assurance', 1], [489, 'It Is Well with My Soul', 1], [548, 'Trust and Obey', 1], [600, 'Abide with Me', 0]], DL = [];
+{ const n = new Date(); for (let w = 0; w < 60; w++) { const d = new Date(n); d.setDate(d.getDate() - d.getDay() - w * 7); for (const [k, c] of [['am', 3], ['pm', 2]]) for (let i = 0; i < c; i++) { const s = DB[(w * 3 + i * 2 + (k === 'pm' ? 1 : 0) + (w % 4 ? 0 : 2)) % (w < 20 ? 7 : 5)], x = { d: iso(d), k, n: String(s[0]), t: s[1] }; if (!DL.some(y => y.d === x.d && y.k === k && y.n === x.n)) DL.push(x); } } }
+function demo(u, b) { if (u === '/api/songs') return { songs: DB.filter(x => x[2]).map(x => `${x[0]} - ${x[1]}.pptx`).concat('Our Own Song.pptx'), book: DB.map(([n, t, f]) => ({ n, t, f: f ? `${n} - ${t}.pptx` : '' })) }; if (b) { const i = DL.findIndex(x => x.d === b.d && x.k === b.k && x.n === b.n && x.t === b.t); if (i >= 0) DL.splice(i, 1); if (b.do === 'add') DL.push({ d: b.d, k: b.k, n: b.n, t: b.t }); } return { list: [...DL] }; }
+let toT = 0; function toast(t, undo) { $('toast').innerHTML = `<span>${esc(t)}</span>${undo ? '<button>Undo</button>' : ''}`; $('toast').hidden = false; if (undo) $('toast').querySelector('button').onclick = () => { $('toast').hidden = true; undo(); }; clearTimeout(toT); toT = setTimeout(() => { $('toast').hidden = true; }, 6000); }
+const tidy = t => /\s/.test(t.trim()) ? t.replace(/_/g, ' ').trim() : t.replace(/[_-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').trim(), nameOf = f => { const t = f.split(/[\\/]/).pop().replace(/\.[^.]+$/, ''), m = t.match(/^#?0*(\d+[a-z]?)[\s._-]+(.+)/i); return m ? { n: m[1], t: tidy(m[2]) } : { n: '', t: tidy(t) }; };
+// One entry for each song. A song written down without its number is matched to the book by its title.
+function build() {
+  all = new Map(); const byT = new Map(), put = x => { const k = x.n ? '#' + String(x.n).toLowerCase() : plain(x.t); if (!all.has(k)) all.set(k, { k, n: String(x.n || ''), t: x.t, slides: false, book: false, l: [] }); const g = all.get(k); if (!byT.has(plain(x.t))) byT.set(plain(x.t), g); return g; };
+  for (const x of lib) { const g = put(x); g.slides ||= x.slides; g.book ||= x.book; } for (const x of log) { const g = !x.n && byT.get(plain(x.t)) || put(x); g.l.push(x); } for (const g of all.values()) g.l.sort((a, b) => b.d.localeCompare(a.d));
+}
+async function load() { try { const s = await call('GET', '/api/songs'), known = new Set([].concat(s.book || []).map(b => b.f)); lib = [...[].concat(s.book || []).map(b => ({ n: String(b.n), t: b.t, slides: !!b.f, book: true })), ...[].concat(s.songs || []).filter(f => !known.has(f)).map(f => ({ ...nameOf(f), slides: true, book: false }))]; log = [].concat((await call('GET', '/api/songlog')).list || []); $('msg').textContent = ''; } catch (e) { $('msg').textContent = e.message; } build(); draw(); }
+async function save(x) { try { log = [].concat((await call('POST', '/api/songlog', x)).list || []); build(); draw(); return true; } catch (e) { toast(e.message); return false; } }
+/* ---------- reports ---------- */
+const span = () => /^\d{4}$/.test(per) ? [per + '-01-01', per + '-12-31', per === today().slice(0, 4) ? `${per} so far` : per] : per === 'all' ? ['', '9', 'All dates'] : [ago(+per.slice(1)), today(), `Last ${per.slice(1)} months`];
+const abc = (a, b) => a.t.localeCompare(b.t);
+function report() { // { title, sub, head, rows, top }: the same rows go to the screen, the paper and the spreadsheet
+  const [a, b, name] = span(), ok = x => x.d >= a && x.d <= b && (!kind || x.k === kind), l = [...all.values()].map(g => ({ ...g, in: g.l.filter(ok) })), sub = [name, kind ? KIND[kind].toLowerCase().replace(/sunday|wednesday/, x => x[0].toUpperCase() + x.slice(1)) + ' only' : 'every service'].join(', '), use = log.filter(ok);
+  if (rep === 'top') {
+    const r = l.filter(g => g.in.length).sort((x, y) => y.in.length - x.in.length || y.in[0].d.localeCompare(x.in[0].d) || abc(x, y)), max = r[0]?.in.length || 1; let rank = 0; r.forEach((g, i) => { if (!i || g.in.length !== r[i - 1].in.length) rank = i + 1; g.rank = rank; }); const tie = r.filter(g => g.rank === 1), svc = new Set(use.map(x => x.d + x.k)).size, cut = many === 'all' ? r : r.filter((g, i) => i < +many || g.rank === r[+many - 1].rank && g.rank <= +many && i < +many + 15);
+    return { title: 'Most popular songs', sub, none: 'No songs were sung in that time.', top: r.length ? { small: /^\d{4}$/.test(per) ? `Song of the year, ${name}` : `Most popular, ${name.toLowerCase()}`, big: tie.length > 3 ? `${tie.length} songs are tied` : tie.map((g, i) => (i ? i === tie.length - 1 ? ' and ' : ', ' : '') + g.t).join(''), line: `Sung ${times(max)}${tie.length > 1 ? ' each' : ''}. ${r.length.toLocaleString()} different ${r.length === 1 ? 'song' : 'songs'} in ${svc.toLocaleString()} ${svc === 1 ? 'service' : 'services'}.` } : null, head: ['', 'No.', 'Song', 'Times', 'Last sung'], rows: cut.map(g => [g.rank, g.n, g.t, g.in.length, day(g.in[0].d)]), bar: cut.map(g => g.in.length / max), more: r.length - cut.length };
+  }
+  if (rep === 'new') { const r = l.filter(g => g.l.length && ok(g.l.at(-1))).sort((x, y) => y.l.at(-1).d.localeCompare(x.l.at(-1).d) || abc(x, y)); return { title: 'Songs sung for the first time', sub, none: 'No new songs in that time.', head: ['First sung', 'No.', 'Song', 'Times since'], rows: r.map(g => [day(g.l.at(-1).d), g.n, g.t, g.l.length]), note: 'First time means the first date in this history.' }; }
+  if (rep === 'old') { const c = ago(+gap), r = l.filter(g => g.l.length && g.l[0].d < c).sort((x, y) => x.l[0].d.localeCompare(y.l[0].d) || abc(x, y)); return { title: 'Songs not sung lately', sub: `Not sung in the last ${gap} months`, none: 'Every song in the history was sung more recently than that.', head: ['Last sung', 'No.', 'Song', 'Times in all'], rows: r.map(g => [day(g.l[0].d), g.n, g.t, g.l.length]) }; }
+  if (rep === 'never') { const r = l.filter(g => !g.l.length && g.slides).sort((x, y) => (parseInt(x.n) || 9e9) - (parseInt(y.n) || 9e9) || abc(x, y)); return { title: 'Songs with slides that have not been sung', sub: `${r.length.toLocaleString()} songs`, none: 'Every song with slides has been sung.', head: ['No.', 'Song'], rows: r.map(g => [g.n, g.t]) }; }
+  const m = new Map(); for (const x of use) { const k = x.d + ORDER[x.k]; (m.get(k) || m.set(k, { d: x.d, k: x.k, l: [] }).get(k)).l.push(x); } const r = [...m].sort((x, y) => y[0].localeCompare(x[0])).map(x => x[1]);
+  return { title: 'Songs in every service', sub, none: 'No services in that time.', head: ['Date', 'Service', 'Songs'], rows: r.map(g => [day(g.d), KIND[g.k], g.l.map(x => (x.n ? x.n + ' ' : '') + x.t).join('; ')]) };
+}
+const sel = (id, v, o, label) => `<select id="${id}" aria-label="${label}">${o.map(([k, t]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
+function drawReports() {
+  const now = today().slice(0, 4), ys = [...new Set([now, ...log.map(x => x.d.slice(0, 4))])].sort().reverse(); if (!per) per = now; const r = report(), num = r.head.map(h => /^Times/.test(h)), slim = r.head.map(h => /^(|No\.|Date|Service|Last sung|First sung)$/.test(h));
+  $('box').innerHTML = `<div id="kinds" class="no">${REPORTS.map(([k, t]) => `<button data-rep="${k}" aria-pressed="${k === rep}">${t}</button>`).join('')}</div>
+  <div class="row no">${/^(top|new|all)$/.test(rep) ? sel('per', per, [...ys.map(y => [y, y === now ? 'This year, ' + y : y]), ['m3', 'Last 3 months'], ['m12', 'Last 12 months'], ['all', 'All dates']], 'Which dates') + sel('kind', kind, [['', 'Every service'], ...Object.entries(KIND)], 'Which service') : ''}${rep === 'top' ? sel('many', many, [['10', 'Top 10'], ['25', 'Top 25'], ['all', 'Every song']], 'How many') : ''}${rep === 'old' ? sel('gap', gap, [['3', '3 months'], ['6', '6 months'], ['12', 'A year']], 'How long') : ''}<span class="grow"></span><button id="csv" ${r.rows.length ? '' : 'disabled'}>Save as a spreadsheet</button><button id="prt" class="key" ${r.rows.length ? '' : 'disabled'}>Print</button></div>
+  <div class="ph"><h1>${esc(r.title)}</h1><p>George Street Church of Christ. ${esc(r.sub)}. Printed ${day(today(), 1)}</p></div>
+  ${r.top ? `<div id="top"><small>${esc(r.top.small)}</small><b>${esc(r.top.big)}</b><span>${esc(r.top.line)}</span></div>` : ''}
+  ${r.rows.length ? `<table><thead><tr>${r.head.map((h, i) => `<th class="${num[i] ? 'r' : slim[i] ? 'n' : ''}">${h}</th>${h === 'Times' ? '<th class="barw"></th>' : ''}`).join('')}</tr></thead><tbody>${r.rows.map((w, j) => `<tr>${w.map((c, i) => `<td class="${num[i] ? 'r' : slim[i] ? 'n' : ''}">${r.head[i] === 'Song' ? `<b>${esc(c)}</b>` : esc(c)}</td>${r.head[i] === 'Times' ? `<td class="barw"><i style="width:${Math.round(r.bar[j] * 100)}%"></i></td>` : ''}`).join('')}</tr>`).join('')}</tbody></table>${r.more > 0 ? `<p class="soft no">${r.more} more. Choose Every song to see them.</p>` : ''}${r.note ? `<p class="soft">${r.note}</p>` : ''}` : `<p class="soft">${log.length || rep === 'never' ? r.none : 'No songs yet. Stream adds each one by itself when it is up in a service for 20 seconds. To add services from before, open Services.'}</p>`}`;
+}
+function csv() { const r = report(), c = x => { let s = String(x ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }, h = r.head.map(x => x || 'Rank'), u = URL.createObjectURL(new Blob(['\ufeff' + [h, ...r.rows].map(w => w.map(c).join(',')).join('\r\n')], { type: 'text/csv' })), a = document.createElement('a'); a.href = u; a.download = `${r.title}, ${r.sub}.csv`.replace(/[^\w ,.-]/g, ''); a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); toast('Saved in Downloads'); }
+/* ---------- all songs ---------- */
+const find = (t, l = [...all.values()]) => { const w = t.split(/\s+/).map(plain).filter(Boolean), m = t.trim().match(/^#?0*(\d+[a-z]?)$/i); return l.filter(g => m ? g.n.toLowerCase().startsWith(m[1].toLowerCase()) : w.every(x => plain(g.n + g.t).includes(x))).sort((a, b) => m ? (b.n.toLowerCase() === m[1].toLowerCase()) - (a.n.toLowerCase() === m[1].toLowerCase()) || parseInt(a.n) - parseInt(b.n) : w.length ? plain(b.t).startsWith(w.join('')) - plain(a.t).startsWith(w.join('')) || abc(a, b) : (parseInt(a.n) || 9e9) - (parseInt(b.n) || 9e9) || abc(a, b)); };
+function songList() {
+  const l = find(q, [...all.values()].filter(g => show === 'all' || show === 'slides' && g.slides || show === 'none' && !g.slides || show === 'out' && !g.book || show === 'sung' && g.l.length));
+  $('n').textContent = `${l.length.toLocaleString()} ${l.length === 1 ? 'song' : 'songs'}${l.length > 100 ? '. The first 100 are shown, so type to find one' : ''}`;
+  $('sl').innerHTML = l.slice(0, 100).map(g => `<li><button class="song" data-k="${esc(g.k)}" aria-expanded="${open === g.k}"><span class="n">${esc(g.n)}</span><span class="grow">${esc(g.t)}<br><span class="soft">${g.slides ? 'Has slides' : 'Number and title only'}${g.book ? '' : ', not in the book'}</span></span><span class="r">${g.l.length ? `${times(g.l.length)}<br><span class="soft">Last ${day(g.l[0].d)}</span>` : '<span class="soft">Not sung yet</span>'}</span></button>${open === g.k ? `<div class="open">${g.l.map(x => `<span class="d">${day(x.d)} <span class="soft">${KIND[x.k]}</span><button data-del="${log.indexOf(x)}" aria-label="Remove ${day(x.d)}">\u2715</button></span>`).join('')}<input type="date" id="nd" max="${today()}" aria-label="Date it was sung">${sel('nk', 'am', Object.entries(KIND), 'Which service')}<button data-addd="1">Add this date</button></div>` : ''}</li>`).join('');
+}
+function drawSongs() { $('box').innerHTML = `<div class="row"><input type="search" id="q" placeholder="Number or title" aria-label="Find a song" autocomplete="off" value="${esc(q)}">${sel('show', show, [['all', 'Every song'], ['sung', 'Sung before'], ['slides', 'Has slides'], ['none', 'No slides'], ['out', 'Not in the book']], 'Which songs')}<button id="up">Add a PowerPoint</button><button id="dir">Open the folder</button></div><p class="soft" id="n"></p><ul class="list" id="sl"></ul>`; songList(); }
+/* ---------- services ---------- */
+function drawServices() {
+  const m = new Map(), key = (d, k) => d + '|' + k; for (const x of log) (m.get(key(x.d, x.k)) || m.set(key(x.d, x.k), []).get(key(x.d, x.k))).push(x); if (adding && !m.has(adding)) m.set(adding, []);
+  const l = [...m].sort(([a], [b]) => (b === adding) - (a === adding) || b.slice(0, 10).localeCompare(a.slice(0, 10)) || ORDER[b.slice(11)] - ORDER[a.slice(11)]);
+  $('box').innerHTML = `<div class="svc"><h2>Add a service from before</h2><div class="row"><input type="date" id="sd" max="${today()}" aria-label="Date">${sel('sk', 'am', Object.entries(KIND), 'Which service')}<button class="key" id="sgo">Add its songs</button></div></div>` + (l.length ? l.slice(0, 120).map(([k, x]) => { const [d, s] = k.split('|'); return `<div class="svc" data-svc="${k}"><h2>${day(d, 1)} <span class="soft">${KIND[s]}</span></h2><div class="row">${x.map(y => `<span class="d">${y.n ? `<b>${esc(y.n)}</b> ` : ''}${esc(y.t)}<button data-del="${log.indexOf(y)}" aria-label="Remove ${esc(y.t)}">\u2715</button></span>`).join('')}${svcAt === k ? '' : '<button data-more="1">Add a song</button>'}</div>${svcAt === k ? `<div class="row"><input type="search" id="sq" placeholder="Number or title" aria-label="Find a song to add" autocomplete="off" value="${esc(svcQ)}"><button data-more="0">Done</button></div><div class="hits" id="sh"></div>` : ''}</div>`; }).join('') : '<p class="soft">No services yet. Stream adds them by itself.</p>') + (l.length > 120 ? '<p class="soft">Older services are in the Every service report.</p>' : ''); if (svcAt) { svcHits(); $('sq')?.focus({ preventScroll: true }); }
+}
+function svcHits() { const t = svcQ.trim(); if ($('sh')) $('sh').innerHTML = t ? find(t).slice(0, 8).map(g => `<button data-put="${esc(g.k)}">${g.n ? `<b>${esc(g.n)}</b> ` : ''}${esc(g.t)}</button>`).join('') + (/[a-z]{2}/i.test(t) && !all.has(plain(t)) ? `<button data-bare="1">Add \u201c${esc(t)}\u201d as typed</button>` : '') : ''; }
+const draw = () => { for (const b of $('tabs').children) b.setAttribute('aria-pressed', b.dataset.tab === tab); ({ reports: drawReports, songs: drawSongs, services: drawServices })[tab](); };
+const drop = async i => { const x = log[i]; if (x && await save({ do: 'del', ...x })) toast(`${x.t}, ${day(x.d)} was removed`, () => save({ do: 'add', ...x })); };
+$('tabs').onclick = e => { const t = e.target.closest('[data-tab]')?.dataset.tab; if (t) { tab = t; open = svcAt = svcQ = ''; adding = null; draw(); } };
+$('box').onclick = async e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.rep) { rep = d.rep; return draw(); } if (b.id === 'prt') return print(); if (b.id === 'csv') return csv(); if (b.id === 'up') return $('file').click();
+  if (b.id === 'dir') return DASHBOARD_LIVE ? void call('POST', '/api/folder', { which: 'songs' }).catch(x => toast(x.message)) : toast('At church, this opens the songs folder.');
+  if (d.k !== undefined) { open = open === d.k ? '' : d.k; return songList(); } if (d.del !== undefined) return drop(+d.del);
+  if (d.addd) { const g = all.get(open), v = $('nd').value; if (!v || v > today()) return toast('Choose the date it was sung.'); return void (await save({ do: 'add', d: v, k: $('nk').value, n: g.n, t: g.t }) && toast('Added')); }
+  if (b.id === 'sgo') { const v = $('sd').value; if (!v || v > today()) return toast('Choose the date.'); adding = svcAt = v + '|' + $('sk').value; svcQ = ''; return draw(); }
+  if (d.more !== undefined) { svcAt = d.more === '1' ? b.closest('.svc').dataset.svc : ''; svcQ = ''; return draw(); }
+  if (d.put !== undefined || d.bare) { const g = d.bare ? { n: '', t: svcQ.trim() } : all.get(d.put), [v, k] = svcAt.split('|'); svcQ = ''; await save({ do: 'add', d: v, k, n: g.n, t: g.t }); }
+};
+$('box').oninput = e => { if (e.target.id === 'q') { q = e.target.value; open = ''; songList(); } if (e.target.id === 'sq') { svcQ = e.target.value; svcHits(); } };
+$('box').onchange = e => { const v = e.target.value; ({ per: () => { per = v; draw(); }, kind: () => { kind = v; draw(); }, many: () => { many = v; draw(); }, gap: () => { gap = v; draw(); }, show: () => { show = v; open = ''; songList(); } })[e.target.id]?.(); };
+$('box').onkeydown = e => { if (e.key === 'Enter' && e.target.id === 'sq') $('sh').querySelector('button')?.click(); };
+$('file').onchange = async () => { const l = [...$('file').files]; $('file').value = ''; if (!l.length) return; if (!DASHBOARD_LIVE) return toast('At church, this adds the song.'); let n = 0; for (const f of l) try { if (!/\.(pptx|ppsx|ppt)$/i.test(f.name)) throw Error('That is not a PowerPoint file.'); toast(`Adding ${f.name}`); await call('POST', '/api/upload?kind=song&name=' + encodeURIComponent(f.name), f); n++; } catch (e) { toast(`${f.name}: ${e.message}`); } if (n) { await call('POST', '/api/songs', {}).catch(() => {}); await load(); toast(n === 1 ? 'The song was added' : `${n} songs were added`); } };
+$('b-home').onclick = () => /^http/.test(location.protocol) ? location.href = '/' : parent !== window ? parent.postMessage('apps', '*') : 0;
+const tick = () => { $('clock').textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); };
+$('demo').hidden = DASHBOARD_LIVE; tick(); setInterval(tick, 1000); load(); addEventListener('focus', () => { if (tab === 'reports') load(); });
+</script>
+</body>
+</html>

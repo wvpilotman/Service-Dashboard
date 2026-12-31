@@ -1,6 +1,13 @@
 SERVICE DASHBOARD - VERSION HISTORY
 Built by Blue Ridge Communications
 
+VERSION 1.38.0 - December 30, 2026
+  - Songs: a new tile under Mixer. Reports show the most popular songs of any year, new songs,
+    songs not sung lately, songs never sung, and the songs in every service. Print a report or
+    save it as a spreadsheet.
+  - It lists every song and when it was sung, adds new song PowerPoints, and lets you enter
+    services from before.
+
 VERSION 1.37.0 - December 30, 2026
   - The live stream now starts at the beginning of the service, with the first part after the
     welcome slide. It still ends after the closing prayer.
