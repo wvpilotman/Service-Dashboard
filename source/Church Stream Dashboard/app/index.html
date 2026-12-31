@@ -628,7 +628,7 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
   <details class="sec" name="sec"><summary>Stream Deck</summary><div><p class="soft">For each button, add a Website action in the Stream Deck app, paste its link, and turn on the background request option. Button pictures are in the Stream Deck buttons folder. Keep this dashboard open and visible.</p>
     <ul class="flist" id="o-deck"></ul></div></details>
   <details class="sec" name="sec"><summary>Keyboard</summary><div><p class="soft">Space, right arrow or Page Down: next slide. Left arrow or Page Up: back. N: next part. B: blank the projector.</p></div></details>
-  <div class="foot"><span id="ver">Version 1.39.0</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
+  <div class="foot"><span id="ver">Version 1.40.0</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
 </form></dialog>
 <dialog id="ckdlg" aria-labelledby="ck-h"><h2 id="ck-h"></h2><ul class="ytests" id="ck-l"></ul><div id="ck-cams"></div><div class="foot"><button id="ck-fix">Fix what it can</button><button id="ck-again">Check again</button><button class="key" id="ck-done">Done</button></div></dialog>
 <dialog id="testdlg" aria-labelledby="test-h"><h2 id="test-h">Start test mode?</h2><p>Everything works the same as a real service, on the real screens. <b>Nothing is streamed or recorded.</b></p><p class="soft">When you end the test, the service order starts over. It also ends if you close the dashboard, or after three hours.</p><p id="test-err" role="alert" class="missing"></p><div class="foot"><button id="test-no">Cancel</button><button class="key" id="test-yes">Start test mode</button></div></dialog>
@@ -683,7 +683,7 @@ const DEFAULT = {
     names: { [WIDE]: 'Wide camera', [FRONT]: 'Front camera', 'Pro Capture Quad SDI 00-2': 'Baptistry camera', 'Audio Line In': 'Line in', 'MultiView2': 'Camera + slides, blue', [SLIDES]: 'Slides only', [BOTH]: 'Camera + slides', 'Title 0- The Classic Blue.gtzip': 'Name title', 'George Street technical difficulties.png': 'Technical difficulties' },
     looks: [WIDE, FRONT, BOTH, SLIDES], mixerHost: '', mics: null, vmixHost: '127.0.0.1', vmixPort: 8088 },
   current: 'am', saved: {}, stream: true, items: starter('am'),
-  leader: '', roster: ['Anthony Miller', 'Charlie Bower', 'Danny Allen', 'Kenny Barker', 'Nick Barker', 'Paul Miller', 'Paul Stewart', 'Roger Holmes'],
+  leader: '', roster: ['Anthony Miller', 'Danny Allen'],
   people: []
 };
 let plan = structuredClone(DEFAULT), planLoaded = false, vm = null, vmErr = '', ppt = null, pptErr = '', mix = null, mixErr = '', files = { slides: [], media: [], songs: [], songsDir: '', book: [], lib: false };
@@ -696,7 +696,7 @@ const songName = f => { if (f === WEL) return { n: '', t: 'Welcome slide' }; con
 // GlorifyThyName and glorify_thy_name both read as words
 const tidy = t => /\s/.test(t.trim()) ? t.replace(/_/g, ' ').trim() : t.replace(/[_-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').trim();
 const plain = t => t.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '');
-const isKids = c => /children/i.test(c?.title || '') && !isSong(c); // the children sing: only the slide is shown, never a camera
+const isKids = c => !!c?.kids || /children/i.test(c?.title || '') && !isSong(c); // the children sing: only the slide is shown, never a camera
 // The stream starts with the first part after the welcome slide, unless another part was chosen in Set up.
 const liveAt = () => { const a = plan.items, x = a.findIndex(c => c.live === 'start'); if (x >= 0 || !a.length) return x; const m = a.findIndex(c => c.show === 'message'), w = a.findLastIndex((c, i) => c.show === 'welcome' && (m < 0 || i < m)); return w + 1 < a.length ? w + 1 : -1; };
 const liveOf = c => !plan.stream || !c ? '' : c.live === 'end' ? 'end' : plan.items.indexOf(c) === liveAt() ? 'start' : '';
@@ -904,7 +904,7 @@ function drawTop() {
   if (live && Date.now() - liveSince > 90000 && ytFresh()?.health === 'noData') a.push(['bad', 'YouTube is not getting the stream. Check vMix and the internet connection.']);
   if (live && yt?.status === 'failed') a.push(['', `The YouTube name was not set. ${yt.why}`, 'ytagain', 'Try again']);
   if (live && !vmErr && !inTech) {
-    if (vm.ftb && !dvdOn()) a.push(['bad', 'You are live, but the picture is black.', 'ftb', 'Bring it back']);
+    if (vm.ftb && !dvdOn() && !store.get('wblk')) a.push(['bad', 'You are live, but the picture is black.', 'ftb', 'Bring it back']);
     if (dvdOn()) ; else if (m?.muted) a.push(['bad', 'You are live, but the main sound is muted.', 'unmute', 'Turn on']);
     else if (m?.level != null && quiet > 12) a.push(['bad', `No sound on the stream for ${quiet} seconds.`, 'sound', 'Sound']);
     S().dests.forEach((d, i) => { if (d.on && !destOn(i) && Date.now() - liveSince > 15000) a.push(['bad', `${d.name} is not receiving the stream.`, 'dest' + i, 'Start']); });
@@ -1208,15 +1208,19 @@ let cardTry = {}; async function makeCard(c, wait = 3500) {
   const f = cardFile(c), has = byTitle(f); if (has || !vm || vmErr) return has; if (Date.now() - (cardTry[f] || 0) > 20000) { cardTry[f] = Date.now(); const cv = document.createElement('canvas'), p = partName(c); cv.width = 1920; cv.height = 1080; await paintSlide(cv, { song: p.n || '', title: p.t, left: 'George Street Church of Christ' }); try { await call('POST', '/api/songcard?name=' + encodeURIComponent(f), await new Promise(ok => cv.toBlob(ok, 'image/jpeg', .93))); } catch (e) { report('Song card: ' + e.message); return null; } }
   for (const t = Date.now(); Date.now() - t < wait && !byTitle(f);) { await new Promise(ok => setTimeout(ok, 300)); await pollV(); } return byTitle(f) || null;
 }
+const anyCard = () => vm?.inputs.find(i => CARDS.test(i.title)), instead = c => anyCard() || (isKids(c) ? null : byTitle(WIDE)); // never a camera while the children sing
 async function streamFor(c) { // what vMix shows during a song
-  if (!songFile(c) || !hideWords() || c.input && !leaky(c.input)) return byTitle(c.input); return await makeCard(c) || byTitle(WIDE);
+  if (!songFile(c) || !hideWords() || c.input && !leaky(c.input)) return byTitle(c.input); return await makeCard(c) || instead(c);
 }
-async function coverSong(c) { if (!hideWords() || !vm || vmErr) return; const i = await streamFor(c); if (i && i.n !== vm.pg && (leaky(pgIn()?.title) || onCard())) { await rawV('Fade', { Input: i.key, Duration: S().fade }); await new Promise(ok => setTimeout(ok, S().fade + 250)); } }
+// With no picture to put there at all, the stream goes black until the words are down.
+const black = async on => { if (on === !!store.get('wblk') && !(on && vm && !vm.ftb)) return; store.set('wblk', on ? '1' : null); if (!!vm?.ftb !== on) { await rawV('FadeToBlack'); await pollV(); } };
+async function coverSong(c) { if (!hideWords() || !vm || vmErr) return; const i = await streamFor(c); if (!i) return black(true); if (i.n !== vm.pg && (leaky(pgIn()?.title) || onCard())) { await rawV('Fade', { Input: i.key, Duration: S().fade }); await new Promise(ok => setTimeout(ok, S().fade + 250)); } }
 // Gets the next song's picture into vMix ahead of time, and takes the old ones out.
 let cardAt = 0, copySent = null; async function cardTick() {
   if (moving || !vm || vmErr) return; const now = plan.items[cue], up = wordsUp() && hideWords();
-  if (up && !dvdOn() && !techOn() && !bapOn() && leaky(pgIn()?.title)) { const i = now && isSong(now) && await makeCard(now, 1500) || vm.inputs.find(x => CARDS.test(x.title)) || byTitle(WIDE); if (i) await rawV('Cut', { Input: i.key }); await pollV(); }
-  else if (isEvent() && !wordsUp() && onCard() && byTitle(SLIDES)) await rawV('Fade', { Input: byTitle(SLIDES).key, Duration: S().fade });
+  if (up && !dvdOn() && !techOn() && !bapOn() && leaky(pgIn()?.title)) { const i = now && isSong(now) && await makeCard(now, 1500) || instead(now); if (i) { await rawV('Cut', { Input: i.key }); await black(false); } else await black(true); await pollV(); }
+  else if (store.get('wblk') && !dvdOn()) await black(false);
+  else if (!wordsUp() && onCard() && !pptErr && !dvdOn() && !techOn() && !bapOn() && (isEvent() || now && !isSong(now) && now.input)) { const i = byTitle(isEvent() ? SLIDES : now.input); if (i) await rawV('Fade', { Input: i.key, Duration: S().fade }); } // the words are down, so the title goes too
   const copy = up && onCard(); if (copy !== copySent && DASHBOARD_LIVE) { try { await call('POST', '/api/hall/copy', { on: copy }); copySent = copy; } catch {} } if (!copy) copySent = ppt ? false : null;
   if (Date.now() - cardAt < 4000 || !hideWords() || !isReady()) return; cardAt = Date.now(); const next = plan.items.find((c, i) => i > cue && isSong(c) && !c.done && songFile(c)); if (next) await makeCard(next, 1500);
   const keep = [now, next].filter(c => c && isSong(c)).map(cardFile); if (vm.inputs.some(i => CARDS.test(i.title) && !keep.includes(i.title) && i.n !== vm.pg)) await call('POST', '/api/songcard/clean', { keep }).catch(() => {});
@@ -1233,7 +1237,7 @@ async function runPart(i) {
   if (end) { if (vm?.live) { await endStream(); drawOrder(); return showOver(); } return showOver(); }
   if (plan.items[i].thanks && vm?.live && !vmErr) { // the stream is over before this slide shows
     moving = true; drawOrder(); await endStream(); for (let n = 0; n < 16 && vm?.live; n++) { await new Promise(ok => setTimeout(ok, 400)); await pollV(); } moving = false; if (vm?.live) { drawOrder(); return toast('The stream did not end, so the slide was not shown. Press it again, or press End at the top.'); }
-  }
+  } else if (plan.items[i].thanks && vmErr && vm?.live && stuck !== i) { stuck = i; return toast('vMix is not answering, so the stream may still be on. Check vMix. Press again to show the slide anyway.'); }
   if (ppt?.signs?.length && !isEvent()) await send('/api/signs/stop', {});
   if (i && helloUp()) plan.items[0].done = true;
   if (dvdOn()) await stopDvd(); else dvdOpen = false;
@@ -1252,7 +1256,8 @@ async function runPart(i) {
     micsFor(c); if (jumped && !plainOnly) toast(`${partName(c).t} is up`, () => { if (!had) delete c.done; goPart(from); }); // tapped by mistake: one press goes back
     cue = i; cueStart = Date.now(); c.done = true; savePlan();
     const inp = isSong(c) ? await streamFor(c) : byTitle(c.input);
-    if (inp && !vmErr && inp.n !== vm.pg) await fadeTo(inp.key); else if (c.input && !inp) toast(`${nick(c.input)} is not available in vMix, so the stream did not change.`);
+    if (inp && !vmErr && leaky(inp.title) && wordsUp() && hideWords()) ; // the words are still on the projector, so the slides stay off the stream
+    else if (inp && !vmErr && inp.n !== vm.pg) await fadeTo(inp.key); else if (c.input && !inp && !store.get('wblk')) toast(`${nick(c.input)} is not available in vMix, so the stream did not change.`);
   }
   setTimeout(() => { moving = false; drawOrder(); if (innerWidth >= 1080) $('order').querySelector('.now')?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }, 500);
   if (!ok && showOf(c) === 'message') openWiz({ step: 'slides', only: true, need: i }); // the file was moved or would not open
@@ -1380,7 +1385,7 @@ async function dvdGuard() {
   } finally { guarding = false; }
 }
 let kidsAt = 0; function kidsGuard() { // changed in vMix itself
-  if (!kidsNow() || dvdOn() || techOn() || !vm || vmErr || Date.now() - kidsAt < 2500) return; const i = vm.inputs.find(x => x.n === vm.pg), s = byTitle(SLIDES); if (i && s && camKey(i.key)) { kidsAt = Date.now(); rawV('Cut', { Input: s.key }).then(pollV); }
+  if (!kidsNow() || dvdOn() || techOn() || !vm || vmErr || Date.now() - kidsAt < 2500) return; const i = vm.inputs.find(x => x.n === vm.pg), s = wordsUp() && hideWords() ? anyCard() : byTitle(SLIDES); if (i && camKey(i.key)) { kidsAt = Date.now(); (s ? rawV('Cut', { Input: s.key }) : black(true)).then(pollV); }
 }
 async function doDvd(x, more = {}) {
   if (dvdBusy) return; dvdBusy = true; drawDvd();
@@ -1560,7 +1565,7 @@ $('num-l').onclick = async e => {
   if (moving) return toast('A part is still changing. Try again in a moment.'); $('numdlg').close();
   if (isEvent() || !a.length) { const r = await showSong({ title: '', show: 'song', ...x }); return void (r || toast(lastBad || 'The song did not open.')); }
   let i = a.findIndex((c, k) => k > cue && !c.done && (x.num ? c.book && c.num === x.num : isSong(c) && (x.file ? c.file === x.file : !c.file && c.song === x.song))); // already in the order, so that one is used
-  if (i < 0) { i = cue < 0 ? +(a[0]?.show === 'welcome') : cue + 1; a.splice(i, 0, { title: '', show: 'song', ...x, input: SLIDES, mins: 0, note: '' }); plan.later = false; changed(); }
+  if (i < 0) { i = cue < 0 ? +(a[0]?.show === 'welcome') : cue + 1; a.splice(i, 0, { title: '', show: 'song', ...x, input: SLIDES, mins: 0, note: '', ...(cue >= 0 && isKids(a[cue]) ? { kids: 1 } : {}) }); plan.later = false; changed(); }
   goPart(i);
 };
 // Back to the first part, with everything that was set up left alone.
@@ -2077,7 +2082,7 @@ function openWiz(o) {
   loadFiles(); send('/api/songs', {}).then(loadSongs).then(() => { if (wz?.step === 'songs') wzHits(); }); drawWiz(); drawTop();
 }
 function closeWiz() { wz = null; document.body.classList.remove('wizard'); $('wiz').hidden = true; $('stats').inert = false; $('wz-body').innerHTML = ''; drawOrder(); drawPlan(); fillWelcome(); drawTop(); }
-function wzHits() { const h = $('wz-hits'); if (h) h.innerHTML = wz.q ? hitsFor(wz.q) : ''; if ($('wz-n')) put2($('wz-n'), files.songs.length ? (files.lib ? files.book.length : files.songs.length).toLocaleString() + ' songs to search' : `${files.gone ? 'The songs folder was not found.' : 'No song PowerPoints were found yet, so songs show their number and title.'} <button class="quiet" data-z="songdir">Choose the songs folder</button>`); }
+/* a title being typed in is left alone */ function wzHits() { const h = $('wz-hits'); if (h && !(h.dataset.q === wz.q && h.querySelector('.bn'))) { h.innerHTML = wz.q ? hitsFor(wz.q) : ''; h.dataset.q = wz.q; } if ($('wz-n')) put2($('wz-n'), files.songs.length ? (files.lib ? files.book.length : files.songs.length).toLocaleString() + ' songs to search' : `${files.gone ? 'The songs folder was not found.' : 'No song PowerPoints were found yet, so songs show their number and title.'} <button class="quiet" data-z="songdir">Choose the songs folder</button>`); }
 function wzChosen() {
   const m = plan.items.indexOf(splitPart()), l = plan.items.map((c, i) => [c, i]).filter(([c]) => isSong(c));
   const after = i => { const p = plan.items.slice(0, i).findLast(x => !isSong(x)); return plan.current === 'am' && p && p.show !== 'welcome' && p.show !== 'message' ? `<span class="soft small">after ${esc(p.title)}</span>` : ''; };
@@ -2720,7 +2725,7 @@ const holdOne = steal => new Promise(ok => { if (!DASHBOARD_LIVE || !navigator.l
   if (!DASHBOARD_LIVE) {
     $('demo').hidden = false; plan.settings.mixerHost = '192.168.1.50'; plan.settings.sermonMics = [7]; plan.settings.rooms = { aud: { out: 'St/0', normal: -500 }, hall: { out: 'Mtrx/0', normal: -1000 } };
     demoSongs.slice(0, 3).forEach((file, i) => plan.items.splice(songSpot(), 0, { title: '', show: 'song', file, num: ['77', '548', '337'][i], input: SLIDES, mins: 0, note: '' }));
-    plan.leader = 'Nick Barker'; Object.entries({ 'Opening Prayer': 'Paul Stewart', Communion: 'Roger Holmes', 'Prayer for the Bread': 'Kenny Barker', 'Prayer for the Cup': 'Charlie Bower', 'Scripture Reading': 'Paul Miller', Announcements: 'Paul Miller', 'Closing Prayer': 'Paul Miller' }).forEach(([t, w]) => { plan.items.find(c => c.title === t).who = w; }); { const r = plan.items.find(isReading); r.note = '1 Timothy 6:15\u201316'; await findWords(r); }
+    plan.leader = 'Sam Wells'; Object.entries({ 'Opening Prayer': 'John Carter', Communion: 'Mark Ellis', 'Prayer for the Bread': 'Ben Harris', 'Prayer for the Cup': 'Luke Porter', 'Scripture Reading': 'Tom Reed', Announcements: 'Tom Reed', 'Closing Prayer': 'Tom Reed' }).forEach(([t, w]) => { plan.items.find(c => c.title === t).who = w; }); { const r = plan.items.find(isReading); r.note = '1 Timothy 6:15\u201316'; await findWords(r); }
     Object.assign(plan.welcome, { title: 'The King of Kings', ref: '1 Timothy 6:11\u201321', time: '10:15' });
     plan.people = [];
   }

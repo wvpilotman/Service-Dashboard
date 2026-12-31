@@ -1,6 +1,19 @@
 SERVICE DASHBOARD - VERSION HISTORY
 Built by Blue Ridge Communications
 
+VERSION 1.40.0 - December 31, 2026
+  - DVDs: the disc drive is now found. In 1.37 to 1.39 the program could not see a DVD on a real PC.
+    A DVD also stops by itself if vMix is changed so that it could be seen or heard online.
+  - Hand Outs: a new first page shows what is done and what is left for this Sunday's pamphlet and
+    this month's duties. Click any line to go straight to it. The newest papers show first, and
+    older ones are listed by year.
+  - Songs on the stream: the words are kept off in a few more cases, such as a part with no slide of
+    its own after a song. A song looked up while the children sing never shows a camera.
+  - The thank-you slide asks first if vMix is not answering, because the stream could still be on.
+  - Safe copies now hold the song history and the sermon script, and repair a damaged one.
+  - The desk sheet that comes with the program is the current one.
+  - The example names in the Sandbox and samples are made up.
+
 VERSION 1.39.0 - December 30, 2026
   - Songs on the stream: people online now see only the song's number and title, because streaming
     the words needs a license. The projector, preacher's TV and hall TV still show the words. If the

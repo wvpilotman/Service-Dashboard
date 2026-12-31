@@ -32,3 +32,4 @@ if __name__=='__main__':
         g=p.chromium.launch().new_page(viewport={'width':816,'height':1056}); g.goto('file:///tmp/g/desk2.html'); g.wait_for_timeout(700)
         left=g.evaluate("[...document.querySelectorAll('section')].map(s=>Math.round(s.querySelector('.sea').getBoundingClientRect().top-s.querySelector('.end').getBoundingClientRect().top))"); print('room left px',left); assert min(left)>0
         g.pdf(path='/home/claude/George Street desk sheet.pdf',prefer_css_page_size=True,print_background=True)
+import shutil; shutil.copy('/home/claude/George Street desk sheet.pdf','/home/claude/Church Stream Dashboard/Desk sheet.pdf')

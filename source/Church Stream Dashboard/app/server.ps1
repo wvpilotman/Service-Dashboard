@@ -4,7 +4,7 @@
 param([int]$Port = 8770, [switch]$NoBrowser, [switch]$Resume)
 
 $ErrorActionPreference = 'Stop'
-$Version   = '1.39.0'
+$Version   = '1.40.0'
 $AppDir    = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root      = Split-Path -Parent $AppDir
 $SlidesDir = Join-Path $Root 'Slides'
@@ -936,7 +936,7 @@ function Update-HallCopy {
 $script:Dvd = @{ on = $false; proc = $null; port = 0; pass = ''; why = ''; since = [DateTime]::MinValue; looked = [DateTime]::MinValue; box = $null; state = ''; time = 0; length = 0; menu = $false; chapter = 0; chapters = 0; played = $false; name = ''; title = 0; from = 0; over = 0; titles = @() }
 $script:Disc = [hashtable]::Synchronized(@{ list = @(); at = [DateTime]::MinValue; busy = $false; key = ''; titles = @() })
 $DiscScript = @'
-param($D)
+param($S)
 # Every title on the disc with its length, read from the disc's own index. A show has one for each episode.
 function Read-Titles([string]$dir) {
   $n4 = { param($b, $o) [long]$b[$o] * 16777216 + [long]$b[$o + 1] * 65536 + [long]$b[$o + 2] * 256 + [long]$b[$o + 3] }; $n2 = { param($b, $o) [int]$b[$o] * 256 + [int]$b[$o + 1] }; $bcd = { param($x) [int][Math]::Floor($x / 16) * 10 + ($x -band 15) }
@@ -951,9 +951,9 @@ function Read-Titles([string]$dir) {
   return $l
 }
 try { # an empty or slow drive can take several seconds to answer
-  $l = @(); foreach ($d in [IO.DriveInfo]::GetDrives()) { if ([string]$d.DriveType -eq 'CDRom') { $r = $false; $n = ''; try { if ($d.IsReady) { $r = (Test-Path -LiteralPath (Join-Path $d.Name 'VIDEO_TS')); $n = [string]$d.VolumeLabel } } catch { }; $ts = @(); if ($r) { $key = "$n $($d.TotalSize)"; if ($D.key -eq $key) { $ts = $D.titles } else { try { $ts = @(Read-Titles (Join-Path $d.Name 'VIDEO_TS')) } catch { }; $D.titles = $ts; $D.key = $key } }; $l += @{ drive = $d.Name; ready = $r; name = $n; titles = $ts } } }
-  $D.list = $l
-} catch { } finally { $D.at = [DateTime]::UtcNow; $D.busy = $false }
+  $l = @(); foreach ($v in [IO.DriveInfo]::GetDrives()) { if ([string]$v.DriveType -eq 'CDRom') { $r = $false; $n = ''; try { if ($v.IsReady) { $r = (Test-Path -LiteralPath (Join-Path $v.Name 'VIDEO_TS')); $n = [string]$v.VolumeLabel } } catch { }; $ts = @(); if ($r) { $key = "$n $($v.TotalSize)"; if ($S.key -eq $key) { $ts = $S.titles } else { try { $ts = @(Read-Titles (Join-Path $v.Name 'VIDEO_TS')) } catch { }; $S.titles = $ts; $S.key = $key } }; $l += @{ drive = $v.Name; ready = $r; name = $n; titles = $ts } } }
+  $S.list = $l
+} catch { } finally { $S.at = [DateTime]::UtcNow; $S.busy = $false }
 '@
 function Find-Discs {
   if ($script:Disc.busy -or ([DateTime]::UtcNow - $script:Disc.at).TotalSeconds -lt 3) { return }
@@ -1006,11 +1006,20 @@ function Set-DvdWindow { # VLC can open on another screen, so it is moved to the
 function Test-OnAir { # is vMix streaming or recording?
   try { $x = [xml](Invoke-Vmix '' $true) } catch { return $false }; return ([string]$x.vmix.streaming.InnerText + [string]$x.vmix.streaming -match 'True' -or [string]$x.vmix.recording.InnerText + [string]$x.vmix.recording -match 'True')
 }
+function Test-DvdHidden { # while streaming or recording, vMix must show the holding picture, or black, with its sound off
+  try { $x = [xml](Invoke-Vmix '' $true) } catch { return $true }
+  if (-not (Test-OnAir)) { return $true }
+  $on = @($x.vmix.inputs.input | Where-Object { [string]$_.number -eq [string]$x.vmix.active })[0]
+  return ([string]$x.vmix.recording.InnerText + [string]$x.vmix.recording -notmatch 'True' -and [string]$x.vmix.audio.master.muted -eq 'True' -and ([string]$x.vmix.fadeToBlack -eq 'True' -or [string]$on.title -match 'watching a video'))
+}
 function Stop-ThisPC { Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\shutdown.exe') -ArgumentList '/s /t 0' -WindowStyle Hidden } # nothing is forced, so work that is not saved can still be saved
 function Update-Dvd {
   $d = $script:Dvd; if (-not $d.on -or ([DateTime]::UtcNow - $d.looked).TotalMilliseconds -lt 900) { return }; $d.looked = [DateTime]::UtcNow; $age = ([DateTime]::UtcNow - $d.since).TotalSeconds
   if ($d.proc.HasExited) { Stop-Dvd $(if ($age -lt 8) { 'VLC closed right away. Open VLC yourself once, answer its questions, then try again.' } else { 'The DVD player was closed.' }); return }
   if ($d.only -and ([DateTime]::UtcNow - $d.air).TotalSeconds -gt 3) { $d.air = [DateTime]::UtcNow; if (Test-OnAir) { Stop-Dvd 'vMix started to stream or record, so the DVD was stopped. Use the DVD button in Stream during a service.'; return } }
+  if (-not $d.only -and ([DateTime]::UtcNow - $d.air).TotalSeconds -gt 3) { # Stream covers it. This still works with Stream closed, or when somebody changes vMix by hand
+    $d.air = [DateTime]::UtcNow; if (Test-DvdHidden) { $d.seen = 0 } else { $d.seen++; if ($d.seen -ge 3) { Stop-Dvd 'vMix was changed while the DVD was on, so the DVD was stopped to keep it off the stream.'; return } }
+  }
   Set-DvdWindow
   try {
     $s = Invoke-Vlc ''; $st = [string]$s.state
@@ -1026,7 +1035,7 @@ function Update-Dvd {
   if (-not $d.played -and $age -gt 30) { Stop-Dvd 'The DVD would not play. Wipe the disc and try again, or try it in VLC to see why.' }
 }
 function Invoke-Dvd($b) {
-  $do = [string]$b.do; if ($do -eq 'start') { $only = ($b.only -eq $true); if ($only -and (Test-OnAir)) { throw 'vMix is streaming or recording. Open Stream and use its DVD button, so the DVD is kept off the stream.' }; Start-Dvd ([string]$b.drive) ([int]$b.title) ([int]$b.at); $script:Dvd.only = $only; $script:Dvd.air = [DateTime]::UtcNow; return }; if ($do -eq 'stop') { Stop-Dvd ''; return }; if ($do -eq 'seen') { $script:Dvd.why = ''; return }
+  $do = [string]$b.do; if ($do -eq 'start') { $only = ($b.only -eq $true); if ($only -and (Test-OnAir)) { throw 'vMix is streaming or recording. Open Stream and use its DVD button, so the DVD is kept off the stream.' }; Start-Dvd ([string]$b.drive) ([int]$b.title) ([int]$b.at); $script:Dvd.only = $only; $script:Dvd.air = [DateTime]::UtcNow; $script:Dvd.seen = 0; return }; if ($do -eq 'stop') { Stop-Dvd ''; return }; if ($do -eq 'seen') { $script:Dvd.why = ''; return }
   $q = @{ pause = 'pl_forcepause'; play = 'pl_forceresume'; back = 'seek&val=-10'; ahead = 'seek&val=%2B30'; prev = 'key&val=chapter-prev'; next = 'key&val=chapter-next'; menu = 'key&val=disc-menu'; up = 'key&val=nav-up'; down = 'key&val=nav-down'; left = 'key&val=nav-left'; right = 'key&val=nav-right'; ok = 'key&val=nav-activate'; subs = 'key&val=subtitle-track'; lang = 'key&val=audio-track' }[$do]
   if ($do -eq 'title' -and [int]$b.title -ge 1 -and [int]$b.title -le 99) { $q = "title&val=$([int]$b.title)"; $script:Dvd.from = [Math]::Max(0, [int]$b.at) }
   if ($do -eq 'seek' -and [int]$b.at -ge 0 -and [int]$b.at -lt 86400) { $q = "seek&val=$([int]$b.at)" }
@@ -2017,7 +2026,7 @@ function Set-MixerValue($b) {
 # How everything is set when it works: the vMix preset and settings, the mixer and this dashboard.
 # Kept in the Backups folder, so it can be put back if someone changes the computer.
 $SafeDir = Join-Path $Root 'Backups'
-function Get-KeptFiles { return $PlanFile, $MixFile, $ScreenFile, $AppsFile, $DisplayFile, $SungFile }
+function Get-KeptFiles { return $PlanFile, $MixFile, $ScreenFile, $AppsFile, $DisplayFile, $SungFile, $ScriptFile }
 $KeptDirs = @{ Signs = (Join-Path $Root 'Signs'); Pamphlets = (Join-Path $Root 'Pamphlets') } # the pamphlets, schedules, signs and their pictures
 function Get-Kept([string]$dir) { if (Test-Path -LiteralPath $dir) { Get-ChildItem -LiteralPath $dir -File | Where-Object { '.json', '.jpg' -contains $_.Extension.ToLower() } } }
 function Test-Quiet {
@@ -2107,7 +2116,7 @@ function Restore-Safe($b) {
     'dash' {
       if (-not $a.dash) { throw 'The dashboard is not in that copy.' }
       Test-CanReset # another window would save over it
-      $put = @(); foreach ($f in Get-KeptFiles) { if ($f -eq $SungFile -and (Test-Path -LiteralPath $f)) { continue } # an old copy never takes songs off the history
+      $put = @(); foreach ($f in Get-KeptFiles) { if ($SungFile, $ScriptFile -contains $f -and (Test-Whole $f)) { continue } # an old copy never takes songs off the history, or replaces a newer script
         $put += , @((Join-Path $d (Split-Path -Leaf $f)), $f) }
       # A pamphlet, schedule or picture made since then is never replaced. Only the ones that are gone come back.
       foreach ($k in $KeptDirs.Keys) { foreach ($s in @(Get-Kept (Join-Path $d $k))) { $f = Join-Path $KeptDirs[$k] $s.Name; if ('signs.json', 'People.json' -contains $s.Name -or -not (Test-Path -LiteralPath $f)) { $put += , @($s.FullName, $f) } } }
@@ -2118,7 +2127,7 @@ function Restore-Safe($b) {
         if (Test-Path -LiteralPath $q[1]) { Copy-Item -LiteralPath $q[1] -Destination $was -Force }
         $to = Split-Path -Parent $q[1]; if (-not (Test-Path -LiteralPath $to)) { [void](New-Item -ItemType Directory -Path $to) }; Copy-Item -LiteralPath $q[0] -Destination $q[1] -Force
       }
-      $script:MixSet = $null; Read-ScreenSet; Use-NewPlan
+      $script:MixSet = $null; $script:Scr.stamp = ''; Read-ScreenSet; Use-NewPlan
       return 'The dashboard is back to the way it was.'
     }
   }
