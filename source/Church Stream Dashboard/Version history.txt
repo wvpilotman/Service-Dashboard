@@ -1,6 +1,10 @@
 SERVICE DASHBOARD - VERSION HISTORY
 Built by Blue Ridge Communications
 
+VERSION 1.40.1 - December 31, 2026
+  - An Other event that runs past midnight stays open until 5 AM. Before, Stream could switch to the
+    next church service just after midnight.
+
 VERSION 1.40.0 - December 31, 2026
   - DVDs: the disc drive is now found. In 1.37 to 1.39 the program could not see a DVD on a real PC.
     A DVD also stops by itself if vMix is changed so that it could be seen or heard online.

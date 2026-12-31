@@ -628,7 +628,7 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
   <details class="sec" name="sec"><summary>Stream Deck</summary><div><p class="soft">For each button, add a Website action in the Stream Deck app, paste its link, and turn on the background request option. Button pictures are in the Stream Deck buttons folder. Keep this dashboard open and visible.</p>
     <ul class="flist" id="o-deck"></ul></div></details>
   <details class="sec" name="sec"><summary>Keyboard</summary><div><p class="soft">Space, right arrow or Page Down: next slide. Left arrow or Page Up: back. N: next part. B: blank the projector.</p></div></details>
-  <div class="foot"><span id="ver">Version 1.40.0</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
+  <div class="foot"><span id="ver">Version 1.40.1</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
 </form></dialog>
 <dialog id="ckdlg" aria-labelledby="ck-h"><h2 id="ck-h"></h2><ul class="ytests" id="ck-l"></ul><div id="ck-cams"></div><div class="foot"><button id="ck-fix">Fix what it can</button><button id="ck-again">Check again</button><button class="key" id="ck-done">Done</button></div></dialog>
 <dialog id="testdlg" aria-labelledby="test-h"><h2 id="test-h">Start test mode?</h2><p>Everything works the same as a real service, on the real screens. <b>Nothing is streamed or recorded.</b></p><p class="soft">When you end the test, the service order starts over. It also ends if you close the dashboard, or after three hours.</p><p id="test-err" role="alert" class="missing"></p><div class="foot"><button id="test-no">Cancel</button><button class="key" id="test-yes">Start test mode</button></div></dialog>
@@ -1038,7 +1038,7 @@ function useKind(k) { // each service keeps its own order, people and welcome sl
   const { items, leader, welcome, stream, ready, later, ytName, sermon, noDeck, dvd, dropSeen } = plan;
   const next = plan.saved[k] || { items: starter(k), leader: '', stream: k !== 'wed', welcome: { ...DEFAULT.welcome, time: k === 'am' ? '10:15' : '18:00', who: k === 'other' ? -1 : 0, style: welcome.style } };
   const saved = { ...plan.saved, [plan.current]: { items, leader, welcome, stream, ready, later, ytName, sermon, noDeck, dvd, dropSeen } }; delete saved[k];
-  Object.assign(plan, { ready: '', later: false, ytName: '', sermon: null, noDeck: false, dvd: false, dropSeen: '' }, next, { saved, current: k }); if (k === 'other' && plan.ready !== today()) Object.assign(plan, { items: [], ready: today(), later: false, ytName: '', sermon: null, noDeck: false, dvd: false, welcome: { ...plan.welcome, title: '', ref: '', date: '', who: -1 } }); songAfter = null; openPart = -1; armPart = null;
+  Object.assign(plan, { ready: '', later: false, ytName: '', sermon: null, noDeck: false, dvd: false, dropSeen: '' }, next, { saved, current: k }); if (k === 'other' && !(plan.ready >= eventDay())) Object.assign(plan, { items: [], ready: today(), later: false, ytName: '', sermon: null, noDeck: false, dvd: false, welcome: { ...plan.welcome, title: '', ref: '', date: '', who: -1 } }); songAfter = null; openPart = -1; armPart = null;
 }
 document.addEventListener('click', e => {
   const k = e.target.dataset?.kind; if (!k || k === plan.current) return;
@@ -1688,7 +1688,7 @@ const logoImg = $('logo'), photoCache = {};
 const pic = src => new Promise(ok => { if (!src) return ok(null); if (photoCache[src]) return ok(photoCache[src]); const i = new Image(); i.onload = () => ok(photoCache[src] = i); i.onerror = () => ok(null); i.src = src; });
 function serviceDate() { // the next date for this service, unless a later one was chosen
   const n = new Date(), iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, today = iso(n);
-  if (plan.current === 'other') return today;
+  if (plan.current === 'other') return isReady() ? plan.ready : today; // the day it began
   if (plan.welcome.date >= today) return plan.welcome.date;
   n.setDate(n.getDate() + ((plan.current === 'wed' ? 3 : 0) - n.getDay() + 7) % 7); return iso(n);
 }
@@ -2056,7 +2056,8 @@ async function fromPamphlet(again) {
   if (n) { fillWelcome(); drawPlan(); drawOrder(); savePlan(); } return n > 0;
 }
 const today = () => { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`; };
-const isReady = () => !!plan.ready && plan.ready >= today();
+const eventDay = () => { const n = new Date(); n.setHours(n.getHours() - 5); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`; }; // an event that runs past midnight is still the same event until 5 AM
+const isReady = () => !!plan.ready && plan.ready >= (isEvent() ? eventDay() : today());
 const msgPart = () => plan.items.find(c => c.show === 'message'), msgWord = () => (deckPart()?.title || 'Lesson').toLowerCase().replace(/\bbible\b/, 'Bible');
 // Wednesday Bible study can have a PowerPoint, but does not need one.
 const isWed = () => plan.current === 'wed', wedPart = () => isWed() ? plan.items.find(c => !isSong(c) && /study|lesson|sermon|class/i.test(c.title)) : null, deckPart = () => msgPart() || wedPart(), splitPart = () => isWed() ? null : msgPart(), isSermon = c => c?.show === 'message' && !isWed();
