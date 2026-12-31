@@ -1,6 +1,38 @@
 SERVICE DASHBOARD - VERSION HISTORY
 Built by Blue Ridge Communications
 
+VERSION 1.37.0 - December 30, 2026
+  - The live stream now starts at the beginning of the service, with the first part after the
+    welcome slide. It still ends after the closing prayer.
+  - Songs show only the words on the hall TV and stream. While the children sing, no camera can
+    be shown at all.
+  - Check everything now looks at vMix too: missing cameras, sound levels, anything left on, and
+    whether the hall TV and the slides are on the right screens. "Fix what it can" fixes most of it.
+  - Song history: every song put up in a service is kept with its date. See when each one was last
+    sung and how many times, and print the list. The song search shows it too.
+  - A script for Anthony's sermons, in large print on the preacher's TV. Use a Word file, the notes
+    in his PowerPoint, or paste it. It follows his clicker, or moves by itself at the speed you pick.
+  - DVD only: a new tile under PowerPoint only. Both are beside Stream now.
+  - Updates can be done right after a service. Around a service time it now asks first instead of
+    refusing. Only a live stream, a recording, a baptism or a DVD stops it.
+  - Turn off, beside Settings on the home screen, shuts the computer down.
+  - DVD: a new button beside Baptism. Put the disc in, pick an episode or start at the DVD menu,
+    and it plays on the projector and hall TV. Pause, skip, jump to any spot, turn on subtitles,
+    and pick up where you left off. It holds at the end of an episode.
+  - A DVD is never streamed or recorded. vMix shows "We are watching a video" with no sound until
+    it stops. The preacher's TV goes black and says a DVD is playing.
+  - DVDs need VLC, a free player from videolan.org. Install it once on the church PC.
+  - PowerPoint only: the PowerPoint tile is now the last resort if Stream or vMix is not working.
+    It shows on the projector, preacher's TV and hall TV, with no stream.
+  - Pamphlet is now called Hand Outs. "Who can serve" lists who is willing to do each job and the
+    last time they did it, and the duties schedule is built from it.
+  - Hand Outs: finished ones say Complete, and you can still edit or print any of them.
+  - Songs: "Find a song" also finds PowerPoints that are not in the book, and can show just a title.
+  - Academy: the tutorial and the sandbox are together, on the Stream tile. The sandbox was called
+    Practice. "Go to" starts it from anywhere in a service.
+  - The picture of the hall TV in the corner is no longer zoomed in when the screens are set to
+    different sizes in Windows.
+
 VERSION 1.36.0 - December 30, 2026
   - The volume number now matches the fader on the mixer. A fader at its usual 0 mark shows 7,
     not 10. Each press moves it half a number.

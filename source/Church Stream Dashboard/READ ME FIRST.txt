@@ -1,6 +1,6 @@
 GEORGE STREET CHURCH OF CHRIST
 SERVICE DASHBOARD
-Version 1.36.0
+Version 1.37.0
 Built by Blue Ridge Communications
 
 SET UP ONCE (on the streaming PC, not during a service)
@@ -31,7 +31,8 @@ SUNDAY AM, SUNDAY PM AND WEDNESDAY
   on the next one by the day and time; tap a different one to switch.
   Wednesday is set to not stream, so Go live is turned off for it. Change that with "This
   service is live streamed" on the Set up page.
-  Sunday PM goes live at the lesson. New songs land after the opening prayer; for the
+  Sunday AM and PM go live with the first part after the welcome slide, and end after the
+  closing prayer. Bible study is not streamed. For Sunday PM, new songs land after the opening prayer; for the
   songs after the lesson, choose "After the lesson" before adding them.
   Wednesday shows a Bible Study slide for the class. Add songs only on the weeks you sing.
 
@@ -47,7 +48,8 @@ UPDATING OR REMOVING
   what changed in each one.
   When a new version is out, the home screen says "Version ... is ready". Press it, then
   Update now. The dashboard closes, updates and opens again in about a minute. It will not
-  do this during a service or in the hour before one. Settings, Updates does the same, and
+  do this while you are live or recording. Around a service time it asks first, so you can update
+  as soon as a service is over. Settings, Updates does the same, and
   "Go back a version" puts the one before it back.
   Without internet, run the new setup file on top of the old one. Do not remove the old one first.
   Plans, settings, slides, songs, pamphlets and signs are kept, and a copy of the plans is
@@ -76,7 +78,7 @@ SYSTEM SETUP (ONCE, AT CHURCH)
 LEARNING IT
   Signs has a short tutorial of its own, on its tile.
   Tutorial, on the Stream tile, walks a new person through a pretend service using the
-  real buttons. Practice is a sandbox. "Make something go wrong" causes a problem, such as
+  real buttons. The Sandbox lets you try anything. "Make something go wrong" causes a problem, such as
   lost sound or closed slides, and times how fast you fix it. Neither one is connected to
   anything.
 
@@ -99,9 +101,9 @@ CLOSING
   - While the stream is live, the slides stay up.
 
 BEFORE EACH SERVICE: CHECK EVERYTHING
-  Click "Check everything" on the Stream screen about 20 minutes before. It checks vMix, the
-  sermon, song files, sound, room volume, mics, internet and disk space, and shows a button
-  to fix most problems. Someone must speak into the pulpit mic, and you must look at the
+  Click "Check everything" on the Stream screen about 20 minutes before. It checks vMix and its
+  settings, the sermon, song files, sound, room volume, mics, internet and disk space, and shows a button
+  to fix most problems. "Fix what it can" does them all at once. Someone must speak into the pulpit mic, and you must look at the
   projector and hall TV yourself.
 
 MICS AND BATTERIES
@@ -110,19 +112,20 @@ MICS AND BATTERIES
   - In Settings, under the mixer, choose which channels are the handheld mics. You then get a
     warning if they are off for the bread, the cup or announcements.
 
-PAMPHLET
-  - Click Pamphlet on the home screen, then Start. It asks for one thing at a time: sermons,
+HAND OUTS
+  - Click Hand Outs on the home screen, then Start beside the pamphlet. It asks for one thing at a time: sermons,
     scripture, devotional, who is serving, and events. Everything else stays the same as
     last week, and the dates move ahead. It saves by itself.
   - Duties schedule: press Start beside the month and fill in each Sunday. Pamphlets and
-    Stream then take their names from it. "Build it for me" fills in the blanks from who has
-    done what before. That part is in progress until the sign-up sheets are in. To use one already typed in Word or Excel, press
+    Stream then take their names from it. "Build it for me" fills in the blanks from
+    "Who can serve", which keeps who is willing to do each job and when they last did it. To use one already typed in Word or Excel, press
     Bring in a schedule, then paste it. It prints on one side of one page.
   - Print: Letter, Landscape, Margins None, Scale 100%, both sides, flip on SHORT edge.
     Print one and fold it before printing the rest. "One side at a time" is for a printer
     that cannot print both sides. "Save as PDF" is in the printer list.
   - When you set up that Sunday in Stream, the names, sermon and passage come from the
     pamphlet. Anything already typed in Stream is left alone.
+  - Finished ones say Complete. You can still open, change and print any of them.
   - Each one is kept in the Pamphlets folder. A total reset does not remove them.
 
 NOT A CHURCH SERVICE
@@ -188,11 +191,41 @@ ABOUT
   version. "Copy for support" copies it so you can email it to Blue Ridge Communications.
   It has no passwords or keys in it.
 
-THE POWERPOINT APP
-  - Click PowerPoint on the home screen and choose a file. It goes on the projector, and this
-    screen shows the slide, the next one, your notes and a timer.
-  - Next and Back, the arrow keys and the clicker all work. End show closes it.
-  - It will not open during a service. Use Stream for those.
+TURN OFF THE COMPUTER
+  - Press Turn off, beside Settings on the home screen, then Turn it off. The slides close and the
+    computer shuts down. It will not do it while vMix is streaming or recording. If a program asks
+    to save something, answer it and the computer finishes shutting down.
+
+SONG HISTORY
+  - Stream keeps the date of every song put up in a service for 20 seconds or more. Press Song
+    history, above the service order, to see how often each was sung, or to print the list.
+  - Tap a song to see its dates, add one from before, or remove one. Test mode, the sandbox and
+    other events are not counted.
+
+A SCRIPT ON THE PREACHER'S TV
+  - For Anthony's sermons. Add it with the sermon on the home screen, or on the PowerPoint step in
+    Set up: a Word file (.docx), a text file, the notes in the PowerPoint, or pasted words.
+  - It shows in large print during the sermon, with the slide and time under it. Notes follow the
+    clicker. For a Word file to follow it, put a line that says [Slide 2] or CLICK where the slide
+    changes. Without those, press Start moving in Stream and set how fast.
+
+POWERPOINT ONLY
+  - The last resort if Stream or vMix is not working. Click PowerPoint only on the home screen and
+    choose a file. It goes on the projector, preacher's TV and hall TV. Nothing is streamed.
+  - This screen shows the slide, the next one, your notes and a timer. Next and Back, the arrow
+    keys and the clicker all work. End show closes it.
+
+DVDS
+  - For a DVD with no service, click DVD only on the home screen. It will not start while vMix is
+    streaming or recording. During a service, use the DVD button in Stream.
+  - Install VLC once on this PC, from videolan.org, and open it one time. It is free.
+  - Put the disc in the drive. In Stream press DVD, then pick an episode or start at the menu. It
+    plays on the projector and hall TV. The preacher's TV goes black and says a DVD is playing.
+  - Drag the bar to any spot. It holds at the end of an episode, and next time it offers to pick
+    up where you left off. Going to the next part of the service stops it.
+  - It is never streamed or recorded. vMix shows "We are watching a video" with no sound until
+    the DVD stops, even if someone changes it in vMix.
+  - The sound comes from this PC, so the PC must be on at the mixer. Try a disc before the service.
 
 TEST MODE
   - In Stream, press Test mode, beside More controls. The projector, hall TV, cameras, sound and
@@ -200,7 +233,7 @@ TEST MODE
     Nothing is streamed or recorded.
   - A yellow bar shows the whole time. Press End test when you are done; the order starts over.
     It also ends when the dashboard is closed, or after three hours.
-  - Practice is different: it is not connected to anything.
+  - The sandbox in the Academy is different: it is not connected to anything.
 
 THE SERMON POWERPOINT
   - The minister can press "Add a sermon" on the home screen, choose Sunday morning, Sunday
@@ -226,7 +259,7 @@ EACH SERVICE: SET IT UP FIRST
   Songs by number: type the number from the book. The song marked "Slides" opens its
   PowerPoint. One marked "Number and title" shows just those. A number that is not in the
   list is usually a medley page or a scripture reading, and the dashboard says so.
-  During the service, press Song by number, type it, then press Show now or Add.
+  During the service, press Find a song, type its number or title, then press Show now or Add.
   Only slides in "1 - READY TO USE\Slides" are used, never the CHECK FIRST or USE BOOK
   folders. Each file name must start with the song's number, such as "0480 - ". The folder is
   checked each time the app starts. To choose it: Settings > PowerPoint > Choose folder.

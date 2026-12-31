@@ -12,12 +12,12 @@ RequestExecutionLevel user
 SetCompressor /SOLID lzma
 ManifestDPIAware true
 BrandingText "Built by Blue Ridge Communications"
-VIProductVersion 1.36.0.0
+VIProductVersion 1.37.0.0
 VIAddVersionKey ProductName "Service Dashboard"
 VIAddVersionKey CompanyName "Blue Ridge Communications LLC"
 VIAddVersionKey LegalCopyright "Blue Ridge Communications LLC"
 VIAddVersionKey FileDescription "Service Dashboard Setup"
-VIAddVersionKey FileVersion "1.36.0.0"
+VIAddVersionKey FileVersion "1.37.0.0"
 !define MUI_ICON george.ico
 !define MUI_UNICON george.ico
 !define MUI_WELCOMEFINISHPAGE_BITMAP side.bmp
@@ -30,7 +30,7 @@ Var Mutex
 Var Bad
 Var What
 Var Done
-!define MUI_WELCOMEPAGE_TITLE "Service Dashboard 1.36.0"
+!define MUI_WELCOMEPAGE_TITLE "Service Dashboard 1.37.0"
 !define MUI_WELCOMEPAGE_TEXT "$What$\r$\n$\r$\nDo this when no service is running.$\r$\n$\r$\nBuilt by Blue Ridge Communications"
 !insertmacro MUI_PAGE_WELCOME
 ; No folder page: the Windows user's own folder is the one place other accounts cannot change.
@@ -151,13 +151,13 @@ Section
   ${EndIf}
   ; this setup file is kept, so the app can go back to this version later
   CreateDirectory "$INSTDIR\Updates"
-  ${If} $EXEPATH != "$INSTDIR\Updates\Service Dashboard Setup 1.36.0.exe"
-    CopyFiles /SILENT "$EXEPATH" "$INSTDIR\Updates\Service Dashboard Setup 1.36.0.exe"
+  ${If} $EXEPATH != "$INSTDIR\Updates\Service Dashboard Setup 1.37.0.exe"
+    CopyFiles /SILENT "$EXEPATH" "$INSTDIR\Updates\Service Dashboard Setup 1.37.0.exe"
   ${EndIf}
   ; if the power goes out from here on, the program finds this and offers to finish the job
   CreateDirectory "$INSTDIR\app"
   FileOpen $1 "$INSTDIR\app\updating.txt" w
-  FileWriteUTF16LE $1 "$INSTDIR\Updates\Service Dashboard Setup 1.36.0.exe"
+  FileWriteUTF16LE $1 "$INSTDIR\Updates\Service Dashboard Setup 1.37.0.exe"
   FileClose $1
   StrCpy $Bad 0
   ClearErrors
@@ -178,6 +178,7 @@ Section
   File "${SRC}/app/signs.html"
   File "${SRC}/app/mixer.html"
   File "${SRC}/app/present.html"
+  File "${SRC}/app/dvd.html"
   File "${SRC}/app/bible-kjv.txt"
   File "${SRC}/app/bible-bsb.txt"
   File "${SRC}/app/bible-ylt.txt"
@@ -223,7 +224,7 @@ Section
   CreateShortcut "$SMPROGRAMS\George Street\Feedback form.lnk" "$INSTDIR\Feedback form.pdf"
   WriteRegStr HKCU "Software\Blue Ridge Communications\George Street" "Folder" "$INSTDIR"
   WriteRegStr HKCU "${KEY}" "DisplayName" "Service Dashboard"
-  WriteRegStr HKCU "${KEY}" "DisplayVersion" "1.36.0"
+  WriteRegStr HKCU "${KEY}" "DisplayVersion" "1.37.0"
   WriteRegStr HKCU "${KEY}" "Publisher" "Blue Ridge Communications LLC"
   WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\Service Dashboard.exe"
   WriteRegStr HKCU "${KEY}" "InstallLocation" "$INSTDIR"
@@ -258,6 +259,7 @@ Section Uninstall
   Delete "$INSTDIR\app\signs.html"
   Delete "$INSTDIR\app\mixer.html"
   Delete "$INSTDIR\app\present.html"
+  Delete "$INSTDIR\app\dvd.html"
   Delete "$INSTDIR\app\bible-kjv.txt"
   Delete "$INSTDIR\app\bible-bsb.txt"
   Delete "$INSTDIR\app\bible-ylt.txt"

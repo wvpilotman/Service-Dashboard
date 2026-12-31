@@ -4,7 +4,7 @@
 param([int]$Port = 8770, [switch]$NoBrowser, [switch]$Resume)
 
 $ErrorActionPreference = 'Stop'
-$Version   = '1.36.0'
+$Version   = '1.37.0'
 $AppDir    = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root      = Split-Path -Parent $AppDir
 $SlidesDir = Join-Path $Root 'Slides'
@@ -106,6 +106,10 @@ function Read-Songs {
   $script:SongList = @(Get-ChildItem -LiteralPath $from -File -Recurse -ErrorAction SilentlyContinue |
     Where-Object { $SlideExt -contains $_.Extension.ToLower() -and $_.Name -notlike '~$*' } |
     Sort-Object Name | Select-Object -First 20000 | ForEach-Object { $_.FullName.Substring($base.Length + 1) })
+  if ($lib) { # a song with no number is not in the book. It is found wherever it is in the library
+    $have = @{}; foreach ($f in $script:SongList) { $have[[IO.Path]::GetFileName($f)] = 1 }
+    $script:SongList += @(Get-ChildItem -LiteralPath $base -File -Recurse -ErrorAction SilentlyContinue | Where-Object { $SlideExt -contains $_.Extension.ToLower() -and $_.Name -notmatch '^(~\$|#?\d)' -and -not $have.ContainsKey($_.Name) } | Sort-Object Name | Select-Object -First 5000 | ForEach-Object { $_.FullName.Substring($base.Length + 1) })
+  }
   # Every number in the book with its title, and its file if there is one. Files are found by the number they start with.
   $files = @{}; foreach ($f in $script:SongList) { if ([IO.Path]::GetFileName($f) -match '^#?0*(\d{1,4})[\s._-]') { $n = [int]$Matches[1]; if (-not $files.ContainsKey($n)) { $files[$n] = @() }; $files[$n] += $f } }
   $titles = @{}
@@ -272,6 +276,7 @@ function Set-Testing($b) {
 
 function Send-VmixCommand($b) {
   if ((Test-Testing) -and [string]$b.fn -match '^(Start|StartStop)(Streaming|Recording)$') { throw 'Test mode is on, so nothing is streamed or recorded.' }
+  if ($script:Dvd.on -and [string]$b.fn -match 'StartStopRecording|^StartRecording$|^MasterAudioOn$|MasterAudio$') { throw 'A DVD is playing, so nothing is recorded and the stream stays silent. Stop the DVD first.' }
   if ($AllowedFn -notcontains [string]$b.fn) { throw 'That vMix command is not allowed.' }
   $q = '?Function=' + [string]$b.fn
   foreach ($k in 'Input', 'Value', 'SelectedName', 'Duration') {
@@ -521,18 +526,18 @@ function Clear-Black($show) { if ($show -and [int]$show.View.State -eq 3) { $sho
 # PowerPoint can be between two shows for a moment, so what was true a second ago is used until it answers.
 $script:PptLast = $null; $script:PptLastAt = [DateTime]::MinValue
 function Get-PptState {
-  try { $script:PptLast = Read-PptState; $script:PptLastAt = [DateTime]::UtcNow; return $script:PptLast }
+  try { $script:PptLast = Read-PptState; try { Step-Script $script:PptLast } catch { Write-Log "Script: $($_.Exception.Message)" }; $script:PptLastAt = [DateTime]::UtcNow; return $script:PptLast }
   catch { if (-not (Test-NotYet $_)) { throw }; if ($script:PptLast -and ([DateTime]::UtcNow - $script:PptLastAt).TotalSeconds -lt 10) { return $script:PptLast }; throw $PptAsk }
 }
 function Read-PptState {
   try { Update-Camera } catch { Write-Log "Camera window: $($_.Exception.Message)" }
   try { Update-Signs } catch { Write-Log "Signs: $($_.Exception.Message)" }
-  Update-Hall
-  $s = @{ hall = $script:Hall.mode; signs = @($script:Sign.win.Keys); stage = (Get-StageState); camera = $script:Cam.status; cameraWhy = $script:Cam.why; cameraNote = $script:Cam.note; test = (Test-Testing); open = $false; show = $false; slide = 0; total = 0; name = ''; title = ''; notes = '';
+  Update-Dvd; Update-Hall
+  $s = @{ dvd = (Get-DvdState); hall = $script:Hall.mode; signs = @($script:Sign.win.Keys); stage = (Get-StageState); camera = $script:Cam.status; cameraWhy = $script:Cam.why; cameraNote = $script:Cam.note; test = (Test-Testing); open = $false; show = $false; slide = 0; total = 0; name = ''; title = ''; notes = '';
           nextTitle = ''; black = $false; ended = $false; last = $false; focus = $true; song = ''; card = $script:WelcomeCard; message = ''; gen = $script:ThumbGen }
   $app = Get-PptApp
   $deck = Get-PptDeck $app
-  if (-not $deck) { $script:GenDeck = ''; return $s }
+  if (-not $deck) { $script:GenDeck = ''; $script:Present = $false; Update-HallCopy; return $s }
   # A different file means new pictures, even when the slide number is the same.
   if ([string]$deck.FullName -ne $script:GenDeck) { $script:GenDeck = [string]$deck.FullName; $script:ThumbGen = [Guid]::NewGuid().ToString('N'); $s.gen = $script:ThumbGen; Clear-Thumbs }
   $s.open = $true
@@ -542,7 +547,7 @@ function Read-PptState {
   $s.total = [int]$deck.Slides.Count
   if ($script:SongOpen.ContainsKey([string]$deck.FullName)) { $s.song = $script:SongOpen[[string]$deck.FullName] }
   $n = Get-EditorSlide $deck
-  $show = Get-PptShow $app
+  $show = Get-PptShow $app; $script:Present = ($show -and $s.song -like 'Presenter/*'); Update-HallCopy; $s.dvd.hall = $script:Copy.why
   if ($show) {
     $s.show = $true
     $state = [int]$show.View.State
@@ -609,12 +614,12 @@ function Invoke-PptOnce($b) {
   if ($action -eq 'present') { # the PowerPoint tile: any file in the Slides folder, shown from the start and never taken for the sermon
     $file = Get-ChildItem -LiteralPath $SlidesDir -File | Where-Object { $_.Name -eq [string]$b.value -and $SlideExt -contains $_.Extension.ToLower() } | Select-Object -First 1
     if (-not $file) { throw 'That file is no longer in the Slides folder. Choose it again.' }
-    if ($script:Cam.on) { throw 'The baptism camera is on. Turn it off first.' }
+    if ($script:Cam.on) { throw 'The baptism camera is on. Turn it off first.' }; if ($script:Dvd.on) { Stop-Dvd '' }; Stop-Signs '' ''
     $app = Get-PptReady; $deck = Find-Deck $app $file.FullName
     if (-not $deck) { $deck = Open-Deck $app $file.FullName -1 0 }
     if ($script:MessageName -eq [string]$deck.FullName) { $script:MessageName = '' }
     $script:SongOpen[[string]$deck.FullName] = 'Presenter/' + $file.Name; $script:ThumbGen = [Guid]::NewGuid().ToString('N')
-    Start-Show $app $deck ([string]$b.mode) 1; if (Get-PptShow $app) { Clear-Black (Get-PptShow $app) }
+    Start-Show $app $deck ([string]$b.mode) 1; if (Get-PptShow $app) { Clear-Black (Get-PptShow $app) }; $script:Present = $true; Update-HallCopy
     return
   }
   if ($action -eq 'song') {
@@ -880,7 +885,7 @@ function Set-Camera($b) {
   }
   if (-not $b.on) { Stop-Camera ''; return }
   if ($script:Cam.on) { return }
-  Stop-Signs 'projector' ''
+  if ($script:Dvd.on) { Stop-Dvd '' }; Stop-HallCopy; Stop-Signs 'projector' ''
   $one = (Get-ScreenCount) -eq 1
   $box = Get-ProjectorBox
   if (-not $box -and -not $one) { $script:Cam.why = 'Nothing is on the projector yet, so its screen is not known.'; return }
@@ -904,6 +909,182 @@ function Update-Camera {
   elseif ($script:Cam.status -eq 'starting' -and $age -gt 15) { Use-Mirror 'The camera did not start in time.' }
 }
 
+# ---------- The hall TV as a copy of the projector ----------
+# For the PowerPoint tile and for DVDs. The hall TV normally shows vMix, so this puts a copy of the
+# projector over it. vMix is not needed, and what it streams does not change.
+$script:Present = $false; $script:Copy = @{ proc = $null; at = [DateTime]::MinValue; why = '' }
+function Stop-HallCopy { $p = $script:Copy.proc; $script:Copy.proc = $null; $script:Copy.why = ''; if ($p) { try { if (-not $p.HasExited) { $p.Kill() } } catch { } } }
+function Update-HallCopy {
+  $c = $script:Copy; $need = ($script:Present -or $script:Dvd.on) -and -not $script:Cam.on
+  if (-not $need) { if ($c.proc -or $c.why) { Stop-HallCopy }; return }
+  if ($c.proc -and -not $c.proc.HasExited) { return }
+  if (([DateTime]::UtcNow - $c.at).TotalSeconds -lt 3) { return }; $c.at = [DateTime]::UtcNow; $c.proc = $null
+  if ((Get-ScreenCount) -eq 1) { return }
+  try {
+    $to = Get-RoleScreen 'hall'; $from = Get-RoleScreen 'projector'
+    if (-not $to -or -not $from) { $c.why = $(if (-not $from) { 'The projector is not set. Choose it in Screens.' } else { 'The hall TV is not set or is off. Choose it in Screens.' }); return }
+    $c.proc = Open-Mirror $to $from; $c.why = ''
+  } catch { $c.why = $_.Exception.Message }
+}
+
+# ---------- DVDs ----------
+# Plays with VLC, a free player, because Windows cannot play DVDs by itself. It covers the
+# projector, so the slide that was up is still there afterward. VLC takes its orders on this PC
+# only, with a new password each time.
+$script:Dvd = @{ on = $false; proc = $null; port = 0; pass = ''; why = ''; since = [DateTime]::MinValue; looked = [DateTime]::MinValue; box = $null; state = ''; time = 0; length = 0; menu = $false; chapter = 0; chapters = 0; played = $false; name = ''; title = 0; from = 0; over = 0; titles = @() }
+$script:Disc = [hashtable]::Synchronized(@{ list = @(); at = [DateTime]::MinValue; busy = $false; key = ''; titles = @() })
+$DiscScript = @'
+param($D)
+# Every title on the disc with its length, read from the disc's own index. A show has one for each episode.
+function Read-Titles([string]$dir) {
+  $n4 = { param($b, $o) [long]$b[$o] * 16777216 + [long]$b[$o + 1] * 65536 + [long]$b[$o + 2] * 256 + [long]$b[$o + 3] }; $n2 = { param($b, $o) [int]$b[$o] * 256 + [int]$b[$o + 1] }; $bcd = { param($x) [int][Math]::Floor($x / 16) * 10 + ($x -band 15) }
+  $v = [IO.File]::ReadAllBytes((Join-Path $dir 'VIDEO_TS.IFO')); $o = (& $n4 $v 0xC4) * 2048; $sets = @{}; $l = @()
+  for ($i = 0; $i -lt [Math]::Min(99, (& $n2 $v $o)); $i++) {
+    try {
+      $e = $o + 8 + $i * 12; $k = 'VTS_{0:00}_0.IFO' -f [int]$v[$e + 6]; if (-not $sets[$k]) { $sets[$k] = [IO.File]::ReadAllBytes((Join-Path $dir $k)) }; $t = $sets[$k]
+      $p = (& $n4 $t 0xC8) * 2048; $q = $p + (& $n4 $t ($p + 8 + ([int]$v[$e + 7] - 1) * 4)); $g = (& $n4 $t 0xCC) * 2048; $c = $g + (& $n4 $t ($g + 12 + ((& $n2 $t $q) - 1) * 8))
+      $l += @{ n = $i + 1; sec = (& $bcd $t[$c + 4]) * 3600 + (& $bcd $t[$c + 5]) * 60 + (& $bcd $t[$c + 6]) }
+    } catch { }
+  }
+  return $l
+}
+try { # an empty or slow drive can take several seconds to answer
+  $l = @(); foreach ($d in [IO.DriveInfo]::GetDrives()) { if ([string]$d.DriveType -eq 'CDRom') { $r = $false; $n = ''; try { if ($d.IsReady) { $r = (Test-Path -LiteralPath (Join-Path $d.Name 'VIDEO_TS')); $n = [string]$d.VolumeLabel } } catch { }; $ts = @(); if ($r) { $key = "$n $($d.TotalSize)"; if ($D.key -eq $key) { $ts = $D.titles } else { try { $ts = @(Read-Titles (Join-Path $d.Name 'VIDEO_TS')) } catch { }; $D.titles = $ts; $D.key = $key } }; $l += @{ drive = $d.Name; ready = $r; name = $n; titles = $ts } } }
+  $D.list = $l
+} catch { } finally { $D.at = [DateTime]::UtcNow; $D.busy = $false }
+'@
+function Find-Discs {
+  if ($script:Disc.busy -or ([DateTime]::UtcNow - $script:Disc.at).TotalSeconds -lt 3) { return }
+  $script:Disc.busy = $true; $p = [PowerShell]::Create(); [void]$p.AddScript($DiscScript).AddArgument($script:Disc); [void]$p.BeginInvoke()
+}
+function Get-VlcPath {
+  $f = Get-AppPath 'vlc.exe'; if ($f) { return $f }
+  foreach ($k in 'HKLM:\SOFTWARE\VideoLAN\VLC', 'HKLM:\SOFTWARE\WOW6432Node\VideoLAN\VLC') { try { if (Test-Path $k) { $f = Join-Path ([string](Get-ItemProperty $k).InstallDir) 'vlc.exe'; if (Test-Path -LiteralPath $f) { return $f } } } catch { } }
+  foreach ($r in $env:ProgramFiles, ${env:ProgramFiles(x86)}) { if ($r) { $f = Join-Path $r 'VideoLAN\VLC\vlc.exe'; if (Test-Path -LiteralPath $f) { return $f } } }
+  return ''
+}
+function Open-Vlc([string]$line) { return Start-Process -FilePath (Get-VlcPath) -ArgumentList $line -PassThru }
+function Invoke-Vlc([string]$q) {
+  $r = [Net.HttpWebRequest][Net.WebRequest]::Create("http://127.0.0.1:$($script:Dvd.port)/requests/status.json$q"); $r.Timeout = 600; $r.ReadWriteTimeout = 600; $r.Proxy = $null; $r.KeepAlive = $false
+  $r.Headers['Authorization'] = 'Basic ' + [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes(':' + $script:Dvd.pass))
+  $a = $r.GetResponse(); try { $s = New-Object IO.StreamReader($a.GetResponseStream(), $Utf8); return ($s.ReadToEnd() | ConvertFrom-Json) } finally { $a.Close() }
+}
+function Get-DvdState {
+  $d = $script:Dvd
+  return @{ on = $d.on; state = $d.state; time = $d.time; length = $d.length; menu = $d.menu; chapter = $d.chapter; chapters = $d.chapters; title = $d.title; over = ($d.over -gt 0 -and $d.over -eq $d.title -and $d.state -eq 'paused'); titles = @($d.titles); why = $d.why; name = $d.name; hall = $script:Copy.why }
+}
+function Get-DvdDiscs { Find-Discs; return @{ vlc = [bool](Get-VlcPath); looked = ($script:Disc.at -ne [DateTime]::MinValue); discs = @($script:Disc.list | ForEach-Object { @{ drive = $_.drive; ready = $_.ready; name = $_.name; titles = @($_.titles) } }) } }
+function Stop-Dvd([string]$why) {
+  $d = $script:Dvd; $p = $d.proc; $d.on = $false; $d.proc = $null; $d.why = $why; $d.state = ''
+  if ($p) { try { if (-not $p.HasExited) { $p.Kill() } } catch { } }
+  if (-not $script:Present) { Stop-HallCopy }; $script:Tv.looked = [DateTime]::MinValue; Update-Stage
+}
+function Start-Dvd([string]$drive, [int]$title, [int]$from) {
+  if ($script:Dvd.on) { return }
+  if ($script:Cam.on) { throw 'The baptism camera is on. Turn it off first.' }
+  if (-not (Get-VlcPath)) { throw 'DVDs need VLC, a free player from videolan.org. Install it once, then try again.' }
+  $disc = @($script:Disc.list | Where-Object { $_.ready -and (-not $drive -or $_.drive -eq $drive) })[0]; if (-not $disc) { throw 'There is no DVD in the drive. Put it in, wait a few seconds, then try again.' }
+  $one = (Get-ScreenCount) -eq 1; $box = Get-RoleScreen 'projector'; if (-not $box -and -not $one) { throw 'The projector is not set or is off. Choose it in Screens.' }; if ($box) { $box = Get-RealBox $box }
+  Stop-Signs '' ''
+  $d = $script:Dvd; $d.pass = (New-Code) -replace '[^A-Za-z0-9]', ''; $l = New-Object Net.Sockets.TcpListener ([Net.IPAddress]::Loopback), 0; $l.Start(); $d.port = $l.LocalEndpoint.Port; $l.Stop()
+  $line = "--intf http --http-host 127.0.0.1 --http-port $($d.port) --http-password $($d.pass) --no-embedded-video --no-video-title-show --no-osd --no-loop --no-repeat --no-metadata-network-access --video-title `"Service Dashboard DVD`""
+  if (-not $one) { $line += " --no-video-deco --video-on-top --fullscreen --video-x=$([int]($box.l + 40)) --video-y=$([int]($box.t + 40))" }
+  $d.why = ''; $d.state = 'starting'; $d.time = 0; $d.length = 0; $d.menu = $false; $d.chapter = 0; $d.chapters = 0; $d.played = $false; $d.title = 0; $d.over = 0; $d.from = [Math]::Max(0, $from); $d.titles = @($disc.titles); $d.name = [string]$disc.name; $d.box = $(if ($one) { $null } else { $box }); $d.since = [DateTime]::UtcNow; $d.looked = [DateTime]::UtcNow
+  try { $d.proc = Open-Vlc "$line `"dvd:///$($disc.drive.Replace('\', '/').TrimStart('/'))$(if ($title -gt 0) { "#$title" })`"" } catch { throw 'VLC did not open. Open VLC yourself once, then try again.' }
+  $d.on = $true; Update-HallCopy; $script:Tv.looked = [DateTime]::MinValue; Update-Stage
+}
+function Set-DvdWindow { # VLC can open on another screen, so it is moved to the projector and kept on top
+  $d = $script:Dvd; if (-not $d.box) { return }
+  try {
+    Add-WindowTools; $d.proc.Refresh(); $h = $d.proc.MainWindowHandle; if ($h -eq [IntPtr]::Zero) { return }; $b = $d.box
+    Use-RealPixels { $w = Get-WindowBox $h
+    if ([Math]::Abs($w.l - $b.l) + [Math]::Abs($w.t - $b.t) + [Math]::Abs($w.r - $b.r) + [Math]::Abs($w.b - $b.b) -gt 8) { [void][Gs.Win]::SetWindowPos($h, [IntPtr](-1), $b.l, $b.t, $b.r - $b.l, $b.b - $b.t, 0x10) } else { [void][Gs.Win]::SetWindowPos($h, [IntPtr](-1), 0, 0, 0, 0, 0x13) } }
+  } catch { }
+}
+function Test-OnAir { # is vMix streaming or recording?
+  try { $x = [xml](Invoke-Vmix '' $true) } catch { return $false }; return ([string]$x.vmix.streaming.InnerText + [string]$x.vmix.streaming -match 'True' -or [string]$x.vmix.recording.InnerText + [string]$x.vmix.recording -match 'True')
+}
+function Stop-ThisPC { Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\shutdown.exe') -ArgumentList '/s /t 0' -WindowStyle Hidden } # nothing is forced, so work that is not saved can still be saved
+function Update-Dvd {
+  $d = $script:Dvd; if (-not $d.on -or ([DateTime]::UtcNow - $d.looked).TotalMilliseconds -lt 900) { return }; $d.looked = [DateTime]::UtcNow; $age = ([DateTime]::UtcNow - $d.since).TotalSeconds
+  if ($d.proc.HasExited) { Stop-Dvd $(if ($age -lt 8) { 'VLC closed right away. Open VLC yourself once, answer its questions, then try again.' } else { 'The DVD player was closed.' }); return }
+  if ($d.only -and ([DateTime]::UtcNow - $d.air).TotalSeconds -gt 3) { $d.air = [DateTime]::UtcNow; if (Test-OnAir) { Stop-Dvd 'vMix started to stream or record, so the DVD was stopped. Use the DVD button in Stream during a service.'; return } }
+  Set-DvdWindow
+  try {
+    $s = Invoke-Vlc ''; $st = [string]$s.state
+    if ($st -eq 'playing' -or $st -eq 'paused') {
+      if (-not $d.played) { $d.played = $true; try { [void](Invoke-Vlc '?command=volume&val=256') } catch { } }
+      $d.state = $st; $d.time = [int]$s.time; $d.length = [int]$s.length; $d.title = [int]$s.information.title; $d.menu = ($d.title -eq 0); $d.chapter = [int]$s.information.chapter + 1; $d.chapters = @($s.information.chapters).Count
+      if ($d.from -gt 0 -and $d.title -gt 0 -and $st -eq 'playing') { $go = $d.from; $d.from = 0; if ($go -lt $d.length - 5) { [void](Invoke-Vlc "?command=seek&val=$go") } }
+      # It holds at the end of an episode, so the next one does not start by itself.
+      elseif ($st -eq 'playing' -and $d.title -gt 0 -and $d.length -ge 30 -and $d.over -ne $d.title -and $d.length - $d.time -le 2) { $d.over = $d.title; [void](Invoke-Vlc '?command=pl_forcepause'); $d.state = 'paused' }
+      elseif ($d.over -and ($d.over -ne $d.title -or $d.length - $d.time -gt 5)) { $d.over = 0 }
+    } elseif ($d.played) { Stop-Dvd 'The DVD is over.'; return }
+  } catch { }
+  if (-not $d.played -and $age -gt 30) { Stop-Dvd 'The DVD would not play. Wipe the disc and try again, or try it in VLC to see why.' }
+}
+function Invoke-Dvd($b) {
+  $do = [string]$b.do; if ($do -eq 'start') { $only = ($b.only -eq $true); if ($only -and (Test-OnAir)) { throw 'vMix is streaming or recording. Open Stream and use its DVD button, so the DVD is kept off the stream.' }; Start-Dvd ([string]$b.drive) ([int]$b.title) ([int]$b.at); $script:Dvd.only = $only; $script:Dvd.air = [DateTime]::UtcNow; return }; if ($do -eq 'stop') { Stop-Dvd ''; return }; if ($do -eq 'seen') { $script:Dvd.why = ''; return }
+  $q = @{ pause = 'pl_forcepause'; play = 'pl_forceresume'; back = 'seek&val=-10'; ahead = 'seek&val=%2B30'; prev = 'key&val=chapter-prev'; next = 'key&val=chapter-next'; menu = 'key&val=disc-menu'; up = 'key&val=nav-up'; down = 'key&val=nav-down'; left = 'key&val=nav-left'; right = 'key&val=nav-right'; ok = 'key&val=nav-activate'; subs = 'key&val=subtitle-track'; lang = 'key&val=audio-track' }[$do]
+  if ($do -eq 'title' -and [int]$b.title -ge 1 -and [int]$b.title -le 99) { $q = "title&val=$([int]$b.title)"; $script:Dvd.from = [Math]::Max(0, [int]$b.at) }
+  if ($do -eq 'seek' -and [int]$b.at -ge 0 -and [int]$b.at -lt 86400) { $q = "seek&val=$([int]$b.at)" }
+  if (-not $q) { throw 'Unknown DVD button.' }; if (-not $script:Dvd.on) { throw 'The DVD is not playing.' }
+  try { if ($do -eq 'title' -and $script:Dvd.state -eq 'paused') { $again = $true } else { $again = $false }; [void](Invoke-Vlc "?command=$q"); if ($again) { Start-Sleep -Milliseconds 400; [void](Invoke-Vlc '?command=pl_forceresume') } } catch { throw 'The DVD player did not answer. Try again.' }; $script:Dvd.looked = [DateTime]::MinValue; Update-Dvd
+}
+
+# ---------- Song history ----------
+$SungFile = Join-Path $AppDir 'songlog.json'
+function Get-Sung { $raw = Read-Whole $SungFile; if (-not $raw) { return @() }; try { return @((ConvertFrom-Json $raw).list | Where-Object { $_ -and $_.d }) } catch { throw 'The song history could not be read, so nothing was changed.' } }
+function Get-SungKey($x) { if ([string]$x.n) { return '#' + ([string]$x.n).ToLower() }; return (([string]$x.t).ToLower() -replace '[^a-z0-9]', '') }
+function Set-Sung([string]$raw) {
+  $b = $raw | ConvertFrom-Json; $n = ([string]$b.n).Trim(); $t = ([string]$b.t).Trim(); $d = [string]$b.d; $k = [string]$b.k
+  if ($d -notmatch '^20\d\d-(0[1-9]|1[0-2])-([0-2]\d|3[01])$' -or 'am', 'pm', 'wed', 'other' -notcontains $k -or -not $t -or $t.Length -gt 200 -or $n.Length -gt 12 -or 'add', 'del' -notcontains $b.do) { throw 'That song could not be added to the history.' }
+  $x = @{ d = $d; k = $k; n = $n; t = $t }; $key = Get-SungKey $x; $l = @(Get-Sung | Where-Object { -not ($_.d -eq $d -and $_.k -eq $k -and (Get-SungKey $_) -eq $key) })
+  if ($b.do -eq 'add') { $l += , $x }
+  Write-Whole $SungFile (ConvertTo-Json @{ list = @($l) } -Depth 4 -Compress)
+}
+
+# ---------- Is vMix on the right screens? ----------
+# Compares pictures: the hall TV's screen with what vMix is putting out, and the projector's screen
+# with the slides input. That shows a wrong screen choice in vMix, which vMix itself does not report.
+$script:Look = [hashtable]::Synchronized(@{ busy = $false; hall = ''; slides = ''; at = [DateTime]::MinValue })
+$LookScript = @'
+param($L, $J)
+$ErrorActionPreference = 'Stop'
+function Get-Gray($img) { # a tiny gray copy
+  $s = New-Object Drawing.Bitmap 32, 18; try { $g = [Drawing.Graphics]::FromImage($s); try { $g.InterpolationMode = 'HighQualityBilinear'; $g.DrawImage($img, 0, 0, 32, 18) } finally { $g.Dispose() }; $o = New-Object double[] 576; for ($y = 0; $y -lt 18; $y++) { for ($x = 0; $x -lt 32; $x++) { $c = $s.GetPixel($x, $y); $o[$y * 32 + $x] = .3 * $c.R + .59 * $c.G + .11 * $c.B } }; return , $o } finally { $s.Dispose() }
+}
+function Get-Screen($b) { $m = New-Object Drawing.Bitmap ($b.r - $b.l), ($b.b - $b.t); try { $g = [Drawing.Graphics]::FromImage($m); try { $g.CopyFromScreen($b.l, $b.t, 0, 0, $m.Size) } finally { $g.Dispose() }; return , (Get-Gray $m) } finally { $m.Dispose() } }
+function Get-Vmix([string]$q, [string]$f) {
+  Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue; $r = [Net.HttpWebRequest][Net.WebRequest]::Create($J.vmix + $q + '&Value=' + [Uri]::EscapeDataString($f)); $r.Timeout = 2500; $r.Proxy = $null; $r.GetResponse().Close()
+  for ($i = 0; $i -lt 30; $i++) { Start-Sleep -Milliseconds 120; try { $b = [IO.File]::ReadAllBytes($f); if ($b.Length -gt 200 -and $b[$b.Length - 2] -eq 0xFF -and $b[$b.Length - 1] -eq 0xD9) { $ms = New-Object IO.MemoryStream (, $b); $im = [Drawing.Image]::FromStream($ms); try { return , (Get-Gray $im) } finally { $im.Dispose() } } } catch { } }
+  return $null
+}
+# ok, bad, or nothing when a picture is too plain to tell
+function Test-Same([double[]]$a, [double[]]$b) {
+  if (-not $a -or -not $b) { return '' }; $n = $a.Length; $ma = 0; $mb = 0; for ($i = 0; $i -lt $n; $i++) { $ma += $a[$i]; $mb += $b[$i] }; $ma /= $n; $mb /= $n
+  $va = 0; $vb = 0; $ab = 0; $df = 0; for ($i = 0; $i -lt $n; $i++) { $p = $a[$i] - $ma; $q = $b[$i] - $mb; $va += $p * $p; $vb += $q * $q; $ab += $p * $q; $df += [Math]::Abs($a[$i] - $b[$i]) }
+  $sa = [Math]::Sqrt($va / $n); $sb = [Math]::Sqrt($vb / $n); $df /= $n; if ($sa -lt 5 -and $sb -lt 5) { return $(if ($df -gt 60) { 'bad' } else { '' }) }; if ($sa -lt 5 -or $sb -lt 5) { return 'bad' }
+  $c = $ab / $n / $sa / $sb; if ($c -gt .8) { return 'ok' }; if ($c -lt .55) { return 'bad' }; return ''
+}
+try {
+  Add-Type -AssemblyName System.Drawing; try { [void][Gs.Disp]::Real([IntPtr](-4)) } catch { }
+  foreach ($k in 'hall', 'slides') {
+    $box = $J[$k]; if (-not $box) { continue }; $q = $(if ($k -eq 'hall') { '?Function=Snapshot' } else { '?Function=SnapshotInput&Input=' + $J.key }); $res = ''
+    for ($t = 0; $t -lt 3 -and $res -ne 'ok'; $t++) { $v = Get-Vmix $q "$($J.file)-$k$t.jpg"; $s = Get-Screen $box; $res = Test-Same $s $v } # a moving picture can miss once
+    $L[$k] = $res
+  }
+} catch { $L.why = $_.Exception.Message } finally { $L.at = [DateTime]::UtcNow; $L.busy = $false }
+'@
+function Start-Look([string]$key) {
+  $l = $script:Look; if ($l.busy) { return }; $l.hall = ''; $l.slides = ''; $l.why = ''
+  if ('127.0.0.1', 'localhost' -notcontains $script:VmixHost -or $script:Dvd.on -or $script:Present -or $script:Cam.on) { return } # something else is over the screens
+  $j = @{ vmix = ('http://{0}:{1}/api/' -f $script:VmixHost, $script:VmixPort); file = (Join-Path $ThumbDir 'look'); key = ''; hall = $null; slides = $null }
+  try { $h = Get-RoleScreen 'hall'; if ($h -and -not $script:Sign.win.ContainsKey('hall')) { $j.hall = Get-RealBox $h }; $p = Get-RoleScreen 'projector'; if ($p -and $key -match '^[A-Za-z0-9\-]+$') { $j.key = $key; $j.slides = Get-RealBox $p } } catch { }
+  $l.busy = $true; $q = [PowerShell]::Create(); [void]$q.AddScript($LookScript).AddArgument($l).AddArgument($j); [void]$q.BeginInvoke()
+}
+function Get-Look { return @{ busy = $script:Look.busy; hall = $script:Look.hall; slides = $script:Look.slides } }
+
 # ---------- Live picture of the hall TV ----------
 # A small copy of the hall TV's screen for the dashboard, several times a second. It is taken on its
 # own thread, only while a page is asking, so it never holds up a slide. If that screen is not known
@@ -912,7 +1093,7 @@ $HallScript = @'
 param($H)
 $ErrorActionPreference = 'Stop'
 $ok = $false; $enc = $null; $par = $null; $dark = 0; $useStill = [DateTime]::MinValue; $lastStill = [DateTime]::MinValue; $still = $null; $no = 0
-try { . ([scriptblock]::Create("Add-Type -AssemblyName System.Drawing; `$enc = [Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { `$_.MimeType -eq 'image/jpeg' } | Select-Object -First 1; `$par = New-Object Drawing.Imaging.EncoderParameters 1; `$par.Param[0] = New-Object Drawing.Imaging.EncoderParameter ([Drawing.Imaging.Encoder]::Quality), ([long]72)")); $ok = $true } catch { } # made here, so a PC without picture support still gets the stills
+try { . ([scriptblock]::Create("Add-Type -AssemblyName System.Drawing; `$enc = [Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { `$_.MimeType -eq 'image/jpeg' } | Select-Object -First 1; `$par = New-Object Drawing.Imaging.EncoderParameters 1; `$par.Param[0] = New-Object Drawing.Imaging.EncoderParameter ([Drawing.Imaging.Encoder]::Quality), ([long]72)")); $ok = $true } catch { }; try { [void][Gs.Disp]::Real([IntPtr](-4)) } catch { } # made here, so a PC without picture support still gets the stills
 function Get-Screenful($b) {
   $w = $b.r - $b.l; $t = $b.b - $b.t; $big = New-Object Drawing.Bitmap $w, $t; $small = New-Object Drawing.Bitmap 640, ([int](640 * $t / $w))
   try {
@@ -953,7 +1134,7 @@ $script:HallRun = $null; $script:HallAt = [DateTime]::MinValue
 function Update-Hall { # where the hall TV is can change, so it is looked up again now and then
   if (([DateTime]::UtcNow - $script:HallAt).TotalSeconds -lt 10) { return }
   $script:HallAt = [DateTime]::UtcNow; $b = $null; try { $b = Get-RoleScreen 'hall' } catch { }
-  $script:Hall.box = $(if ($b) { @{ l = $b.l; t = $b.t; r = $b.r; b = $b.b } } else { $null })
+  $script:Hall.box = $(if ($b) { Get-RealBox $b } else { $null })
   $script:Hall.vmix = 'http://{0}:{1}/api/' -f $script:VmixHost, $script:VmixPort
 }
 function Start-Hall {
@@ -1082,12 +1263,15 @@ function Get-ServiceNear([DateTime]$now) { # from an hour before a service until
   if ($d -eq 3 -and $h -ge 17 -and $h -lt 19.5) { return 'the Wednesday Bible study' }
   return ''
 }
-function Test-CanUpdate {
-  $n = Get-ServiceNear (Get-Date); if ($n) { throw "It is too close to $n. Do this afterward." }
+# Only something really going on stops an update: streaming, recording, a baptism or a DVD.
+# Near a service time, or with slides still up, it asks first, so it can be done as soon as a service is over.
+function Test-CanUpdate([bool]$sure) {
   Test-CanReset
-  if ($script:Cam.on) { throw 'The baptism camera is on. Turn it off first.' }
+  if ($script:Cam.on) { throw 'The baptism camera is on. Turn it off first.' }; if ($script:Dvd.on) { throw 'A DVD is playing. Stop it first.' }
+  if ($sure) { return }
+  $n = Get-ServiceNear (Get-Date); if ($n) { throw "It is around the time of $n. If it is over, or there is time before it, press Update anyway." }
   $p = $null; try { $p = Get-PptState } catch { }
-  if ($p -and $p.show -and $p.song -ne $WelcomeId) { throw 'Something is showing on the projector. Finish it in Stream first.' }
+  if ($p -and $p.show -and $p.song -ne $WelcomeId) { throw 'Slides are still on the projector, and this closes them. If you are finished with them, press Update anyway.' }
 }
 function Get-Back { return @(Get-Setups | Where-Object { [version]$_ -lt [version]$Version -and (Test-Path -LiteralPath (Get-SignedFile $_)) })[0] }
 # A kept setup file is checked again before it runs, in case something changed it.
@@ -1112,16 +1296,16 @@ function Invoke-Update($b) {
   switch ([string]$b.do) {
     'check' { if ($b.auto -eq $true -and ([DateTime]::UtcNow - $u.at).TotalMinutes -lt 10) { return }; $u.why = ''; $u.err = ''; $u.state = 'checking'; Start-UpdateThread 'check' }
     'get' {
-      if (-not $u.version) { throw 'There is no newer version.' }; Test-CanUpdate
+      if (-not $u.version) { throw 'There is no newer version.' }; Test-CanUpdate ($b.sure -eq $true)
       if (-not (Test-Path -LiteralPath $UpdateDir)) { [void](New-Item -ItemType Directory -Path $UpdateDir) }
       $script:UpFailed = ''; $u.why = ''; $u.err = ''; $u.got = 0; $u.state = 'getting'; Start-UpdateThread 'get'
     }
     'install' {
-      if ($u.state -ne 'ready') { throw 'The update is not here yet.' }; Test-CanUpdate
+      if ($u.state -ne 'ready') { throw 'The update is not here yet.' }; Test-CanUpdate ($b.sure -eq $true)
       if (-not (Test-Setup $u.version)) { $u.state = 'new'; throw 'The setup file was changed after it arrived, so it was not used. Try again.' }
       Start-Setup $u.version ''
     }
-    'back' { $v = Get-Back; if (-not $v) { throw 'There is no earlier version here.' }; Test-CanUpdate; if (-not (Test-Setup $v)) { throw "The kept copy of version $v is damaged, so it was not used. Download it from GitHub instead." }; Start-Setup $v $Version }
+    'back' { $v = Get-Back; if (-not $v) { throw 'There is no earlier version here.' }; Test-CanUpdate ($b.sure -eq $true); if (-not (Test-Setup $v)) { throw "The kept copy of version $v is damaged, so it was not used. Download it from GitHub instead." }; Start-Setup $v $Version }
     default { throw 'Unknown update button.' }
   }
 }
@@ -1268,6 +1452,9 @@ namespace Gs { public static class Disp {
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool EnumDisplaySettingsEx(string dev, int n, ref DM m, int flags);
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int ChangeDisplaySettingsEx(string dev, ref DM m, IntPtr w, int flags, IntPtr p);
   [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "ChangeDisplaySettingsEx")] static extern int Commit(string dev, IntPtr m, IntPtr w, int flags, IntPtr p);
+  [DllImport("user32.dll")] static extern IntPtr SetThreadDpiAwarenessContext(IntPtr c);
+  // With screens at different sizes in Windows, a program sees made-up pixels unless its thread asks for real ones.
+  public static IntPtr Real(IntPtr c) { try { return SetThreadDpiAwarenessContext(c); } catch { return IntPtr.Zero; } }
   [DllImport("user32.dll")] static extern int SetDisplayConfig(int np, IntPtr p, int nm, IntPtr m, int flags);
   static DM New() { DM m = new DM(); m.dev = ""; m.form = ""; m.size = (short)Marshal.SizeOf(typeof(DM)); return m; }
   public static int[] Read(string dev) { DM m = New(); if (!EnumDisplaySettingsEx(dev, -1, ref m, 0) || m.w == 0) return null; return new int[] { m.x, m.y, m.w, m.h, m.hz, m.bits, m.rot, m.fix }; }
@@ -1283,8 +1470,11 @@ namespace Gs { public static class Disp {
 } }
 '@
 }
-function Read-Mode([string]$name) { Add-DisplayTools; return [Gs.Disp]::Read($name) }
-function Write-Mode([string]$name, [int[]]$v, [bool]$main, [bool]$test) { Add-DisplayTools; return [Gs.Disp]::Write($name, $v, $main, $test) }
+# Runs something with real pixels, then goes back.
+function Use-RealPixels([scriptblock]$do) { Add-DisplayTools; $was = [Gs.Disp]::Real([IntPtr](-4)); try { & $do } finally { if ($was -ne [IntPtr]::Zero) { [void][Gs.Disp]::Real($was) } } }
+function Get-RealBox($s) { try { $v = Read-Mode $s.name; if ($v) { return @{ l = $v[0]; t = $v[1]; r = $v[0] + $v[2]; b = $v[1] + $v[3]; name = $s.name } } } catch { }; return @{ l = $s.l; t = $s.t; r = $s.r; b = $s.b; name = $s.name } }
+function Read-Mode([string]$name) { Use-RealPixels { [Gs.Disp]::Read($name) } }
+function Write-Mode([string]$name, [int[]]$v, [bool]$main, [bool]$test) { Use-RealPixels { [Gs.Disp]::Write($name, $v, $main, $test) } }
 function Complete-Modes { Add-DisplayTools; $r = [Gs.Disp]::Apply(); Clear-ScreenCache; return $r }
 function Set-Extend { Add-DisplayTools; [void][Gs.Disp]::Extend(); Start-Sleep -Milliseconds 2500; Clear-ScreenCache }
 function Clear-ScreenCache { try { $f = [System.Windows.Forms.Screen].GetField('screens', [Reflection.BindingFlags]'NonPublic,Static'); if ($f) { $f.SetValue($null, $null) } } catch { } }
@@ -1347,16 +1537,131 @@ function Invoke-Display($b) {
 # Shows what the projector shows, with a clock under it. The dashboard sends the extra words, and
 # they are passed on in a small file. Everything stays off until a screen is chosen for it.
 function Get-StageLine([string]$s, [int]$max) { $s = ($s -replace '[\x00-\x1F]+', ' ').Trim(); if ($s.Length -gt $max) { $s = $s.Substring(0, $max) }; return $s }
+# ---------- A script for the sermon, on the preacher's TV ----------
+# A Word file, plain text, or the notes in the PowerPoint. The desk moves it, or it follows the slides:
+# notes belong to their slide, and a line such as [Slide 3] or CLICK in a Word file does the same.
+$ScriptFile = Join-Path $AppDir 'scripts.json'; $ScriptText = Join-Path $AppDir 'script.txt'
+$script:Scr = @{ key = ''; on = $false; run = $false; at = 0.0; since = [DateTime]::UtcNow; wpm = 130; size = 85; slides = $false; slide = 0; x = $null; stamp = '' }
+function Get-Scripts {
+  $o = @{ am = $null; pm = $null; wed = $null }; $raw = Read-Whole $ScriptFile
+  try { $j = $raw | ConvertFrom-Json; foreach ($k in 'am', 'pm', 'wed') { if ($j.$k -and [string]$j.$k.date -ge (Get-Date).ToString('yyyy-MM-dd')) { $o[$k] = $j.$k } } } catch { }
+  return $o
+}
+function Get-ScriptList { $o = @{}; $a = Get-Scripts; foreach ($k in 'am', 'pm', 'wed') { $x = $a[$k]; $o[$k] = $(if ($x) { @{ name = $x.name; date = $x.date; words = [int]$x.words; follows = (@($x.marks).Count -gt 0) } } else { $null }) }; return $o }
+function Read-ZipXml($zip, [string]$name) {
+  $e = $zip.GetEntry($name); if (-not $e) { return $null }; if ($e.Length -gt 60MB) { throw 'That file is too large.' }
+  $st = $e.Open(); try { $x = New-Object Xml.XmlDocument; $x.XmlResolver = $null; $x.Load($st); return $x } finally { $st.Close() }
+}
+function Get-Para($node) { # the words of one paragraph
+  $t = ''; foreach ($n in $node.SelectNodes('.//*[local-name()="t" or local-name()="tab" or local-name()="br" or local-name()="cr"]')) { if ($n.LocalName -eq 't') { $t += $n.InnerText } elseif ($n.LocalName -eq 'tab') { if ($n.ParentNode.LocalName -ne 'tabs') { $t += ' ' } } else { $t += "`n" } }; return $t
+}
+function Read-WordText([string]$file) {
+  Add-Type -AssemblyName System.IO.Compression.FileSystem; $z = [IO.Compression.ZipFile]::OpenRead($file)
+  try { $x = Read-ZipXml $z 'word/document.xml'; if (-not $x) { throw 'That is not a Word file.' }; return (@($x.SelectNodes('//*[local-name()="p" and not(ancestor::*[local-name()="txbxContent"])]') | ForEach-Object { Get-Para $_ }) -join "`n") } finally { $z.Dispose() }
+}
+function Get-ZipLinks($zip, [string]$dir, [string]$name) { # the files a part points to, by id
+  $o = @{}; $x = Read-ZipXml $zip "$dir/_rels/$name.rels"; if ($x) { foreach ($n in $x.SelectNodes('//*[local-name()="Relationship"]')) { $t = [string]$n.Target; $f = $(if ($t.StartsWith('/')) { $t.Substring(1) } else { "$dir/$t" }); while ($f -match '[^/]+/\.\./') { $f = $f -replace '[^/]+/\.\./', '' }; $o[[string]$n.Id] = @{ to = $f; type = ([string]$n.Type -split '/')[-1] } } }; return $o
+}
+function Read-SlideNotes([string]$file) { # one block for each slide, with a mark between them
+  Add-Type -AssemblyName System.IO.Compression.FileSystem; $tmp = Join-Path ([IO.Path]::GetTempPath()) ([Guid]::NewGuid().ToString('N') + '.pptx')
+  $in = [IO.File]::Open($file, 'Open', 'Read', 'ReadWrite,Delete'); try { $out = [IO.File]::Create($tmp); try { $in.CopyTo($out) } finally { $out.Close() } } finally { $in.Close() } # it can be open in PowerPoint
+  try {
+    $z = [IO.Compression.ZipFile]::OpenRead($tmp)
+    try {
+      $p = Read-ZipXml $z 'ppt/presentation.xml'; if (-not $p) { throw 'The notes could not be read. Save the file as a .pptx first.' }; $links = Get-ZipLinks $z 'ppt' 'presentation.xml'; $n = 0; $any = $false; $all = @()
+      foreach ($i in $p.SelectNodes('//*[local-name()="sldId"]')) {
+        $n++; $id = [string]$i.GetAttribute('id', 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'); $f = [string]$links[$id].to; $t = ''; $k = $f.LastIndexOf('/')
+        $note = @((Get-ZipLinks $z $f.Substring(0, $k) $f.Substring($k + 1)).Values | Where-Object { $_.type -eq 'notesSlide' })[0]
+        if ($note) { $x = Read-ZipXml $z $note.to; foreach ($sp in $x.SelectNodes('//*[local-name()="sp"][.//*[local-name()="ph" and @type="body"]]')) { $t += (@($sp.SelectNodes('.//*[local-name()="p"]') | ForEach-Object { Get-Para $_ }) -join "`n") } }
+        if ($t.Trim()) { $any = $true }; $all += "[Slide $n]`n" + $t.Trim()
+      }
+      if (-not $any) { throw 'That PowerPoint has no notes in it.' }; return ($all -join "`n")
+    } finally { $z.Dispose() }
+  } catch [IO.InvalidDataException] { throw 'The notes could not be read. Save the file as a .pptx first.' } finally { Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue }
+}
+function Save-Script([string]$kind, [string]$date, [string]$name, [string]$text, [int]$first) {
+  if ('am', 'pm', 'wed' -notcontains $kind) { throw 'Choose which service it is for.' }; if ($date -notmatch '^\d{4}-\d{2}-\d{2}$') { throw 'That is not a date.' }
+  $text = ($text -replace "`r`n?", "`n" -replace '[\x00-\x08\x0B-\x1F]', ' '); if ($text.Length -gt 200000) { throw 'That script is too long.' }
+  $out = New-Object Text.StringBuilder; $marks = @(); $slide = [Math]::Max(1, $first); $gap = $true
+  foreach ($l in $text.Split("`n")) {
+    $l = ($l -replace '[\t\u00A0 ]+', ' ').Trim()
+    if ($l -match '^[\[\(<{*\-\s]*(?:next slide|click|slide)\s*(?:#|no\.?)?\s*(\d{1,3})?[\]\)>}*\-:.\s]*$') {
+      $slide = $(if ($Matches[1]) { [int]$Matches[1] } else { $slide + 1 }); if ($out.ToString().Trim()) { [void]$out.Append([char]0xBB + " Click for slide $slide`n") }
+      $marks += @{ s = $slide; c = $out.Length }; $gap = $true; continue
+    }
+    if (-not $l) { if (-not $gap) { [void]$out.Append("`n"); $gap = $true }; continue }
+    [void]$out.Append($l + "`n"); $gap = $false
+  }
+  $t = $out.ToString().TrimEnd(); $w = @($t -split '\s+' | Where-Object { $_ }).Count; if ($w -lt 3) { throw 'There are no words in that script.' }
+  $all = Get-Scripts; $all[$kind] = @{ date = $date; name = (Get-StageLine $name 120); text = $t; marks = @($marks); words = $w; stamp = [Guid]::NewGuid().ToString('N') }
+  Write-Whole $ScriptFile (ConvertTo-Json $all -Depth 5 -Compress); $script:Scr.stamp = ''; return Get-ScriptList
+}
+function Add-Script($ctx) {
+  $q = $ctx.Request.QueryString; $name = ''; if ($ctx.Request.RawUrl -match '[?&]name=([^&]*)') { $name = [IO.Path]::GetFileName([Uri]::UnescapeDataString($Matches[1]).Replace('\', '/')) }
+  $ext = ([string]($name -replace '^.*(\.[^.]*)$', '$1')).ToLower(); if ('.docx', '.txt' -notcontains $ext) { throw 'Choose a Word file (.docx) or a text file. In Pages or Google Docs, save it as a Word file first.' }
+  if ($ctx.Request.ContentLength64 -gt 60MB) { throw 'That file is too large.' }
+  $tmp = Join-Path ([IO.Path]::GetTempPath()) ([Guid]::NewGuid().ToString('N') + $ext)
+  try {
+    $o = [IO.File]::Create($tmp); try { Copy-Limited $ctx.Request.InputStream $o 60MB } finally { $o.Close() }
+    if ($ext -eq '.docx') { try { $t = Read-WordText $tmp } catch [IO.InvalidDataException] { throw 'That is not a Word file.' } } else { $r = New-Object IO.StreamReader($tmp, $Utf8, $true); try { $t = $r.ReadToEnd() } finally { $r.Close() } }
+  } finally { Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue }
+  return Save-Script ([string]$q['kind']) ([string]$q['date']) $name $t ([int]$q['first'])
+}
+function Use-Script([string]$kind) { # loads the one for this service
+  $c = $script:Scr; if ($c.stamp -and $c.key -eq $kind) { return $c.x }; $x = (Get-Scripts)[$kind]; $new = $(if ($x) { [string]$x.stamp } else { '-' })
+  if ($c.x -and $x -and [string]$c.x.stamp -eq $new) { $c.key = $kind; $c.stamp = $new; return $c.x }
+  $c.x = $x; $c.key = $kind; $c.stamp = $new; $c.at = 0.0; $c.run = $false; $c.slides = $false; $c.slide = 0; if ($x) { [IO.File]::WriteAllText($ScriptText, [string]$x.text, $Utf8) }; return $x
+}
+function Get-ScriptRate { $c = $script:Scr; if (-not $c.x -or -not $c.run) { return 0.0 }; return ([string]$c.x.text).Length / [Math]::Max(1, [int]$c.x.words) * $c.wpm / 60 }
+function Get-ScriptStop { # moving by itself never runs past the slide that is up
+  $c = $script:Scr; $n = ([string]$c.x.text).Length; foreach ($m in @($c.x.marks)) { if ($m -and $c.slide -and [int]$m.c -gt $c.at + 1) { return [Math]::Max($c.at, [int]$m.c - 2) } }; return $n
+}
+function Get-ScriptAt { $c = $script:Scr; if (-not $c.x) { return 0.0 }; $a = $c.at + ([DateTime]::UtcNow - $c.since).TotalSeconds * (Get-ScriptRate); return [Math]::Max(0, [Math]::Min($a, (Get-ScriptStop))) }
+function Set-ScriptAt([double]$a) { $c = $script:Scr; $c.at = [Math]::Max(0, [Math]::Min($a, ([string]$c.x.text).Length)); $c.since = [DateTime]::UtcNow }
+function Step-Script($s) { # the clicker turns the script with the slides
+  $c = $script:Scr; if (-not $c.on -or -not $c.x -or -not $s.show -or $s.song -or -not $s.message -or $c.slide -eq [int]$s.slide) { return }; $c.slide = [int]$s.slide; $m = @(@($c.x.marks) | Where-Object { $_ -and [int]$_.s -le $c.slide }); if (-not @($c.x.marks).Count) { return }
+  Set-ScriptAt $(if ($m.Count) { [int]$m[-1].c } else { 0 }); Write-Stage
+}
+function Invoke-Script($b) {
+  $c = $script:Scr; $do = [string]$b.do
+  if ($do -eq 'text') { return Save-Script ([string]$b.kind) ([string]$b.date) 'Typed in' ([string]$b.text) ([int]$b.first) }
+  if ($do -eq 'notes') {
+    if ([string]$b.file) { $f = Get-ChildItem -LiteralPath $SlidesDir -File | Where-Object { $_.Name -eq [string]$b.file } | Select-Object -First 1; if (-not $f) { throw 'Add the PowerPoint first.' }; $path = $f.FullName }
+    else { $d = Get-MessageDeck (Get-PptApp); if (-not $d) { throw 'Open the sermon PowerPoint first.' }; $path = [string]$d.FullName; if (-not (Test-Path -LiteralPath $path)) { throw 'Save the PowerPoint on this PC first.' } }
+    return Save-Script ([string]$b.kind) ([string]$b.date) ('Notes in ' + [IO.Path]::GetFileName($path)) (Read-SlideNotes $path) 1
+  }
+  if ($do -eq 'remove') { $all = Get-Scripts; if ($all.ContainsKey([string]$b.kind)) { $all[[string]$b.kind] = $null }; Write-Whole $ScriptFile (ConvertTo-Json $all -Depth 5 -Compress); $c.stamp = ''; if ($c.key -eq [string]$b.kind) { $c.x = $null; $c.on = $false; $c.run = $false }; Write-StageIfUp; return Get-ScriptList }
+  if (-not $c.x) { throw 'There is no script for this service.' }
+  $a = Get-ScriptAt; $t = [string]$c.x.text; Set-ScriptAt $a
+  switch ($do) {
+    'run' { $c.run = $true } 'pause' { $c.run = $false } 'top' { $c.run = $false; Set-ScriptAt 0 }
+    'faster' { $c.wpm = [Math]::Min(260, $c.wpm + 10) } 'slower' { $c.wpm = [Math]::Max(40, $c.wpm - 10) }
+    'bigger' { $c.size = [Math]::Min(140, $c.size + 10) } 'smaller' { $c.size = [Math]::Max(45, $c.size - 10) }
+    'slides' { $c.slides = $true; $c.run = $false } 'script' { $c.slides = $false }
+    'next' { $i = $t.IndexOf("`n", [int][Math]::Min($a, $t.Length - 1)); while ($i -ge 0 -and $i + 1 -lt $t.Length -and $t[$i + 1] -eq "`n") { $i++ }; if ($i -ge 0) { Set-ScriptAt ($i + 1) } }
+    'back' { $k = [int][Math]::Min($a, $t.Length) - 2; while ($k -gt 0 -and $t[$k] -eq "`n") { $k-- }; $i = $(if ($k -gt 0) { $t.LastIndexOf("`n", $k) } else { -1 }); Set-ScriptAt ($i + 1) }
+    default { throw 'Unknown script button.' }
+  }
+  Write-StageIfUp; return @{ ok = $true }
+}
+function Write-StageIfUp { if (Test-StageUp) { Write-Stage } }
+function Get-ScriptState { $c = $script:Scr; if (-not $c.on -or -not $c.x) { return $null }; $a = [int](Get-ScriptAt); $t = [string]$c.x.text; $i = $(if ($a -gt 0) { $t.LastIndexOf("`n", [Math]::Min($a, $t.Length) - 1) + 1 } else { 0 }); $near = $t.Substring($i, [Math]::Min(220, $t.Length - $i)).Trim(); return @{ name = $c.x.name; run = $c.run; wpm = $c.wpm; size = $c.size; slides = $c.slides; done = [int](100 * $a / [Math]::Max(1, $t.Length)); near = $near; follows = (@($c.x.marks).Count -gt 0) } }
 function Write-Stage {
   $t = $script:Tv; if ($t.say -and [DateTime]::UtcNow -gt $t.until) { $t.say = '' }
   $w = $(if (([DateTime]::UtcNow - $t.heard).TotalSeconds -lt 30) { $t.words } else { @{} }) # the page went away: only the slide and the clock
+  $c = $script:Scr; if (([DateTime]::UtcNow - $t.heard).TotalSeconds -lt 30) { $was = $c.on; $c.on = $(if ([string]$w.script) { [bool](Use-Script ([string]$w.script)) } else { $false }); if ($was -and -not $c.on -and $c.x) { Set-ScriptAt (Get-ScriptAt); $c.run = $false }; if (-not $was) { $c.slide = 0 } } # the page went away: the script stays up
+  if ($script:Dvd.on) { $w = @{ live = $w.live; mid = $true; text = 'DVD is playing on projector' } }
   $out = ''; $say = $(if ($t.say) { $t.say } else { [string]$w.warn }); if ($say) { $out += "alert=$say`n" }
-  foreach ($k in 'live', 'go', 'clock') { if ($w[$k]) { $out += "$k=1`n" } }
+  foreach ($k in 'live', 'go', 'clock', 'mid') { if ($w[$k]) { $out += "$k=1`n" } }
   foreach ($k in 'cue', 'next', 'title', 'text', 'peek') { if ($w[$k]) { $out += "$k=$($w[$k])`n" } }
+  if ($c.on -and $c.x -and -not $c.slides -and -not $script:Dvd.on -and -not $w.clock) { # a new starting point only when something changed, so the TV moves smoothly by itself
+    if (-not $t.wrote) { Set-ScriptAt (Get-ScriptAt) }; $iv = [Globalization.CultureInfo]::InvariantCulture
+    $out += "script=$ScriptText|$($c.x.stamp)`nat=$($c.at.ToString('0.0', $iv))`nrate=$((Get-ScriptRate).ToString('0.00', $iv))`nstop=$([int](Get-ScriptStop))`nsize=$($c.size)`n"
+  }
   if ($out -cne $t.wrote) { Write-Whole $StageFile $out; $t.wrote = $out }
 }
 function Set-StageWords($b) {
-  $w = @{ live = ($b.live -eq $true); go = ($b.go -eq $true); clock = ($b.clock -eq $true); cue = (Get-StageLine $b.cue 60); warn = (Get-StageLine $b.warn 60); next = (Get-StageLine $b.next 110); title = (Get-StageLine $b.title 110); peek = '' }
+  $w = @{ script = $(if ('am', 'pm', 'wed' -contains [string]$b.script) { [string]$b.script } else { '' }); live = ($b.live -eq $true); go = ($b.go -eq $true); clock = ($b.clock -eq $true); cue = (Get-StageLine $b.cue 60); warn = (Get-StageLine $b.warn 60); next = (Get-StageLine $b.next 110); title = (Get-StageLine $b.title 110); peek = '' }
   $w.text = Get-StageLine (([string]$b.text).Trim() -replace '\|', '/' -replace '\r?\n', '|') 3500
   if ([int]$b.peek -gt 0) { try { $w.peek = [string](Get-SlidePicture ([int]$b.peek)) } catch { } }
   $script:Tv.words = $w; $script:Tv.heard = [DateTime]::UtcNow; if (Test-StageUp) { Write-Stage }
@@ -1393,7 +1698,7 @@ function Update-Stage {
 }
 function Get-StageState {
   if (-not $script:ScreenSet.stage) { return $null }
-  return @{ on = (Test-StageUp); say = $script:Tv.say; why = $script:Tv.why; tv = $script:ScreenSet.tv }
+  return @{ on = (Test-StageUp); say = $script:Tv.say; why = $script:Tv.why; tv = $script:ScreenSet.tv; script = (Get-ScriptState) }
 }
 function Show-ScreenNumbers { foreach ($s in Get-ScreenList) { Start-StageExe "/number `"$($s.name)`" $($s.n)" | Out-Null } }
 function Start-StageExe([string]$line) {
@@ -1710,7 +2015,7 @@ function Set-MixerValue($b) {
 # How everything is set when it works: the vMix preset and settings, the mixer and this dashboard.
 # Kept in the Backups folder, so it can be put back if someone changes the computer.
 $SafeDir = Join-Path $Root 'Backups'
-function Get-KeptFiles { return $PlanFile, $MixFile, $ScreenFile, $AppsFile, $DisplayFile }
+function Get-KeptFiles { return $PlanFile, $MixFile, $ScreenFile, $AppsFile, $DisplayFile, $SungFile }
 $KeptDirs = @{ Signs = (Join-Path $Root 'Signs'); Pamphlets = (Join-Path $Root 'Pamphlets') } # the pamphlets, schedules, signs and their pictures
 function Get-Kept([string]$dir) { if (Test-Path -LiteralPath $dir) { Get-ChildItem -LiteralPath $dir -File | Where-Object { '.json', '.jpg' -contains $_.Extension.ToLower() } } }
 function Test-Quiet {
@@ -1800,7 +2105,8 @@ function Restore-Safe($b) {
     'dash' {
       if (-not $a.dash) { throw 'The dashboard is not in that copy.' }
       Test-CanReset # another window would save over it
-      $put = @(); foreach ($f in Get-KeptFiles) { $put += , @((Join-Path $d (Split-Path -Leaf $f)), $f) }
+      $put = @(); foreach ($f in Get-KeptFiles) { if ($f -eq $SungFile -and (Test-Path -LiteralPath $f)) { continue } # an old copy never takes songs off the history
+        $put += , @((Join-Path $d (Split-Path -Leaf $f)), $f) }
       # A pamphlet, schedule or picture made since then is never replaced. Only the ones that are gone come back.
       foreach ($k in $KeptDirs.Keys) { foreach ($s in @(Get-Kept (Join-Path $d $k))) { $f = Join-Path $KeptDirs[$k] $s.Name; if ('signs.json', 'People.json' -contains $s.Name -or -not (Test-Path -LiteralPath $f)) { $put += , @($s.FullName, $f) } } }
       $put = @($put | Where-Object { Test-Path -LiteralPath $_[0] })
@@ -2033,6 +2339,10 @@ function Get-PamFile([string]$date) {
 function Get-Pamphlets {
   if (-not (Test-Path -LiteralPath $PamDir)) { return @() }
   return @(Get-ChildItem -LiteralPath $PamDir -Filter '*.json' -File | Where-Object { $_.BaseName -match '^\d{4}-\d{2}-\d{2}$' } | Sort-Object BaseName -Descending | ForEach-Object { $_.BaseName })
+}
+# The finished ones say so in their file. One from before that was kept counts once its day has passed.
+function Get-DoneDocs($list, [string]$head, [string]$now) {
+  $n = 0; foreach ($d in $list) { if (++$n -gt 80) { if ($d -lt $now) { $d }; continue }; try { $t = [IO.File]::ReadAllText((Join-Path $PamDir "$head$d.json"), $Utf8); if ($t -match '"done":\s*(true|false)') { if ($Matches[1] -eq 'true') { $d } } elseif ($d -lt $now) { $d } } catch { } }
 }
 function Save-Pamphlet([string]$raw) {
   $f = Get-PamFile ([string](Read-Object $raw 'date').date)
@@ -2450,7 +2760,7 @@ function Invoke-Reset($b) {
   if ($left) { $note = "$left of the PowerPoints could not be removed because they are open. Close PowerPoint and remove them by hand." }
   $script:MixSet = $null; if (Test-Path -LiteralPath $MixFile) { Move-Item -LiteralPath $MixFile -Destination "$MixFile.before" -Force }
   if (Test-Path -LiteralPath $ScreenFile) { Move-Item -LiteralPath $ScreenFile -Destination "$ScreenFile.before" -Force }
-  if (Test-Path -LiteralPath $SermonFile) { Remove-Item -LiteralPath $SermonFile -Force }; Read-ScreenSet
+  foreach ($f in $SermonFile, $ScriptFile, $ScriptText) { if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f -Force } }; $script:Scr.x = $null; $script:Scr.on = $false; Read-ScreenSet
   Use-NewPlan
   return @{ ok = $true; gone = $gone; note = $note }
 }
@@ -2523,6 +2833,7 @@ function Invoke-Route($ctx) {
     'GET /api/safe'          { Send-Json $ctx (Get-SafeList) }
     'POST /api/safe'         { Send-Json $ctx (Save-Safe (Read-Body $ctx | ConvertFrom-Json)) }
     'POST /api/safe/restore' { Send-Json $ctx @{ say = (Restore-Safe (Read-Body $ctx | ConvertFrom-Json)) } }
+    'GET /dvd'        { Send-Page $ctx 'dvd.html' }
     'GET /powerpoint' { Send-Page $ctx 'present.html' }
     'GET /mixer'      { Send-Page $ctx 'mixer.html' }
     'GET /mixer/practice' { Send-Page $ctx 'mixer.html' $false }
@@ -2546,14 +2857,14 @@ function Invoke-Route($ctx) {
       Send-Bytes $ctx 200 'image/jpeg' ([IO.File]::ReadAllBytes($f))
     }
     'GET /pamphlet' { Send-Page $ctx 'pamphlet.html' }
-    'GET /api/pamphlets' { Send-Json $ctx @{ list = @(Get-Pamphlets) } }
+    'GET /api/pamphlets' { $l = @(Get-Pamphlets); Send-Json $ctx @{ list = $l; done = @(Get-DoneDocs $l '' (Get-Date).ToString('yyyy-MM-dd')) } }
     'GET /api/pamphlet'  { Send-Text $ctx 200 'application/json' (Read-Whole (Get-PamFile ([string]$req.QueryString['date']))) }
     'POST /api/pamphlet' { Save-Pamphlet (Read-Body $ctx); Send-Json $ctx @{ ok = $true } }
     'POST /api/pamphlet/remove' { $f = Get-PamFile ([string](Read-Body $ctx | ConvertFrom-Json).date); if (Test-Path -LiteralPath $f) { Send-ToBin $f }; Send-Json $ctx @{ ok = $true } }
     'GET /api/duties/people' { Send-Text $ctx 200 'application/json' (Read-Whole $PeopleFile) }
     'POST /api/duties/people' { Save-People (Read-Body $ctx); Send-Json $ctx @{ ok = $true } }
     'GET /api/duties' {
-      $q = [string]$req.QueryString['month']; if (-not $q) { Send-Json $ctx @{ list = @(Get-Duties) }; break }
+      $q = [string]$req.QueryString['month']; if (-not $q) { $l = @(Get-Duties); Send-Json $ctx @{ list = $l; done = @(Get-DoneDocs $l 'Schedule ' (Get-Date).ToString('yyyy-MM')) }; break }
       Send-Text $ctx 200 'application/json' (Read-Whole (Get-DutyFile $q))
     }
     'POST /api/duties' { Save-Duties (Read-Body $ctx); Send-Json $ctx @{ ok = $true } }
@@ -2561,10 +2872,17 @@ function Invoke-Route($ctx) {
     'GET /practice' { Send-Page $ctx 'index.html' $false }
     'GET /tutorial' { Send-Page $ctx 'index.html' $false 'tutorial' }
     'POST /api/boot' { $b = Read-Body $ctx | ConvertFrom-Json; Send-Json $ctx (Start-Welcome ([string]$b.mode) ($b.again -eq $true)) }
+    'POST /api/power' { if (Test-OnAir) { throw 'vMix is streaming or recording. End that first.' }; Send-Json $ctx @{ ok = $true }; $script:Quit = $true; $script:Tidy = $true; $script:PowerOff = $true }
     'POST /api/quit' { Send-Json $ctx @{ ok = $true }; $script:Quit = $true; $script:Tidy = $true }
     'POST /api/page'   { Set-Page (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx @{ ok = $true } }
     'GET /api/about'   { Send-Json $ctx (Get-About) }
     'GET /camera'      { Send-Page $ctx 'camera.html' }
+    'GET /api/songlog'  { Send-Json $ctx @{ list = @(Get-Sung) } }
+    'POST /api/songlog' { Set-Sung (Read-Body $ctx); Send-Json $ctx @{ list = @(Get-Sung) } }
+    'GET /api/vmix/look'  { Send-Json $ctx (Get-Look) }
+    'POST /api/vmix/look' { Start-Look ([string](Read-Body $ctx | ConvertFrom-Json).key); Send-Json $ctx (Get-Look) }
+    'GET /api/dvd'     { Send-Json $ctx (Get-DvdDiscs) }
+    'POST /api/dvd'    { Invoke-Dvd (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx (Get-DvdState) }
     'GET /api/camera'  { Send-Json $ctx @{ on = ($script:Cam.on -and -not $script:Cam.mirror); name = $script:Cam.name } }
     'POST /api/camera' { Set-Camera (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx @{ ok = $true } }
     'GET /api/apps'  { Send-Json $ctx (Get-Apps) }
@@ -2595,6 +2913,9 @@ function Invoke-Route($ctx) {
     'POST /api/mixer' { Set-MixerChannel (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx @{ ok = $true } }
     'GET /api/files'  { Send-Json $ctx (Get-FileLists) }
     'POST /api/media' { Add-Media (Read-Body $ctx | ConvertFrom-Json); Send-Json $ctx @{ ok = $true } }
+    'GET /api/script'  { Send-Json $ctx (Get-ScriptList) }
+    'POST /api/script' { Send-Json $ctx (Add-Script $ctx) }
+    'POST /api/script/do' { Send-Json $ctx (Invoke-Script (Read-Body $ctx | ConvertFrom-Json)) }
     'GET /api/sermon'  { Send-Json $ctx (Get-Sermons) }
     'POST /api/sermon' { Send-Json $ctx (Save-Sermon (Read-Body $ctx | ConvertFrom-Json)) }
     'POST /api/upload' { Send-Json $ctx (Save-Upload $ctx) }
@@ -2627,12 +2948,12 @@ function Invoke-Route($ctx) {
 }
 
 Repair-Whole $PlanFile (@(Join-Path $AppDir 'service before update.json') + @(Get-ChildItem -LiteralPath $SafeDir -Directory -ErrorAction SilentlyContinue | Sort-Object Name -Descending | ForEach-Object { Join-Path $_.FullName 'service.json' }))
-foreach ($f in $MixFile, $ScreenFile, $SignFile, $SermonFile, $AppsFile, $YtFile, $PeopleFile, $DisplayFile) { Repair-Whole $f }
+foreach ($f in $MixFile, $ScreenFile, $SignFile, $SermonFile, $AppsFile, $YtFile, $PeopleFile, $DisplayFile, $SungFile, $ScriptFile) { Repair-Whole $f }
 Read-Settings
 Read-ScreenSet
 Get-ChildItem -LiteralPath $ThumbDir -File | Where-Object { -not ($Resume -and $_.Name -eq 'run.json') } | Remove-Item -Force -ErrorAction SilentlyContinue
 $url = "http://localhost:$Port/"
-$script:Quit = $false
+$script:Quit = $false; $script:PowerOff = $false
 $listener = New-Object Net.HttpListener
 $listener.Prefixes.Add($url)
 try { $listener.TimeoutManager.HeaderWait = [TimeSpan]::FromSeconds(10) } catch { }
@@ -2669,7 +2990,7 @@ try {
     $ctx = $null
     try { # a connection that drops part way must not stop everything
       $task = $listener.GetContextAsync()
-      while (-not $task.AsyncWaitHandle.WaitOne(250)) { Keep-Front; Update-Stage; Update-Display; if (Test-Closed) { $script:Quit = $true; break } }
+      while (-not $task.AsyncWaitHandle.WaitOne(250)) { Keep-Front; Update-Stage; Update-Display; Update-Dvd; if (Test-Closed) { $script:Quit = $true; break } }
       if (-not $script:Quit) { $ctx = $task.Result }
     } catch { Write-Log "Connection: $($_.Exception.Message)"; Start-Sleep -Milliseconds 100; continue }
     if ($script:Quit) { break }
@@ -2690,9 +3011,10 @@ try {
     $count++
     if ($count % 40 -eq 0) { [GC]::Collect(); [GC]::WaitForPendingFinalizers() }
   }
-} finally { $script:Hall.quit = $true; $script:Yt.watch++; $script:Yt.job++; Stop-Camera ''; Stop-Signs '' ''; Stop-Stage; Close-Mixer
+} finally { $script:Hall.quit = $true; $script:Yt.watch++; $script:Yt.job++; Stop-Camera ''; Stop-Dvd ''; Stop-HallCopy; Stop-Signs '' ''; Stop-Stage; Close-Mixer
   if ($script:BapRec) { try { Send-VmixCommand @{ fn = 'StopRecording' } } catch { Write-Log "Stopping the baptism recording: $($_.Exception.Message)" } }
   if ($script:Tidy) { Close-Slides }
+  if ($script:PowerOff) { Stop-ThisPC }
   $listener.Close()
   Remove-Item -LiteralPath $KeyFile -Force -ErrorAction SilentlyContinue
   Get-ChildItem -LiteralPath $ThumbDir -File -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue }

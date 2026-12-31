@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PowerPoint</title>
+<title>PowerPoint only</title>
 <style>
 :root{--bg:#13181b;--panel:#1b2226;--raise:#263036;--line:#3a474e;--ink:#f2f5f6;--soft:#a9b5bb;--blue:#38b0ea;--on-blue:#06202d;--num:Bahnschrift,"DIN Alternate","Segoe UI",system-ui,sans-serif;color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -27,20 +27,22 @@ header img{width:48px;height:48px;border-radius:50%;background:#fff}header h1,he
 .bar{display:flex;align-items:baseline;gap:12px}#timer{font:600 24px var(--num);font-variant-numeric:tabular-nums}
 #notes{flex:1;min-height:60px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:20px;background:var(--panel);border-radius:12px;padding:12px 16px}
 #keys{flex:none;display:grid;grid-template-columns:1fr 2fr 1fr 1fr;gap:12px;padding:0 24px 20px}#keys button{min-height:72px;font-size:20px;font-weight:600}
+#sure{width:min(520px,calc(100vw - 24px));padding:24px 26px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink)}#sure::backdrop{background:#000a}#sure p{margin:8px 0 18px}#sure div{display:flex;justify-content:flex-end;gap:10px}
 @media(max-width:800px){body{height:auto}#show{grid-template-columns:1fr;padding:14px}#cur{flex:none;aspect-ratio:16/9}#keys{grid-template-columns:1fr 2fr;padding:0 14px 16px;position:sticky;bottom:0;background:var(--bg);padding-top:10px}header{padding:12px 14px;flex-wrap:wrap}header img{display:none}#clock{font-size:22px}}
 </style>
 </head>
 <body>
-<div id="demo" hidden><b>Practice.</b> Nothing is connected.</div>
-<header><button id="b-home">Home</button><img src="HEAD_LOGO" alt=""><div class="grow"><h1>PowerPoint</h1><p id="name">Show a PowerPoint on the projector</p></div><span id="clock"></span></header>
+<div id="demo" hidden><b>Preview.</b> Nothing is connected.</div>
+<header><button id="b-home">Home</button><img src="HEAD_LOGO" alt=""><div class="grow"><h1>PowerPoint only</h1><p id="name">Projector, preacher’s TV and hall TV. No stream</p></div><span id="clock"></span></header>
 <p id="msg" role="alert"></p>
-<main id="pick"><button id="drop"><b>Choose a PowerPoint</b><span class="soft">Or drop it here. It opens on the projector</span></button><input type="file" id="file" accept=".pptx,.ppsx,.ppt" hidden>
-  <section id="recent" hidden><h2>Used before</h2><ul id="files"></ul></section></main>
+<main id="pick"><button id="drop"><b>Choose a PowerPoint</b><span class="soft">Or drop it here. It goes on the projector, preacher’s TV and hall TV</span></button><input type="file" id="file" accept=".pptx,.ppsx,.ppt" hidden>
+  <section id="recent" hidden><h2>Used before</h2><ul id="files"></ul></section><p class="soft">Use this if Stream or vMix is not working. Nothing here is streamed.</p></main>
 <main id="show" hidden>
   <section id="now"><div class="bar"><h2 id="count"></h2><span class="grow"></span><span id="timer" title="Time since it started"></span></div><div class="pic" id="cur"><img id="ci" alt=""><div id="black" hidden>The screen is blank</div></div></section>
   <section id="side"><h2 id="nt">Next slide</h2><div class="pic" id="nxt"><img id="ni" alt=""><span id="nl" hidden>This is the last slide</span></div><h2>Notes</h2><div id="notes" tabindex="0"></div></section>
 </main>
 <footer id="keys" hidden><button id="k-prev">Back</button><button id="k-next" class="key">Next</button><button id="k-black">Blank</button><button id="k-stop">End show</button></footer>
+<dialog id="sure" aria-labelledby="su-h"><h2 id="su-h">A service is under way</h2><p>This replaces what is on the projector and the hall TV. A live stream is not stopped.</p><div><button id="su-no">Cancel</button><button class="key" id="su-yes">Show it</button></div></dialog>
 <script>
 const DASHBOARD_LIVE = false; // the local helper switches this on when it serves the page
 const $ = id => document.getElementById(id), KIND = 'Presenter/';
@@ -61,9 +63,10 @@ const src = n => DASHBOARD_LIVE ? `/api/slide?n=${n}&g=${p.gen}` : 'data:image/s
 const say = t => { $('msg').textContent = t || ''; };
 const mine = () => !!p?.show && String(p.song || '').startsWith(KIND);
 const busy = () => { try { const [c, t] = JSON.parse(localStorage.getItem('cue') || '[-1,0]'); return DASHBOARD_LIVE && c >= 0 && Date.now() - t < 3 * 3600e3; } catch { return false; } };
+const ask = () => new Promise(ok => { const d = $('sure'); $('su-yes').onclick = () => { d.onclose = null; d.close(); ok(true); }; $('su-no').onclick = () => d.close(); d.onclose = () => ok(false); d.showModal(); });
 const plain = f => f.replace(/\.[^.]+$/, '');
 function draw() {
-  const on = mine(); $('pick').hidden = on; $('show').hidden = $('keys').hidden = !on; $('name').textContent = on ? plain(p.name) : 'Show a PowerPoint on the projector';
+  const on = mine(); $('pick').hidden = on; $('show').hidden = $('keys').hidden = !on; $('name').textContent = on ? plain(p.name) : 'Projector, preacher\u2019s TV and hall TV. No stream';
   if (!on) { pic = ''; began = 0; return; }
   if (!began) { try { began = +sessionStorage.getItem('began') || 0; } catch {} if (!began) { began = Date.now(); try { sessionStorage.setItem('began', began); } catch {} } }
   const sig = `${p.gen}|${p.name}|${p.slide}|${p.total}`; if (sig !== pic) { pic = sig; $('ci').src = src(p.slide); if (p.slide < p.total) $('ni').src = src(p.slide + 1); }
@@ -72,17 +75,16 @@ function draw() {
   $('k-next').disabled = !!p.last; $('k-next').textContent = p.last ? 'Last slide' : 'Next';
 }
 let polling = false, tries = {};
-async function poll() { if (polling) return; polling = true; try { p = await call('GET', '/api/ppt'); if (down) { down = false; say(''); } } catch (e) { down = true; say(e.message); } polling = false; draw(); }
-let down = false;
+async function poll() { if (polling) return; polling = true; try { p = await call('GET', '/api/ppt'); if (down) { down = false; say(''); } const h = mine() && p.dvd?.hall || ''; if (h !== hallSay) { hallSay = h; say(h); } } catch (e) { down = true; say(e.message); } polling = false; draw(); }
+let down = false, hallSay = '';
 for (const i of ['ci', 'ni']) $(i).onerror = () => { const s = $(i).getAttribute('src'); if (!s || (tries[s] = (tries[s] || 0) + 1) > 5) return; setTimeout(() => { if ($(i).getAttribute('src') === s) { $(i).removeAttribute('src'); $(i).src = s; } }, 700); }; // the picture can take a moment
 async function act(action) { if (turning) return; turning = true; try { await call('POST', '/api/ppt', { action }); say(''); } catch (e) { say(e.message); } await poll(); turning = false; }
 async function present(name) {
-  if (busy()) return say('A service is under way. In Stream, press End service first.');
   try { await call('POST', '/api/ppt', { action: 'present', value: name }); try { sessionStorage.removeItem('began'); } catch {} began = 0; say(''); await poll(); } catch (e) { say(e.message); }
 }
 async function start(f) { // a file from anywhere, or the name of one used before
   if (opening || !f) return; if (typeof f !== 'string' && !/\.(pptx|ppsx|ppt)$/i.test(f.name)) return say('That is not a PowerPoint file. In Keynote or Google Slides, save it as a PowerPoint first.');
-  if (busy()) return say('A service is under way. In Stream, press End service first.');
+  if (busy() && !await ask()) return;
   opening = true; $('drop').disabled = true; $('drop').firstChild.textContent = 'Opening\u2026';
   try { await present(typeof f === 'string' ? f : (await call('POST', '/api/upload?kind=sermon&name=' + encodeURIComponent(f.name), f)).file); } catch (e) { say(e.message); }
   opening = false; $('drop').disabled = false; $('drop').firstChild.textContent = 'Choose a PowerPoint'; load();
