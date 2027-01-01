@@ -6,6 +6,6 @@ def f(fam,n,w,st='normal'):
 F='\n'.join([f('P Script','pinyon-script',400),f('P Cover','instrument-serif',400),f('P Cover','instrument-serif',400,'italic'),f('P Serif','source-serif-4',400,'italic'),f('P Sans','montserrat',400),f('P Sans','montserrat',700)])
 logo=open('/tmp/pam/logo.b64').read(); import re
 home=open('/home/claude/Church Stream Dashboard/app/home.html',encoding='utf8').read()
-hl=re.search(r'<img id="logo"[^>]*src="(data:[^"]+)"',home) or re.search(r'src="(data:image[^"]+)"',home)
+hl=re.search(r'<img id="logo"[^>]*src="(data:[^"]+)"',home) or re.search(r'id="logo"[^>]*src="(data:image[^"]+)"',home)
 s=open('/tmp/pam/pamphlet.src.html',encoding='utf8').read().replace('/*FONTS*/',F).replace('LOGO_DATA','data:image/png;base64,'+logo).replace('HEAD_LOGO',hl[1])
-open('/home/claude/Church Stream Dashboard/app/pamphlet.html','w',encoding='utf8').write(s); print(len(s))
+import json; W=json.load(open('/home/claude/brand/web.json')); s=s.replace('EDIFY_ICON',W['icon']).replace('EDIFY_SMALL',W['small']); open('/home/claude/Church Stream Dashboard/app/pamphlet.html','w',encoding='utf8').write(s); print(len(s))

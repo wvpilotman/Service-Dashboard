@@ -4,7 +4,7 @@
 param([int]$Port = 8770, [switch]$NoBrowser, [switch]$Resume, [switch]$Startup)
 
 $ErrorActionPreference = 'Stop'
-$Version   = '1.41.0'
+$Version   = '1.42.0'
 $AppDir    = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root      = Split-Path -Parent $AppDir
 $SlidesDir = Join-Path $Root 'Slides'
@@ -54,7 +54,7 @@ function Write-Whole([string]$file, [string]$text) {
 # Only a real settings object may replace a saved one, never a blank or broken page's leftovers.
 function Read-Object([string]$raw, [string]$needs) {
   $o = $null; try { $o = $raw | ConvertFrom-Json } catch { }
-  if ($o -isnot [Management.Automation.PSCustomObject] -or ($needs -and -not $o.PSObject.Properties[$needs])) { throw 'That was not saved, because part of it was missing. Close Service Dashboard and open it again.' }
+  if ($o -isnot [Management.Automation.PSCustomObject] -or ($needs -and -not $o.PSObject.Properties[$needs])) { throw 'That was not saved, because part of it was missing. Close Edify and open it again.' }
   return $o
 }
 function Test-Whole([string]$file) {
@@ -240,7 +240,7 @@ function Get-DashWindow {
   for ($i = 0; $i -lt 200; $i++) { # front to back
     $h = [Gs.Win]::FindWindowEx([IntPtr]::Zero, $h, 'Chrome_WidgetWin_1', [NullString]::Value); if ($h -eq [IntPtr]::Zero) { break }
     if (-not [Gs.Win]::IsWindowVisible($h)) { continue }; [void][Gs.Win]::GetWindowText($h, $t, 200); $n = $t.ToString()
-    if ('Service Dashboard', 'Hand Outs', 'Signs', 'Mixer', 'Songs', 'DVD only', 'PowerPoint only' -ccontains $n -or $n -cmatch '^(Pamphlet \d|Worship duties )' -or $n.StartsWith([string][char]0x26A0)) { return $h }
+    if ('Edify', 'Service Dashboard' -ccontains $n -or $n -cmatch '^(Stream|Hand Outs|Signs|Mixer|Songs|DVD only|PowerPoint only) - Edify$' -or $n -cmatch '^(Pamphlet \d|Worship duties )' -or $n.StartsWith([string][char]0x26A0)) { return $h }
   }
   return [IntPtr]::Zero
 }
@@ -257,7 +257,7 @@ function Keep-Front {
     $f.seen[[string]$h] = 1
     foreach ($z in $(if ($script:Boot -and $script:Boot.top) { , -1 } else { -1, -2 })) { [void][Gs.Win]::SetWindowPos($d, [IntPtr]$z, 0, 0, 0, 0, 0x13) }
     [void][Gs.Win]::SetForegroundWindow($d)
-  } catch { $script:Front = $null; Write-Log "Keeping the dashboard in front of vMix: $($_.Exception.Message)" }
+  } catch { $script:Front = $null; Write-Log "Keeping Edify in front of vMix: $($_.Exception.Message)" }
 }
 
 # ---------- Opening with Windows ----------
@@ -277,7 +277,7 @@ function Test-Startup { # on, off, or turned off in Windows
 }
 function Set-Startup([bool]$on) {
   if (-not $on) { Clear-Reg $RunKey $RunName; Clear-Reg $RunAsk $RunName; if (Read-Reg $RunKey $RunName) { throw 'Windows did not turn it off. Try again.' }; return }
-  if (-not (Test-Path -LiteralPath $DashExe -PathType Leaf)) { throw 'Service Dashboard.exe is missing. Run the setup file again.' }
+  if (-not (Test-Path -LiteralPath $DashExe -PathType Leaf)) { throw 'Part of Edify is missing. Run the setup file again.' }
   $l = Get-RunLine; if ($l.Length -gt 255) { throw 'Windows cannot open it from a folder with a name this long.' }
   Clear-Reg $RunAsk $RunName; Write-Reg $RunKey $RunName $l; if ([string](Read-Reg $RunKey $RunName) -cne $l) { throw 'Windows did not save that. Try again.' }
 }
@@ -329,7 +329,7 @@ function Update-Boot {
       elseif (Test-VmixOpen) { Watch-Front }
       elseif (-not (Get-VmixExe)) { Set-BootVmix 'missing' 'vMix was not found on this PC.'; $b.step = 'done' }
       else {
-        if (-not $script:Preset) { $b.note = 'vMix opened without a preset, because none has been used with this dashboard yet.' } elseif (-not (Test-Path -LiteralPath $script:Preset -PathType Leaf)) { $b.note = "The vMix preset was not found: $($script:Preset)" }
+        if (-not $script:Preset) { $b.note = 'vMix opened without a preset, because none has been used with Edify yet.' } elseif (-not (Test-Path -LiteralPath $script:Preset -PathType Leaf)) { $b.note = "The vMix preset was not found: $($script:Preset)" }
         try { Open-Vmix } catch { Set-BootVmix 'bad' $_.Exception.Message }
       }
     } elseif ($b.step -eq 'wait') {
@@ -881,7 +881,7 @@ function Complete-YtSignIn($ctx) {
     Save-Yt @{ id = $c.id; secret = $c.secret; refresh = (Protect-Text $t.refresh_token); channel = [string]$ch.snippet.title }
     $script:Yt.status = ''; $script:Yt.why = ''
   } catch { $msg = $_.Exception.Message }
-  Send-Text $ctx 200 'text/html' ('<!DOCTYPE html><meta charset="utf-8"><title>Service Dashboard</title><body style="font:600 24px Segoe UI,sans-serif;background:#13181b;color:#f2f5f6;display:grid;place-items:center;height:90vh;text-align:center"><p>' + [Net.WebUtility]::HtmlEncode($msg) + '</p>')
+  Send-Text $ctx 200 'text/html' ('<!DOCTYPE html><meta charset="utf-8"><title>Edify</title><body style="font:600 24px Segoe UI,sans-serif;background:#081124;color:#f3f6fb;display:grid;place-items:center;height:90vh;text-align:center"><p>' + [Net.WebUtility]::HtmlEncode($msg) + '</p>')
 }
 
 # ---------- Camera on the projector ----------
@@ -1365,7 +1365,7 @@ function Initialize-Updates {
   try {
     if (Test-Path -LiteralPath $UpdateTry) {
       $v = [IO.File]::ReadAllText($UpdateTry, $Utf8).Trim(); Remove-Item -LiteralPath $UpdateTry -Force
-      if ($v -ne $Version) { $script:UpFailed = "Version $v did not install, so this is still version $Version. Try again, or run the setup file by hand."; Write-Log $script:UpFailed } else { Write-Log "Changed to version $v." }
+      if ($v -ne $Version) { $script:UpFailed = "Version $v did not install, so this is still version $Version. Try again, or run the setup file by hand."; Write-Log $script:UpFailed; Rename-Icons 'Service Dashboard' 'Edify' } else { Write-Log "Changed to version $v." }
       Close-OldWindows
     }
     # The signed details of the version before this one come with the program, so going back to it can be checked.
@@ -1408,10 +1408,18 @@ function Get-UpdateState {
   $pc = 0; if ($u.size) { $pc = [Math]::Min(100, [int](100 * $u.got / $u.size)) }
   return @{ version = $Version; state = $u.state; why = $u.why; next = $u.version; notes = $u.notes; percent = $pc; checked = ($u.at -ne [DateTime]::MinValue); quiet = ($u.version -and $u.version -eq $skip); back = [string](Get-Back); failed = $script:UpFailed; err = $u.err; file = [bool]($u.version -and (Test-Path -LiteralPath (Get-SetupFile $u.version))); mb = [Math]::Round($u.size / 1MB) }
 }
+# Before 1.42.0 this was called Service Dashboard. Going back to one of those puts the icons' old name back first,
+# so its setup replaces them instead of adding a second set.
+function Rename-Icons([string]$from, [string]$to) {
+  foreach ($k in 'DesktopDirectory', 'Programs') {
+    try { $d = [Environment]::GetFolderPath($k); if (-not $d) { continue }; if ($k -eq 'Programs') { $d = Join-Path $d 'George Street' }; $a = Join-Path $d "$from.lnk"; if (Test-Path -LiteralPath $a) { Move-Item -LiteralPath $a -Destination (Join-Path $d "$to.lnk") -Force } } catch { Write-Log "Icon: $($_.Exception.Message)" }
+  }
+}
 function Start-Setup([string]$v, [string]$skip) {
   $f = Get-SetupFile $v; [IO.File]::WriteAllText($UpdateTry, $v, $Utf8)
   if ($skip) { [IO.File]::WriteAllText($UpdateSkip, $skip, $Utf8) } elseif (Test-Path -LiteralPath $UpdateSkip) { Remove-Item -LiteralPath $UpdateSkip -Force }
-  try { Open-Setup $f "/S /OPEN /D=$Root" } catch { Remove-Item -LiteralPath $UpdateTry -Force; Write-Log "Update: $($_.Exception.Message)"; throw 'Windows did not let the setup file run. Norton may have stopped it.' }
+  $old = [version]$v -lt [version]'1.42.0'; if ($old) { Rename-Icons 'Edify' 'Service Dashboard' }
+  try { Open-Setup $f "/S /OPEN /D=$Root" } catch { if ($old) { Rename-Icons 'Service Dashboard' 'Edify' }; Remove-Item -LiteralPath $UpdateTry -Force; Write-Log "Update: $($_.Exception.Message)"; throw 'Windows did not let the setup file run. Norton may have stopped it.' }
   $script:Up.state = 'installing'; $script:UpAt = [DateTime]::UtcNow; Write-Log "Changing from version $Version to $v."
 }
 function Open-Setup([string]$file, [string]$line) { [void](Start-Process -FilePath $file -ArgumentList $line -PassThru) }
@@ -1828,7 +1836,7 @@ function Get-StageState {
 }
 function Show-ScreenNumbers { foreach ($s in Get-ScreenList) { Start-StageExe "/number `"$($s.name)`" $($s.n)" | Out-Null } }
 function Start-StageExe([string]$line) {
-  if (-not (Test-Path -LiteralPath $StageExe)) { throw 'Service Dashboard.exe is missing. Run the setup again.' }
+  if (-not (Test-Path -LiteralPath $StageExe)) { throw 'Part of Edify is missing. Run the setup file again.' }
   return Start-Process -FilePath $StageExe -ArgumentList $line -PassThru
 }
 # With more screens connected, PowerPoint can pick the wrong one, so it is told which is the projector.
@@ -2256,7 +2264,7 @@ function Restore-Safe($b) {
       $m.views = @{}; return "$n"
     }
     'dash' {
-      if (-not $a.dash) { throw 'The dashboard is not in that copy.' }
+      if (-not $a.dash) { throw 'Edify is not in that copy.' }
       Test-CanReset # another window would save over it
       $put = @(); foreach ($f in Get-KeptFiles) { if ($SungFile, $ScriptFile -contains $f -and (Test-Whole $f)) { continue } # an old copy never takes songs off the history, or replaces a newer script
         $put += , @((Join-Path $d (Split-Path -Leaf $f)), $f) }
@@ -2270,7 +2278,7 @@ function Restore-Safe($b) {
         $to = Split-Path -Parent $q[1]; if (-not (Test-Path -LiteralPath $to)) { [void](New-Item -ItemType Directory -Path $to) }; Copy-Item -LiteralPath $q[0] -Destination $q[1] -Force
       }
       $script:MixSet = $null; $script:Scr.stamp = ''; Read-ScreenSet; Use-NewPlan
-      return 'The dashboard is back to the way it was.'
+      return 'Edify is back to the way it was.'
     }
   }
   throw 'Choose what to put back.'
@@ -2754,7 +2762,7 @@ function Get-About {
   $yt = Get-YtState; $h = ''; $f = Join-Path $Root 'Version history.txt'; if (Test-Path -LiteralPath $f) { $h = [IO.File]::ReadAllText($f, $Utf8) }
   return @{ version = $Version; pc = @($pc | ForEach-Object { , @($_[0], $_[1]) }); history = $h; problems = @(Get-LogTail)
     apps = @(@('vMix', $vm), @('PowerPoint', $pp), @('Microsoft Edge', (Get-Fact { Get-AppVersion 'msedge.exe' })), @('PowerShell', [string]$PSVersionTable.PSVersion))
-    security = @(@('Macros in songs and sermons', 'Always off'), @('Who can control this', 'Only the Service Dashboard window'), @('Program folder', (Get-FolderSafety)), @('YouTube sign-in', $(if ($yt.connected) { 'Stored encrypted' } else { 'None stored' })), @('vMix from other PCs', 'Set a password in vMix, Settings, Web Controller'))
+    security = @(@('Macros in songs and sermons', 'Always off'), @('Who can control this', 'Only the Edify window'), @('Program folder', (Get-FolderSafety)), @('YouTube sign-in', $(if ($yt.connected) { 'Stored encrypted' } else { 'None stored' })), @('vMix from other PCs', 'Set a password in vMix, Settings, Web Controller'))
     config = @(@('Program folder', $Root), @('Songs folder', ('{0} ({1:N0} files)' -f $script:SongsDir, $script:SongList.Count)), @('vMix address', "$($script:VmixHost):$($script:VmixPort)"), @('Yamaha TF1', $mx), @('YouTube channel', $(if ($yt.connected) { $yt.channel } else { 'Not connected' }))) }
 }
 
@@ -2905,7 +2913,7 @@ function Send-ToBin([string]$Path) {
 }
 function Test-CanReset {
   [void](Test-Quiet)
-  if (@($script:Pages.Values | Where-Object { ([DateTime]::UtcNow - $_.at).TotalSeconds -lt 90 }).Count -gt 1) { throw 'Service Dashboard is open in another window. Close that window first.' }
+  if (@($script:Pages.Values | Where-Object { ([DateTime]::UtcNow - $_.at).TotalSeconds -lt 90 }).Count -gt 1) { throw 'Edify is open in another window. Close that window first.' }
 }
 function Use-NewPlan {
   $script:VmixHost = '127.0.0.1'; $script:VmixPort = 8088; $script:VmixDownUntil = [DateTime]::MinValue
@@ -2993,8 +3001,8 @@ function Invoke-Route($ctx) {
     }
   }
   if (-not (Test-Key $req)) {
-    if ($path -like '/api/*') { Send-Json $ctx @{ error = 'Open Service Dashboard again from the desktop icon.' } 403; return }
-    Send-Text $ctx 403 'text/html' '<!DOCTYPE html><meta charset="utf-8"><title>Service Dashboard</title><body style="font:600 24px Segoe UI,sans-serif;background:#13181b;color:#f2f5f6;display:grid;place-items:center;height:90vh;text-align:center"><p>Open Service Dashboard from its desktop icon.</p>'
+    if ($path -like '/api/*') { Send-Json $ctx @{ error = 'Open Edify again from the desktop icon.' } 403; return }
+    Send-Text $ctx 403 'text/html' '<!DOCTYPE html><meta charset="utf-8"><title>Edify</title><body style="font:600 24px Segoe UI,sans-serif;background:#081124;color:#f3f6fb;display:grid;place-items:center;height:90vh;text-align:center"><p>Open Edify from its desktop icon.</p>'
     return
   }
   if ($isPost -and $req.Headers['X-Dashboard'] -ne '1') { Send-Json $ctx @{ error = 'Not allowed.' } 403; return }
@@ -3177,17 +3185,17 @@ try { $listener.TimeoutManager.HeaderWait = [TimeSpan]::FromSeconds(10) } catch 
 try { $listener.Start() }
 catch {
   Join-Running $true
-  Write-Host "Service Dashboard could not start: $($_.Exception.Message)"
+  Write-Host "Edify could not start: $($_.Exception.Message)"
   exit 1
 }
 [IO.File]::WriteAllText($KeyFile, $script:Key, $Utf8)
 Write-Host ''
-Write-Host "  Service Dashboard $Version - George Street Church of Christ"
-Write-Host "  Built by Blue Ridge Communications"
+Write-Host "  Edify $Version - George Street Church of Christ"
+Write-Host "  by Blue Ridge Communications"
 Write-Host "  Running at $url"
-Write-Host '  Leave this window alone. It closes by itself when you close Service Dashboard.'
+Write-Host '  Leave this window alone. It closes by itself when you close Edify.'
 Write-Host ''
-if ($Resume) { Write-Log 'Service Dashboard stopped by itself and was started again.'; Read-Run; $script:ResumeBy = [DateTime]::UtcNow.AddSeconds(90) }
+if ($Resume) { Write-Log 'Edify stopped by itself and was started again.'; Read-Run; $script:ResumeBy = [DateTime]::UtcNow.AddSeconds(90) }
 elseif (-not $NoBrowser) {
   Initialize-Updates; Repair-Startup; Open-Dashboard ($url + 'open?t=' + (New-Ticket)); Watch-Front
   if ($Startup) { Start-Boot }

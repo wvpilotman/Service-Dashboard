@@ -4,22 +4,23 @@ Unicode true
 !include FileFunc.nsh
 !define SRC "/home/claude/Church Stream Dashboard"
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\GeorgeStreet"
-Name "Service Dashboard"
-OutFile "/home/claude/Service Dashboard Setup.exe"
+Name "Edify"
+OutFile "/home/claude/Edify Setup.exe"
 InstallDir "$PROFILE\George Street"
 InstallDirRegKey HKCU "Software\Blue Ridge Communications\George Street" "Folder"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 ManifestDPIAware true
-BrandingText "Built by Blue Ridge Communications"
-VIProductVersion 1.41.0.0
-VIAddVersionKey ProductName "Service Dashboard"
+BrandingText "Edify by Blue Ridge Communications"
+VIProductVersion 1.42.0.0
+VIAddVersionKey ProductName "Edify"
 VIAddVersionKey CompanyName "Blue Ridge Communications LLC"
 VIAddVersionKey LegalCopyright "Blue Ridge Communications LLC"
-VIAddVersionKey FileDescription "Service Dashboard Setup"
-VIAddVersionKey FileVersion "1.41.0.0"
-!define MUI_ICON george.ico
-!define MUI_UNICON george.ico
+VIAddVersionKey FileDescription "Edify Setup"
+VIAddVersionKey Comments "Edify by Blue Ridge Communications"
+VIAddVersionKey FileVersion "1.42.0.0"
+!define MUI_ICON edify.ico
+!define MUI_UNICON edify.ico
 !define MUI_WELCOMEFINISHPAGE_BITMAP side.bmp
 !define MUI_UNWELCOMEFINISHPAGE_BITMAP side.bmp
 !define MUI_HEADERIMAGE
@@ -30,15 +31,15 @@ Var Mutex
 Var Bad
 Var What
 Var Done
-!define MUI_WELCOMEPAGE_TITLE "Service Dashboard 1.41.0"
-!define MUI_WELCOMEPAGE_TEXT "$What$\r$\n$\r$\nDo this when no service is running.$\r$\n$\r$\nBuilt by Blue Ridge Communications"
+!define MUI_WELCOMEPAGE_TITLE "Edify 1.42.0"
+!define MUI_WELCOMEPAGE_TEXT "$What$\r$\n$\r$\nDo this when no service is running.$\r$\n$\r$\nEdify by Blue Ridge Communications"
 !insertmacro MUI_PAGE_WELCOME
 ; No folder page: the Windows user's own folder is the one place other accounts cannot change.
 !insertmacro MUI_PAGE_INSTFILES
-!define MUI_FINISHPAGE_TITLE "Service Dashboard is $Done"
-!define MUI_FINISHPAGE_TEXT "Open it any time with the Service Dashboard icon on the desktop."
+!define MUI_FINISHPAGE_TITLE "Edify is $Done"
+!define MUI_FINISHPAGE_TEXT "Open it any time with the Edify icon on the desktop."
 !define MUI_FINISHPAGE_RUN "$INSTDIR\Service Dashboard.exe"
-!define MUI_FINISHPAGE_RUN_TEXT "Open Service Dashboard now"
+!define MUI_FINISHPAGE_RUN_TEXT "Open Edify now"
 !define MUI_FINISHPAGE_SHOWREADME "$INSTDIR\READ ME FIRST.txt"
 !define MUI_FINISHPAGE_SHOWREADME_TEXT "Show the setup steps"
 !define MUI_FINISHPAGE_SHOWREADME_NOTCHECKED
@@ -57,11 +58,11 @@ Var Done
       MessageBox MB_OK|MB_ICONSTOP "The church is live right now, so nothing was changed. End the stream, then run this again." /SD IDOK
       Abort
     ${EndIf}
-    MessageBox MB_OKCANCEL|MB_ICONEXCLAMATION "Service Dashboard is open. Setup needs to close it.$\r$\n$\r$\nIf a service is running, press Cancel and do this later." /SD IDOK IDOK +2
+    MessageBox MB_OKCANCEL|MB_ICONEXCLAMATION "Edify is open. Setup needs to close it.$\r$\n$\r$\nIf a service is running, press Cancel and do this later." /SD IDOK IDOK +2
     Abort
     ExecWait '"$PLUGINSDIR\gs.exe" /stop "$INSTDIR"' $0
     ${If} $0 <> 0
-      MessageBox MB_OK|MB_ICONSTOP "Service Dashboard did not close. Close its black window, then run this again." /SD IDOK
+      MessageBox MB_OK|MB_ICONSTOP "Edify did not close. Close its black window, then run this again." /SD IDOK
       Abort
     ${EndIf}
   ${Else}
@@ -98,14 +99,14 @@ Function .onInit
   Pop $0
   StrCpy $Mutex $1
   ${If} $0 = 183
-    MessageBox MB_OK|MB_ICONEXCLAMATION "Service Dashboard is already being installed or updated. Give it a minute." /SD IDOK
+    MessageBox MB_OK|MB_ICONEXCLAMATION "Edify is already being installed or updated. Give it a minute." /SD IDOK
     Abort
   ${EndIf}
-  StrCpy $What "This installs Service Dashboard for George Street Church of Christ. Stream, the app that runs the service, is included."
+  StrCpy $What "This installs Edify for George Street Church of Christ. Stream, the app that runs the service, is included."
   StrCpy $Done "installed"
   ReadRegStr $Old HKCU "${KEY}" "DisplayVersion"
   ${If} $Old != ""
-    StrCpy $What "This updates version $Old and adds what is new.$\r$\n$\r$\nNothing is reset. Your service plans, settings, slides, songs, pamphlets, signs and YouTube sign-in all stay."
+    StrCpy $What "This updates version $Old to Edify 1.42.0. Edify is the new name of Service Dashboard.$\r$\n$\r$\nNothing is reset. Your service plans, settings, slides, songs, pamphlets, signs and YouTube sign-in all stay."
     StrCpy $Done "updated"
   ${EndIf}
 FunctionEnd
@@ -151,13 +152,13 @@ Section
   ${EndIf}
   ; this setup file is kept, so the app can go back to this version later
   CreateDirectory "$INSTDIR\Updates"
-  ${If} $EXEPATH != "$INSTDIR\Updates\Service Dashboard Setup 1.41.0.exe"
-    CopyFiles /SILENT "$EXEPATH" "$INSTDIR\Updates\Service Dashboard Setup 1.41.0.exe"
+  ${If} $EXEPATH != "$INSTDIR\Updates\Service Dashboard Setup 1.42.0.exe"
+    CopyFiles /SILENT "$EXEPATH" "$INSTDIR\Updates\Service Dashboard Setup 1.42.0.exe"
   ${EndIf}
   ; if the power goes out from here on, the program finds this and offers to finish the job
   CreateDirectory "$INSTDIR\app"
   FileOpen $1 "$INSTDIR\app\updating.txt" w
-  FileWriteUTF16LE $1 "$INSTDIR\Updates\Service Dashboard Setup 1.41.0.exe"
+  FileWriteUTF16LE $1 "$INSTDIR\Updates\Service Dashboard Setup 1.42.0.exe"
   FileClose $1
   StrCpy $Bad 0
   ClearErrors
@@ -217,26 +218,32 @@ Section
   Delete "$INSTDIR\George Street.exe"
   Delete "$DESKTOP\George Street.lnk"
   Delete "$SMPROGRAMS\George Street\George Street.lnk"
-  CreateShortcut "$DESKTOP\Service Dashboard.lnk" "$INSTDIR\Service Dashboard.exe"
+  ; then Service Dashboard, until 1.42.0. The program file keeps that name inside, so startup, taskbar pins and older versions still find it
+  Delete "$DESKTOP\Service Dashboard.lnk"
+  Delete "$SMPROGRAMS\George Street\Service Dashboard.lnk"
+  CreateShortcut "$DESKTOP\Edify.lnk" "$INSTDIR\Service Dashboard.exe" "" "$INSTDIR\Service Dashboard.exe" 0 SW_SHOWNORMAL "" "Edify by Blue Ridge Communications"
   CreateDirectory "$SMPROGRAMS\George Street"
-  CreateShortcut "$SMPROGRAMS\George Street\Service Dashboard.lnk" "$INSTDIR\Service Dashboard.exe"
+  CreateShortcut "$SMPROGRAMS\George Street\Edify.lnk" "$INSTDIR\Service Dashboard.exe" "" "$INSTDIR\Service Dashboard.exe" 0 SW_SHOWNORMAL "" "Edify by Blue Ridge Communications"
   CreateShortcut "$SMPROGRAMS\George Street\George Street folder.lnk" "$INSTDIR"
   CreateShortcut "$SMPROGRAMS\George Street\Desk sheet.lnk" "$INSTDIR\Desk sheet.pdf"
   CreateShortcut "$SMPROGRAMS\George Street\Feedback form.lnk" "$INSTDIR\Feedback form.pdf"
   WriteRegStr HKCU "Software\Blue Ridge Communications\George Street" "Folder" "$INSTDIR"
-  WriteRegStr HKCU "${KEY}" "DisplayName" "Service Dashboard"
-  WriteRegStr HKCU "${KEY}" "DisplayVersion" "1.41.0"
+  WriteRegStr HKCU "${KEY}" "DisplayName" "Edify"
+  WriteRegStr HKCU "${KEY}" "DisplayVersion" "1.42.0"
   WriteRegStr HKCU "${KEY}" "Publisher" "Blue Ridge Communications LLC"
+  WriteRegStr HKCU "${KEY}" "Comments" "Edify by Blue Ridge Communications"
+  WriteRegStr HKCU "${KEY}" "URLInfoAbout" "https://blueridgecom.com"
   WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\Service Dashboard.exe"
   WriteRegStr HKCU "${KEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
   WriteRegDWORD HKCU "${KEY}" "NoModify" 1
   WriteRegDWORD HKCU "${KEY}" "NoRepair" 1
+  System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)' ; the new icon shows right away
   ${If} $Bad = 0
     Delete "$INSTDIR\app\updating.txt"
   ${Else}
     SetErrorLevel 3
-    MessageBox MB_OK|MB_ICONSTOP "Some files could not be replaced. Restart the PC, then open Service Dashboard and let it finish." /SD IDOK
+    MessageBox MB_OK|MB_ICONSTOP "Some files could not be replaced. Restart the PC, then open Edify and let it finish." /SD IDOK
   ${EndIf}
   !insertmacro LETGO
 SectionEnd
@@ -281,6 +288,8 @@ Section Uninstall
   RMDir "$INSTDIR\Songs"
   RMDir "$INSTDIR\Apps"
   RMDir "$INSTDIR"
+  Delete "$DESKTOP\Edify.lnk"
+  Delete "$SMPROGRAMS\George Street\Edify.lnk"
   Delete "$DESKTOP\Service Dashboard.lnk"
   Delete "$SMPROGRAMS\George Street\Service Dashboard.lnk"
   Delete "$SMPROGRAMS\George Street\George Street folder.lnk"

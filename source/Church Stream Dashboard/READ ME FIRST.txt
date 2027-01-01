@@ -1,25 +1,27 @@
 GEORGE STREET CHURCH OF CHRIST
-SERVICE DASHBOARD
-Version 1.41.0
-Built by Blue Ridge Communications
+EDIFY
+Version 1.42.0
+by Blue Ridge Communications
+
+Edify is the new name of Service Dashboard. Nothing you saved has changed.
 
 This is the short version. The full manual has every step and picture, and the desk sheet
 has a whole service on one page. Both are at
 github.com/wvpilotman/Service-Dashboard, in the docs folder.
 
 SET UP ONCE (on the streaming PC, not during a service)
- 1. Run "Service Dashboard Setup.exe". It installs for the Windows account you are signed in
+ 1. Run "Edify Setup.exe". It installs for the Windows account you are signed in
     to, so use the one that runs services. Windows may say it does not recognize the file,
     because it is new and not signed. Choose More info, then Run anyway, only if you got the
     file from Blue Ridge Communications.
  2. In vMix, open Settings > Web Controller and turn it on. Leave the port at 8088.
- 3. Open Service Dashboard from the desktop and click Stream. System setup starts by itself
+ 3. Open Edify from the desktop and click Stream. System setup starts by itself
     and asks about the screens, the songs folder, the cameras and the mixer.
  4. For DVDs, install VLC once from videolan.org and open it one time.
  5. Run a whole service in Test mode with nobody watching before relying on it.
 
 EVERY SERVICE
- 1. Turn on the projector, hall TV and mixer. Open vMix, then Service Dashboard.
+ 1. Turn on the projector, hall TV and mixer. Open vMix, then Edify.
  2. Click Stream, press Set it up, and answer the questions.
  3. About 20 minutes before, press Check everything.
  4. Press the big button at the bottom for each new part. The first part after the welcome
@@ -35,7 +37,7 @@ WHAT IS STREAMED
 IF SOMETHING GOES WRONG
   - Read the red or yellow bar and press its button.
   - Picture or sound fails: press Technical difficulties. Press it again when it is fixed.
-  - The dashboard freezes: close it and open it again. The live stream keeps going.
+  - Edify freezes: close it and open it again. The live stream keeps going.
   - Stream will not work at all: use PowerPoint only on the home screen.
 
 UPDATES

@@ -1,4 +1,4 @@
-// Service Dashboard.exe - starts the local helper, which opens the home screen.
+// Service Dashboard.exe (shown to people as Edify) - starts the local helper, which opens the home screen.
 //   (nothing)   start, or reopen the window if it is already running; stays to restart the helper if it crashes
 //   /startup    the same, right after signing in to Windows: full screen, with vMix behind it
 //   /running    exit 0 if it is running, 1 if not
@@ -30,15 +30,15 @@ static int ask(const wchar_t *verb, const wchar_t *path) {
   if (r) WinHttpCloseHandle(r); if (c) WinHttpCloseHandle(c); if (s) WinHttpCloseHandle(s);
   return code;
 }
-static int fail(const wchar_t *m) { MessageBoxW(NULL, m, L"Service Dashboard", MB_OK | MB_ICONWARNING); return 1; }
+static int fail(const wchar_t *m) { MessageBoxW(NULL, m, L"Edify", MB_OK | MB_ICONWARNING); return 1; }
 // An update that was cut short, by a power cut for example, leaves a note naming its setup file. It is run again from there.
 static int repair(const wchar_t *dir) {
   wchar_t f[MAX_PATH + 32], p[600], cmd[1400]; DWORD n = 0; STARTUPINFOW si = { sizeof si }; PROCESS_INFORMATION pi;
   swprintf(f, MAX_PATH + 32, L"%ls\\app\\updating.txt", dir);
   HANDLE h = CreateFileW(f, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL); if (h == INVALID_HANDLE_VALUE) return 0;
   if (!ReadFile(h, p, sizeof p - 2, &n, NULL)) n = 0; CloseHandle(h); p[n / 2] = 0;
-  if (GetFileAttributesW(p) == INVALID_FILE_ATTRIBUTES) { fail(L"The last update did not finish. Run the Service Dashboard setup file again."); return 0; }
-  if (MessageBoxW(NULL, L"The last update did not finish.\n\nPress OK to finish it now. It takes about a minute, and nothing you saved is lost.", L"Service Dashboard", MB_OKCANCEL | MB_ICONWARNING) != IDOK) return 0;
+  if (GetFileAttributesW(p) == INVALID_FILE_ATTRIBUTES) { fail(L"The last update did not finish. Run the Edify setup file again."); return 0; }
+  if (MessageBoxW(NULL, L"The last update did not finish.\n\nPress OK to finish it now. It takes about a minute, and nothing you saved is lost.", L"Edify", MB_OKCANCEL | MB_ICONWARNING) != IDOK) return 0;
   swprintf(cmd, 1400, L"\"%ls\" /S /OPEN /D=%ls", p, dir);
   if (!CreateProcessW(NULL, cmd, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi)) { fail(L"The setup file did not run. Download it again from GitHub."); return 0; }
   CloseHandle(pi.hThread); CloseHandle(pi.hProcess); return 1;
@@ -65,10 +65,10 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE p, PWSTR args, int show) {
   DWORD n = GetModuleFileNameW(NULL, dir, MAX_PATH); if (!n || n >= MAX_PATH) return fail(L"This folder's name is too long. Install to a shorter one.");
   wchar_t *cut = wcsrchr(dir, L'\\'); if (cut) *cut = 0;
   HANDLE busy = OpenMutexW(SYNCHRONIZE, FALSE, L"ServiceDashboardSetup"); // setup is replacing the files right now
-  if (busy) { CloseHandle(busy); return fail(L"An update is being put in place. Give it a minute, then open Service Dashboard again."); }
+  if (busy) { CloseHandle(busy); return fail(L"An update is being put in place. Give it a minute, then open Edify again."); }
   if (repair(dir)) return 0;
   swprintf(script, MAX_PATH + 32, L"%ls\\app\\server.ps1", dir);
-  if (GetFileAttributesW(script) == INVALID_FILE_ATTRIBUTES) return fail(L"Part of the software is missing. Run the Service Dashboard setup again.");
+  if (GetFileAttributesW(script) == INVALID_FILE_ATTRIBUTES) return fail(L"Part of the software is missing. Run the Edify setup file again.");
   GetSystemDirectoryW(sys, MAX_PATH);
   // Only one starts the helper, and keeps this until it closes. Any other waits until that one is up, then only brings its window forward.
   HANDLE one = CreateMutexW(NULL, TRUE, L"ServiceDashboardOpen"); int second = GetLastError() == ERROR_ALREADY_EXISTS;
@@ -78,7 +78,7 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE p, PWSTR args, int show) {
   for (int again = 0;; again++) {
     swprintf(cmd, 1400, L"\"%ls\\WindowsPowerShell\\v1.0\\powershell.exe\" -NoProfile -ExecutionPolicy Bypass -STA -File \"%ls\"%ls", sys, script, again ? L" -Resume" : wcsstr(args, L"/startup") ? L" -Startup" : L"");
     STARTUPINFOW si = { sizeof si }; PROCESS_INFORMATION pi; DWORD code = 0, began = GetTickCount();
-    wchar_t title[] = L"Service Dashboard helper"; si.lpTitle = title; si.dwFlags = STARTF_USESHOWWINDOW; si.wShowWindow = SW_SHOWMINNOACTIVE;
+    wchar_t title[] = L"Edify helper"; si.lpTitle = title; si.dwFlags = STARTF_USESHOWWINDOW; si.wShowWindow = SW_SHOWMINNOACTIVE;
     if (!CreateProcessW(NULL, cmd, NULL, NULL, FALSE, CREATE_NEW_CONSOLE, NULL, dir, &si, &pi)) return fail(L"Windows could not start the software. Restart the PC and try again.");
     WaitForSingleObject(pi.hProcess, INFINITE); GetExitCodeProcess(pi.hProcess, &code);
     CloseHandle(pi.hThread); CloseHandle(pi.hProcess);

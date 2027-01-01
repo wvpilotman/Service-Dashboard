@@ -1,5 +1,14 @@
-SERVICE DASHBOARD - VERSION HISTORY
-Built by Blue Ridge Communications
+EDIFY - VERSION HISTORY
+by Blue Ridge Communications
+Called Service Dashboard before version 1.42.0
+
+VERSION 1.42.0 - January 1, 2027
+- Service Dashboard is now called Edify, by Blue Ridge Communications. It works the same way,
+  and your plans, songs, papers, settings and YouTube sign-in are all still here.
+- The icon on the desktop is now called Edify. The old one is replaced, not added to.
+- New colors and the Edify logo on the home screen, beside the George Street logo.
+- Slides, the stream, signs, pamphlets and schedules look the same as before.
+- About Edify, in Settings, has the version, who to call, and the licenses.
 
 VERSION 1.41.0 - December 31, 2026
   - Launch at Windows startup, in Settings. After someone signs in to Windows, the dashboard opens
