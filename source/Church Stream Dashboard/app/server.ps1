@@ -4,7 +4,7 @@
 param([int]$Port = 8770, [switch]$NoBrowser, [switch]$Resume, [switch]$Startup)
 
 $ErrorActionPreference = 'Stop'
-$Version   = '1.42.0'
+$Version   = '1.42.1'
 $AppDir    = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root      = Split-Path -Parent $AppDir
 $SlidesDir = Join-Path $Root 'Slides'
