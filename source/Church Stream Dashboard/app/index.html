@@ -628,7 +628,7 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
   <details class="sec" name="sec"><summary>Stream Deck</summary><div><p class="soft">For each button, add a Website action in the Stream Deck app, paste its link, and turn on the background request option. Button pictures are in the Stream Deck buttons folder. Keep this dashboard open and visible.</p>
     <ul class="flist" id="o-deck"></ul></div></details>
   <details class="sec" name="sec"><summary>Keyboard</summary><div><p class="soft">Space, right arrow or Page Down: next slide. Left arrow or Page Up: back. N: next part. B: blank the projector.</p></div></details>
-  <div class="foot"><span id="ver">Version 1.42.1</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
+  <div class="foot"><span id="ver">Version 1.42.2</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
 </form></dialog>
 <dialog id="ckdlg" aria-labelledby="ck-h"><h2 id="ck-h"></h2><ul class="ytests" id="ck-l"></ul><div id="ck-cams"></div><div class="foot"><button id="ck-fix">Fix what it can</button><button id="ck-again">Check again</button><button class="key" id="ck-done">Done</button></div></dialog>
 <dialog id="testdlg" aria-labelledby="test-h"><h2 id="test-h">Start test mode?</h2><p>Everything works the same as a real service, on the real screens. <b>Nothing is streamed or recorded.</b></p><p class="soft">When you end the test, the service order starts over. It also ends if you close Edify, or after three hours.</p><p id="test-err" role="alert" class="missing"></p><div class="foot"><button id="test-no">Cancel</button><button class="key" id="test-yes">Start test mode</button></div></dialog>
@@ -818,7 +818,8 @@ async function reopenSermon() { // on the day, before the service
 async function openSermon(name) { if (await slide('open', name)) { choosing = true; await new Promise(ok => setTimeout(ok, 50)); await pollP(); } }
 const pollP = once('p', async () => { try { ppt = await call('GET', '/api/ppt'); pptErr = ''; if (DASHBOARD_LIVE) sawTest(!!ppt.test); if (ppt.show && !ppt.song) msgSlide = ppt.slide; keepSermon(); } catch (e) { pptErr = e.message; } drawSlides(); drawLooks(); drawOrder(); drawTop(); tellTv(); if ($('overdlg').open) drawOver(); if (dvdOpen && !dvdOn() || plan.dvd && cue < 0) pollDisc(); });
 const pollM = once('m', async () => { try { mix = await call('GET', '/api/mixer'); mixErr = ''; } catch (e) { mixErr = e.message; } drawMics(); drawMics2(); drawRooms(); if (sy?.step === 'sound') drawRoomForms(); });
-async function loadSongs() { try { files = { ...files, ...await call('GET', '/api/songs') }; refreshBook(); } catch {} }
+let songsT; // asked again until it comes
+async function loadSongs() { clearTimeout(songsT); try { const r = await call('GET', '/api/songs'); files = { ...files, ...r }; refreshBook(); } catch { clearTimeout(songsT); songsT = setTimeout(loadSongs, 4000); } }
 // Songs chosen by number follow the folder, but a folder that is missing for now does not turn them into titles. One that was only a title gets its slides once they are ready.
 function refreshBook() {
   if (!planLoaded || !files.book.length || files.gone) return; let n = 0; const fix = c => { if (!isSong(c) || !c.book) return; const l = files.book.filter(b => String(b.n) === c.num), b = l.find(b => b.f === c.file) || l[0]; if (!b) return; if (b.f !== c.file) { c.file = b.f; n++; } };
@@ -832,7 +833,7 @@ function bookHits(text, max) {
   return files.book.map((b, i) => ({ b, i, s: score(b) })).filter(x => x.s < 9).sort((x, y) => x.s - y.s || (m ? x.b.n - y.b.n : x.b.t.localeCompare(y.b.t))).slice(0, max);
 }
 const noNumber = text => { const m = text.trim().match(/^#?0*(\d{1,4})$/); return m && files.book.length && !files.book.some(b => b.n === +m[1]) ? `Number ${m[1]} is not in the song list. It is usually a medley page or a scripture reading.` : ''; };
-async function loadFiles() { try { files = { ...files, ...await call('GET', '/api/files') }; drawFiles(); } catch {} }
+async function loadFiles() { try { const r = await call('GET', '/api/files'); files = { ...files, ...r }; drawFiles(); } catch {} }
 
 /* ---------- drawing ---------- */
 const byTitle = t => t ? vm?.inputs.find(i => i.title === t) : null;

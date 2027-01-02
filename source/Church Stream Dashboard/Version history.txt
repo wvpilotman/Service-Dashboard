@@ -2,6 +2,10 @@ EDIFY - VERSION HISTORY
 by Blue Ridge Communications
 Called Service Dashboard before version 1.42.0
 
+VERSION 1.42.2 - January 1, 2027
+- Fixed: once in a while Stream opened with no songs to search, until it was closed and opened again.
+- If the song list does not load, Stream now keeps asking until it does.
+
 VERSION 1.42.1 - January 1, 2027
 - The Edify logo is larger on the home screen, and the George Street logo beside it is smaller.
 

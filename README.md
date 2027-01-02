@@ -20,4 +20,4 @@ Edify was called Service Dashboard before version 1.42.0. This page keeps the ol
 | source | The program's files |
 | build-tools | What the installer and pages are built from |
 
-Version 1.42.1. What changed is in `source/Church Stream Dashboard/Version history.txt`.
+Version 1.42.2. What changed is in `source/Church Stream Dashboard/Version history.txt`.

@@ -1,6 +1,6 @@
 GEORGE STREET CHURCH OF CHRIST
 EDIFY
-Version 1.42.1
+Version 1.42.2
 by Blue Ridge Communications
 
 Edify is the new name of Service Dashboard. Nothing you saved has changed.
