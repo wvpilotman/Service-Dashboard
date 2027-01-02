@@ -2,6 +2,14 @@ EDIFY - VERSION HISTORY
 by Blue Ridge Communications
 Called Service Dashboard before version 1.42.0
 
+VERSION 1.43.0 - January 2, 2027
+- New: Edify checks everything by itself half an hour before Bible study, Sunday evening and Wednesday.
+  The home screen says Ready, or lists what to fix. It looks again until it is all fixed.
+- New: the check looks at what that service needs too: that it is set up, that the sermon is added,
+  and that the cameras have a picture. Check now, on the home screen, runs it any time.
+- New: if someone is not here, press Out beside the name, in Stream under Names or in Hand Outs. It shows
+  who can fill in and when they last did it. Press a name, and the slides and the schedule change.
+
 VERSION 1.42.2 - January 1, 2027
 - Fixed: once in a while Stream opened with no songs to search, until it was closed and opened again.
 - If the song list does not load, Stream now keeps asking until it does.

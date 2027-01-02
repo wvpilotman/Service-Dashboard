@@ -479,7 +479,7 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
 .lead2{color:var(--soft);margin:0 0 14px;max-width:66ch}#sc-msg{color:var(--blue);margin:0;min-height:1.45em}#sc-map{position:relative;max-width:760px;margin:4px 0 16px}#sc-map>div{position:absolute;padding:4px}#sc-map i{display:grid;place-content:center;justify-items:center;height:100%;background:var(--raise);border:2px solid var(--line);border-radius:10px;font-style:normal;text-align:center;overflow:hidden}#sc-map b{font:600 34px/1.1 var(--num)}#sc-map span{font-size:14px;color:var(--soft);line-height:1.2}#sc-rows{margin-top:14px}.srow select{min-width:220px;width:auto}
 .srow{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-top:1px solid var(--rule);flex-wrap:wrap}.srow p{margin:2px 0 0;color:var(--soft);font-size:15px}#p-screens{max-width:860px}#p-screens h3{font:600 20px var(--num);margin:0 0 6px}#p-screens .check{min-height:46px}#p-screens .row{display:flex;gap:10px;flex-wrap:wrap}
 @media(max-width:620px){.srow select{width:100%}#sc-map span{display:none}}
-#wz-find{display:grid;gap:8px}.words{grid-column:1/-1}#serving .words{grid-template-columns:minmax(120px,190px) 1fr;align-items:start}.wsrc{grid-column:1/-1;display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap;font-size:15px;color:var(--soft)}.wsrc:empty{display:none}.wsrc select{min-height:44px;width:auto;max-width:100%}#testbar{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:8px 18px;color:#1c1500;background:repeating-linear-gradient(135deg,#f2c14e 0 26px,#e8b23a 26px 52px);flex:none}#testbar[hidden]{display:none}#testbar b{font:600 18px var(--num);letter-spacing:.03em}#testbar span{flex:1;min-width:200px}#testbar button{background:#1c1500;color:#fff;border:0;font-weight:600}#testdlg,#redlg{width:min(560px,calc(100vw - 24px));padding:24px 26px}#testdlg h2,#redlg h2{font-size:26px;margin:0 0 8px}#testdlg p,#redlg p{margin:0 0 12px}
+.wr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:end;min-width:0}.outb{min-height:46px;padding:6px 14px}.sub{grid-column:1/-1}.sub p{margin:8px 0 6px!important;font-size:15px}.sub>div{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:8px}.sub button{min-height:48px;padding:5px 14px;text-align:left}.sub b{color:inherit!important;margin:0!important}.sub button b{display:block}.sub button span{font-size:13px;color:var(--soft)}#wz-find{display:grid;gap:8px}.words{grid-column:1/-1}#serving .words{grid-template-columns:minmax(120px,190px) 1fr;align-items:start}.wsrc{grid-column:1/-1;display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap;font-size:15px;color:var(--soft)}.wsrc:empty{display:none}.wsrc select{min-height:44px;width:auto;max-width:100%}#testbar{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:8px 18px;color:#1c1500;background:repeating-linear-gradient(135deg,#f2c14e 0 26px,#e8b23a 26px 52px);flex:none}#testbar[hidden]{display:none}#testbar b{font:600 18px var(--num);letter-spacing:.03em}#testbar span{flex:1;min-width:200px}#testbar button{background:#1c1500;color:#fff;border:0;font-weight:600}#testdlg,#redlg{width:min(560px,calc(100vw - 24px));padding:24px 26px}#testdlg h2,#redlg h2{font-size:26px;margin:0 0 8px}#testdlg p,#redlg p{margin:0 0 12px}
 .scnew{background:#3a2c08;border:1px solid #8a6a17;border-radius:10px;padding:10px 14px;margin:14px 0;color:#ffe2a0}#sc-tv{margin-top:26px}#sc-tvl{display:grid;gap:10px}#sc-tvl label{display:grid;grid-template-columns:24px 1fr;gap:2px 12px;align-items:center;font-size:17px;cursor:pointer}#sc-tvl input{width:22px;height:22px}#sc-tvl small{grid-column:2;color:var(--soft);font-size:14px}
 #saydlg{width:min(560px,calc(100vw - 24px));padding:24px 26px}#saydlg h2{font-size:26px;margin:0 0 6px}#saydlg p{margin:0 0 14px}#say-l{display:grid;grid-template-columns:1fr 1fr;gap:10px}#say-l button{min-height:60px;font-size:17px}#say-form{display:flex;gap:10px;padding:0;margin:14px 0}#say-form input{flex:1;min-width:0;min-height:50px;font-size:17px}
 #whodlg{width:min(620px,calc(100vw - 24px));padding:24px 26px}#whodlg h2{font-size:26px;margin:0 0 6px}#whodlg p{margin:0 0 14px}#who-form{padding:0;display:block}#who-l{display:grid;gap:8px}#who-l label{display:grid;grid-template-columns:minmax(130px,200px) 1fr;gap:12px;align-items:center;font-size:16px}#who-l input,#who-l select{min-height:46px;width:100%}#who-l b{color:var(--blue);margin-left:6px}#whodlg .foot{position:sticky;bottom:-24px;background:var(--panel);padding:12px 0 24px;margin:8px 0 -24px}@media(max-width:480px){#who-l label{grid-template-columns:1fr;gap:4px}}dialog[open]:not(:modal){position:fixed;inset:0;margin:auto;height:fit-content;z-index:40;box-shadow:0 14px 50px #000c}
@@ -628,7 +628,7 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
   <details class="sec" name="sec"><summary>Stream Deck</summary><div><p class="soft">For each button, add a Website action in the Stream Deck app, paste its link, and turn on the background request option. Button pictures are in the Stream Deck buttons folder. Keep this dashboard open and visible.</p>
     <ul class="flist" id="o-deck"></ul></div></details>
   <details class="sec" name="sec"><summary>Keyboard</summary><div><p class="soft">Space, right arrow or Page Down: next slide. Left arrow or Page Up: back. N: next part. B: blank the projector.</p></div></details>
-  <div class="foot"><span id="ver">Version 1.42.2</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
+  <div class="foot"><span id="ver">Version 1.43.0</span><button value="no" formnovalidate>Cancel</button><button class="key" value="yes">Save settings</button></div>
 </form></dialog>
 <dialog id="ckdlg" aria-labelledby="ck-h"><h2 id="ck-h"></h2><ul class="ytests" id="ck-l"></ul><div id="ck-cams"></div><div class="foot"><button id="ck-fix">Fix what it can</button><button id="ck-again">Check again</button><button class="key" id="ck-done">Done</button></div></dialog>
 <dialog id="testdlg" aria-labelledby="test-h"><h2 id="test-h">Start test mode?</h2><p>Everything works the same as a real service, on the real screens. <b>Nothing is streamed or recorded.</b></p><p class="soft">When you end the test, the service order starts over. It also ends if you close Edify, or after three hours.</p><p id="test-err" role="alert" class="missing"></p><div class="foot"><button id="test-no">Cancel</button><button class="key" id="test-yes">Start test mode</button></div></dialog>
@@ -639,7 +639,7 @@ html:not(.simple) .tvhead .row{flex-wrap:wrap}
   <ul id="sung-l"></ul><div class="foot"><button id="sung-no">Close</button></div></dialog>
 <div id="sungprint" hidden></div>
 <dialog id="numdlg" aria-labelledby="num-h"><h2 id="num-h">Find a song</h2><input id="num-q" maxlength="60" placeholder="Number or title" aria-label="Song number or title" autocomplete="off"><ul id="num-l"></ul><div class="foot"><button id="num-no">Close</button></div></dialog>
-<dialog id="whodlg" aria-labelledby="who-h"><h2 id="who-h">Change who is serving</h2><p class="soft">For today only. If the slide with that name is up, it changes too.</p><form id="who-form"><div id="who-l"></div><div class="foot"><button type="button" id="who-no">Cancel</button><button class="key">Save</button></div></form></dialog>
+<dialog id="whodlg" aria-labelledby="who-h"><h2 id="who-h">Change who is serving</h2><p class="soft">For today only. If the slide with that name is up, it changes too. If someone is not here, press Out to see who can fill in.</p><form id="who-form"><div id="who-l"></div><div class="foot"><button type="button" id="who-no">Cancel</button><button class="key">Save</button></div></form></dialog>
 <dialog id="saydlg" aria-labelledby="say-h"><h2 id="say-h">Alert the preacher</h2><p class="soft">Flashes on his TV only. It keeps flashing until you take it down.</p><div id="say-l"></div><form id="say-form"><input id="say-t" maxlength="60" placeholder="Or type your own" aria-label="Your own alert" autocomplete="off"><button class="key">Send</button></form><div class="foot"><button id="say-off" hidden>Take it down</button><button id="say-no">Close</button></div></dialog>
 <dialog id="overdlg" aria-labelledby="over-h"><h2 id="over-h"></h2><ul class="ytests" id="over-l"></ul><p class="soft">Then put the mics in their chargers and turn off the projector.</p><div class="foot"><button data-over="back">Back to the service</button><button data-over="close">Close Edify</button><button class="key" data-over="home">Go to the home screen</button></div></dialog>
 <dialog id="onlydlg" aria-labelledby="only-h"><h2 id="only-h">Stream is open in another window</h2><p>Two at once would get in each other’s way, so only one works at a time.</p><div class="foot"><button class="key" id="only-here">Use this window</button></div></dialog>
@@ -1507,25 +1507,77 @@ function drawPlan() {
 let songAfter = null;
 $('after-part').onchange = e => { songAfter = plan.items[+e.target.value]; };
 $('plan').addEventListener('input', e => { if (e.target.dataset.f === 'text' && $('cardpic')) { plan.items[openPart].text = e.target.value; plan.items[openPart].src = ''; paintPart($('cardpic'), plan.items[openPart]); } });
-function drawServing() { $('serving').innerHTML = servingRows(); }
+function drawServing() { $('serving').innerHTML = servingRows(); drawOuts($('serving')); }
 function servingRows(skip) {
-  const row = (t, id, val, hint = '') => `<label><span>${esc(t)}</span><input list="roster" data-w="${id}" value="${esc(val)}" placeholder="${esc(hint)}"></label>`;
+  const row = (t, id, val, hint = '') => outWrap(id, `<label><span>${esc(t)}</span><input list="roster" data-w="${id}" value="${esc(val)}" placeholder="${esc(hint)}"></label>`);
   $('roster').innerHTML = plan.roster.map(n => `<option value="${esc(n)}">`).join('');
   return row('Song Leader', 'leader', plan.leader) + plan.items.map((c, i) => isSong(c) || c.show === 'welcome' || (skip && c.show === 'message') ? '' : row(c.title, i, c.who || '', c.show === 'message' || GIVE.test(c.title) ? partWho(c) : '') + (/scripture/i.test(c.title) ? `<label><span>Passage</span><input data-note="${i}" value="${esc(c.note)}" placeholder="Such as 1 Timothy 6:15-16"></label><label class="words"><span>Words on the slide</span><textarea data-words="${i}" rows="4" placeholder="Fills in by itself from the passage">${esc(c.text || '')}</textarea></label><div class="wsrc">${wordsFrom(c, i)}</div>` : '')).join('');
 }
 const wordsFrom = (c, i) => c.bad ? `<span role="alert">${esc(c.bad)}</span>` : !c.note?.trim() ? '' : (BIBLES[c.src] ? '' : c.src === 'pam' ? '<span>From the pamphlet.</span>' : c.text ? '<span>Typed in.</span>' : '') + `<select data-bible="1" data-i="${i}" aria-label="Bible translation">${BIBLES[c.src] ? '' : '<option value="">Use a translation\u2026</option>'}${Object.entries(BIBLES).map(([k, t]) => `<option value="${k}" ${k === c.src ? 'selected' : ''}>${t}${MODERN.includes(k) ? ' (modern)' : ''}</option>`).join('')}</select>` + '<span>For the NKJV, NIV or ESV, paste the words above.</span>';
-const redrawServe = () => { if ($('wz-body').querySelector('.zserve')) $('wz-body').querySelector('.zserve').innerHTML = servingRows(true); drawServing(); };
+const redrawServe = () => { if ($('wz-body').querySelector('.zserve')) $('wz-body').querySelector('.zserve').innerHTML = servingRows(true); drawOuts($('wz-body')); drawServing(); };
 async function wordsFor(c, ver) { const bad = await findWords(c, ver); if (bad) c.bad = bad; else delete c.bad; redrawServe(); delete c.bad; drawPlan(); savePlan(); }
 const onServe = e => {
   if (e.target.dataset.bible) return pickBible(e.target);
   const d = e.target.dataset, val = e.target.value.trim();
   if (d.words) { const c = plan.items[+d.words]; if (val !== (c.text || '').trim()) { c.text = val; c.src = ''; } drawPlan(); savePlan(); return val ? redrawServe() : wordsFor(c); }
   if (d.note) { const c = plan.items[+d.note]; c.note = val; if (isReading(c)) wordsFor(c); }
+  const was = d.w === 'leader' ? plan.leader : d.w ? plan.items[+d.w].who : ''; if (d.w && val && slotOf(d.w) && isOut(was) && low(was) !== low(val)) swapIn([[slotOf(d.w), was, val]]).catch(notSaved);
   if (d.note); else if (d.w === 'leader') plan.leader = val; else plan.items[+d.w].who = val;
   if (d.w && val && !plan.roster.includes(val)) plan.roster = [...plan.roster, val].sort();
   drawPlan(); drawOrder(); drawNames(); savePlan();
 };
 $('serving').addEventListener('change', onServe);
+/* ---------- someone is out today ---------- */
+// The jobs are the ones in the monthly schedule. Who can do each, and when they last did it, comes from Who can serve in Hand Outs.
+const SLOTS = [[/opening prayer/i, 'open'], [/^communion/i, 'comm'], [/bread/i, 'bread'], [/\bcup\b/i, 'cup'], [/scripture/i, 'read'], [/announcement|closing prayer/i, 'close']], JOBROLE = [[/song/i, 'song'], [/opening/i, 'open'], [/communion/i, 'comm'], [/bread/i, 'bread'], [/\bcup\b/i, 'cup'], [/scripture/i, 'read'], [/announce|closing/i, 'close']];
+const slotOf = id => !/^(am|pm)$/.test(plan.current) ? '' : id === 'leader' ? 'song' : (SLOTS.find(([re]) => re.test(plan.items[+id]?.title || '')) || [])[1] || '', roleSlot = t => (JOBROLE.find(([re]) => re.test(t)) || [])[1], low = t => (t || '').trim().toLowerCase();
+let crew = null, crewJob = null, outNow = new Set(); // outNow: pressed in the Names window, and not saved yet
+const names_ = t => (t || '').split('/').map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
+function loadCrew(fresh) {
+  const day = serviceDate(); if (crewJob) return crewJob; if (crew?.day === day && !fresh && Date.now() - crew.at < 6e5) return Promise.resolve(crew);
+  return crewJob = (async () => {
+    const c = { day, at: Date.now(), can: {}, last: {}, away: new Set(), sched: null }, known = {}, same = n => known[low(n)] ||= n, did = (n, s, d) => { n = same(n); (c.can[n] ||= new Set()).add(s); if (d <= today() && d !== day && d > ((c.last[n] ||= {})[s] || '')) c.last[n][s] = d; };
+    if (!DASHBOARD_LIVE) { const ago = n => { const d = new Date(Date.now() - n * 7 * 864e5); d.setDate(d.getDate() - d.getDay()); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }; ['Sam Wells', 'Adam Foster', 'John Carter', 'Eli Grant', 'Mark Ellis', 'Ben Harris', 'Luke Porter', 'Tom Reed', 'Will Dawson', 'James Hart'].forEach((n, i) => ['song', 'open', 'comm', 'bread', 'cup', 'read', 'close'].forEach((k, j) => { if ((i + j) % 3 !== 1) for (const a of ['am', 'pm']) did(n, `${a}.${k}`, ago(2 + (i * 3 + j * 5) % 11)); })); return crew = c; }
+    const get = u => call('GET', u).catch(() => null), people = (await get('/api/duties/people'))?.people || {}; for (const n of Object.keys(people)) same(n);
+    for (const m of [].concat((await get('/api/duties'))?.list || []).slice(0, 14)) for (const d of (await get('/api/duties?month=' + m))?.days || []) { if (d.date === day) c.sched = d; for (const a of ['am', 'pm']) for (const [k, v] of Object.entries(d[a] || {})) for (const n of names_(v)) did(n, `${a}.${k}`, d.date); }
+    for (const d of [].concat((await get('/api/pamphlets'))?.list || []).filter(x => x < day).slice(0, 26)) for (const x of (await get('/api/pamphlet?date=' + d))?.serve || []) { const k = roleSlot(x.role); if (k) for (const n of names_(x.who)) did(n, 'am.' + k, d); }
+    for (const [n, x] of Object.entries(people)) { if (Array.isArray(x.jobs)) c.can[n] = new Set(x.jobs); for (const [k, d] of Object.entries(x.last || {})) if (d > ((c.last[n] ||= {})[k] || '')) c.last[n][k] = d; if ([].concat(x.away || []).includes(day)) c.away.add(low(n)); }
+    return crew = c;
+  })().catch(() => null).finally(() => { crewJob = null; });
+}
+const isOut = n => !!n && (outNow.has(low(n)) || !!crew && crew.day === serviceDate() && crew.away.has(low(n)));
+const outWrap = (id, html) => slotOf(id) ? `<div class="wr" data-out="${id}">${html}<button type="button" class="outb" data-o="out">Out</button><div class="sub"></div></div>` : html;
+const shortDay = d => { const [y, m, n] = d.split('-').map(Number); return new Date(y, m - 1, n).toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(Date.now() - new Date(y, m - 1, n) > 3e10 ? { year: 'numeric' } : {}) }); };
+function fillIns(id, root) { // whoever has waited longest comes first, and nobody gets two jobs unless there is no one else
+  if (!crew) return []; const a = plan.current, s = `${a}.${slotOf(id)}`, here = new Set([...root.querySelectorAll('.wr input')].map(e => low(e.value)).concat(low(plan.preachers[plan.welcome.who]?.name), plan.items.filter(c => !isSong(c)).map(c => low(c.who)))), other = new Set(Object.values(crew.sched?.[a === 'am' ? 'pm' : 'am'] || {}).flatMap(names_).map(low));
+  return Object.keys(crew.can).filter(n => crew.can[n].has(s) && !isOut(n)).map(n => ({ n, last: crew.last[n]?.[s] || '', busy: here.has(low(n)), also: other.has(low(n)) })).sort((x, y) => x.busy - y.busy || x.also - y.also || !x.last - !y.last || x.last.localeCompare(y.last) || x.n.localeCompare(y.n)).slice(0, 3);
+}
+function drawOuts(root) {
+  const l = [...root.querySelectorAll('.wr')]; if (!l.length) return; if (!crew || crew.day !== serviceDate()) loadCrew().then(c => { if (c) drawOuts(root); });
+  for (const w of l) {
+    const v = w.querySelector('input').value.trim(), out = isOut(v); w.querySelector('.outb').hidden = !v || out; w.querySelector('.outb').setAttribute('aria-label', v + ' is out today');
+    const c = out ? fillIns(w.dataset.out, root) : [];
+    put2(w.querySelector('.sub'), !out ? w.dataset.was && v && v !== w.dataset.was ? `<p>In place of ${esc(w.dataset.was)}</p>` : '' : `<p><b>${esc(v)} is out today.</b> ${c.length ? 'Who can fill in?' : crew ? 'Nobody else is down for this job. Type a name.' : 'Looking for who can fill in\u2026'}</p><div>${c.map(x => `<button type="button" data-o="fill" data-n="${esc(x.n)}"><b>${esc(x.n)}</b><span>${x.busy ? 'Already serving' : x.last ? 'Last did it ' + shortDay(x.last) : 'Has not done it yet'}${x.also && !x.busy ? plan.current === 'am' ? ', also serving tonight' : ', served this morning' : ''}</span></button>`).join('')}<button type="button" class="quiet" data-o="in">Not out</button></div>`);
+  }
+}
+// Kept for this day, so the evening service and the schedule know too. Test mode changes nothing that is saved.
+async function markOut(n, out) {
+  if (crew) out ? crew.away.add(low(n)) : crew.away.delete(low(n)); outNow.delete(low(n)); if (!DASHBOARD_LIVE || testOn) return;
+  const day = serviceDate(), p = await call('GET', '/api/duties/people').catch(() => null) || { v: 1, people: {} }; p.people ||= {}; const k = Object.keys(p.people).find(x => low(x) === low(n)) || n.trim(), me = p.people[k] ||= {}, a = new Set([].concat(me.away || [])); out ? a.add(day) : a.delete(day); me.away = [...a]; await call('POST', '/api/duties/people', p);
+}
+async function swapIn(l) { // [slot, who was down, who is filling in], on the schedule and the pamphlet for this day
+  if (!DASHBOARD_LIVE || testOn || !l.length) return; const day = serviceDate(), a = plan.current, get = u => call('GET', u).catch(() => null), sw = (t, was, now) => names_(t).some(x => low(x) === low(was)) ? names_(t).map(x => low(x) === low(was) ? now : x).join(' / ') : t; let n = 0;
+  const m = await get('/api/duties?month=' + day.slice(0, 7)), d = m?.days?.find(x => x.date === day); if (d?.[a]) { for (const [k, was, now] of l) if (d[a][k] && sw(d[a][k], was, now) !== d[a][k]) { d[a][k] = sw(d[a][k], was, now); n++; } if (n) await call('POST', '/api/duties', m); }
+  if (a !== 'am') return; n = 0; const p = await get('/api/pamphlet?date=' + day); for (const x of p?.serve || []) for (const [k, was, now] of l) if (roleSlot(x.role) === k && sw(x.who, was, now) !== x.who) { x.who = sw(x.who, was, now); n++; } if (n) await call('POST', '/api/pamphlet', p);
+}
+const notSaved = e => toast('Changed here, but the schedule in Hand Outs was not. ' + e.message);
+const onOut = root => async e => {
+  const b = e.target.closest('[data-o]'); if (!b) return; e.preventDefault(); const w = b.closest('.wr'), f = w.querySelector('input'), v = f.value.trim(), ask = root.id === 'who-l', todo = b.dataset.o;
+  if (todo === 'fill') { const now = b.dataset.n; w.dataset.was = v; f.value = now; if (!ask) { f.dispatchEvent(new Event('change', { bubbles: true })); toast(`${now} is in for ${v}`); } drawOuts(root); return void f.focus(); }
+  if (ask) todo === 'out' ? outNow.add(low(v)) : (outNow.delete(low(v)), crew?.away.has(low(v)) && markOut(v, false).catch(notSaved)); else markOut(v, todo === 'out').catch(notSaved);
+  drawOuts(root); w.querySelector('.sub button, .outb:not([hidden])')?.focus();
+};
+$('serving').addEventListener('click', onOut($('serving'))); $('wz-body').addEventListener('click', onOut($('wz-body'))); $('who-l').addEventListener('click', onOut($('who-l'))); $('who-l').addEventListener('input', () => drawOuts($('who-l')));
 function pickBible(el) { const bible = el.value, i = el.dataset.i; if (!bible) return; const c = plan.items[+i], old = [c.text, c.src]; plan.settings.bible = bible; wordsFor(c, bible); if (old[0] && !old[1]) toast('Your words were replaced', () => { [c.text, c.src] = old; redrawServe(); drawPlan(); savePlan(); }); }
 // The Mixer app shows inside this window, so the service keeps running behind it.
 const mixFrame = () => $('p-mixer').querySelector('iframe'), mixFocus = () => { try { return !!mixFrame()?.contentDocument.hasFocus(); } catch { return false; } };
@@ -1608,13 +1660,14 @@ $('wz-body').addEventListener('click', e => { if (e.target.dataset.z === 'songdi
 $('b-who').onclick = () => {
   const near = Math.max(0, cue), rows = plan.items.map((c, i) => [c, i]).filter(([c]) => !isSong(c) && c.show !== 'welcome');
   $('roster').innerHTML = plan.roster.map(n => `<option value="${esc(n)}">`).join('');
-  const box = (id, t, val, now, hint = '') => `<label class="${now ? 'now' : ''}"><span>${esc(t)}${now ? ' <b>Now</b>' : ''}</span><input list="roster" data-who="${id}" value="${esc(val)}" placeholder="${esc(hint)}" autocomplete="off"></label>`;
+  const box = (id, t, val, now, hint = '') => outWrap(id, `<label class="${now ? 'now' : ''}"><span>${esc(t)}${now ? ' <b>Now</b>' : ''}</span><input list="roster" data-who="${id}" value="${esc(val)}" placeholder="${esc(hint)}" autocomplete="off"></label>`); outNow = new Set();
   $('who-l').innerHTML = box('leader', 'Song Leader', plan.leader, isSong(plan.items[cue] || {})) + rows.map(([c, i]) => c.show === 'message' ? `<label class="${i === cue ? 'now' : ''}"><span>${esc(c.title)}${i === cue ? ' <b>Now</b>' : ''}</span><select data-who="speaker">${plan.preachers.map((p, k) => `<option value="${k}" ${k === plan.welcome.who ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>` : box(i, c.title, c.who || '', i === cue, GIVE.test(c.title) ? partWho(c) : '')).join('');
-  $('whodlg').showModal(); const at = rows.find(([, i]) => i >= near)?.[1], f = $('who-l').querySelector(`[data-who="${at}"]`); if (f) { f.scrollIntoView({ block: 'center' }); f.focus(); f.select?.(); }
+  drawOuts($('who-l')); $('whodlg').showModal(); const at = rows.find(([, i]) => i >= near)?.[1], f = $('who-l').querySelector(`[data-who="${at}"]`); if (f) { f.scrollIntoView({ block: 'center' }); f.focus(); f.select?.(); }
 };
-$('who-no').onclick = () => $('whodlg').close();
+$('who-no').onclick = () => $('whodlg').close(); $('whodlg').addEventListener('close', () => { outNow = new Set(); });
 $('who-form').onsubmit = async e => {
-  e.preventDefault(); const changed = [];
+  e.preventDefault(); const changed = [], gone = [...new Set([...$('who-l').querySelectorAll('.wr')].flatMap(w => [w.dataset.out === 'leader' ? plan.leader : plan.items[+w.dataset.out]?.who, w.querySelector('input').value.trim()]).filter(n => n && outNow.has(low(n))))], subs = [...$('who-l').querySelectorAll('.wr')].map(w => [slotOf(w.dataset.out), w.dataset.out === 'leader' ? plan.leader : plan.items[+w.dataset.out]?.who, w.querySelector('input').value.trim()]).filter(x => x[2] && isOut(x[1]) && low(x[2]) !== low(x[1]));
+  (async () => { for (const n of gone) await markOut(n, true); await swapIn(subs); })().catch(notSaved);
   for (const f of $('who-l').querySelectorAll('[data-who]')) {
     const k = f.dataset.who, val = f.value.trim();
     if (k === 'speaker') { if (+val !== plan.welcome.who) { plan.welcome.who = +val; for (const c of plan.items) if (c.show === 'message') c.who = ''; changed.push('Welcome'); } }
@@ -1985,6 +2038,22 @@ function soundAlerts(live) {
 const camSound = () => (vm?.inputs || []).filter(i => isCam(i) && i.audio && !i.muted && i.n !== lineIn()?.n);
 let facts = null, seenClick = false, seenBats = false, seenScreens = false, checking = false;
 const soon = () => !vm?.live && cue < 0;
+let flat = [], autoAt = '', autoSay = ''; // flat: cameras sending one plain color, which means off or unplugged
+async function findFlat() {
+  const out = []; for (const i of (vm?.inputs || []).filter(isCam)) { const u = shots[i.key]; if (!u) continue; try { const m = new Image(); m.src = u; await m.decode(); const c = document.createElement('canvas'); c.width = 32; c.height = 18; const g = c.getContext('2d'); g.drawImage(m, 0, 0, 32, 18); const d = g.getImageData(0, 0, 32, 18).data; let a = 255, b = 0; for (let j = 0; j < d.length; j += 4) { const y = (d[j] * 3 + d[j + 1] * 6 + d[j + 2]) / 10; a = Math.min(a, y); b = Math.max(b, y); } if (b - a < 8) out.push(i.title); } catch {} } flat = out;
+}
+const outRows = () => !crew || crew.day !== serviceDate() ? [] : [['leader', 'Song Leader', plan.leader], ...plan.items.map((c, i) => [i, c.title, c.who])].filter(([id, , n]) => n && slotOf(id) && crew.away.has(low(n))).map(([, t, n]) => [false, '', `${n} is out today, but is still down for ${t}`, 'names', 'Find someone']);
+async function camLook() { if (DASHBOARD_LIVE && vm && !vmErr && vm.inputs.some(isCam)) try { await call('POST', '/api/shots', { keys: vm.inputs.filter(isCam).map(i => i.key) }); await loadShots(true); await findFlat(); } catch {} }
+// Half an hour before Bible study, Sunday evening and Wednesday, everything is checked without being asked.
+const BEFORE = { am: [0, 9.5], pm: [0, 18], wed: [3, 18] };
+async function autoCheck() {
+  const b = BEFORE[plan.current], n = new Date(), left = b && n.getDay() === b[0] ? b[1] - n.getHours() - n.getMinutes() / 60 : 9, key = today() + plan.current; if (left > .5 || left <= 0) return;
+  if (!DASHBOARD_LIVE || autoAt === key || checking || testOn || !planLoaded || sy || wz || !soon() || !isReady() || S().sys !== 'done' || document.querySelector('dialog[open]')) return;
+  autoAt = key; checking = true; try { facts = await call('GET', '/api/precheck').catch(e => ({ err: e.message })); await loadCrew(true); await camLook(); await lookVmix(); } finally { checking = false; }
+  autoSay = n.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); const k = autoBad().length; drawCheck(); toast(k ? `Checked everything. ${k} ${k === 1 ? 'thing needs' : 'things need'} attention` : 'Checked everything by itself. All good so far');
+}
+const autoBad = () => fullChecks().filter(x => x[0] === false && !x[5] && !/^(seen|bats|clicker|sound)$/.test(x[3] || '')); // what only a person can answer is left for Check everything
+if (DASHBOARD_LIVE) setInterval(autoCheck, 10000);
 let looks_ = null; // what the helper saw: does the hall TV show vMix, and does the slides input show the projector?
 const vmPart = () => { // every setting in vMix that can be seen from here
   if (!vm || vmErr) return []; const L = [], inp = t => t && byTitle(t), slides = inp(SLIDES), line = lineIn(), dup = vm.inputs.filter((i, k) => vm.inputs.findIndex(x => x.title === i.title) !== k).map(i => nick(i.title)), noisy = vm.inputs.filter(i => i.audio && !i.muted && i.n !== line?.n && !isCam(i) && /multiview|capture|desktop|slide/i.test(i.title + nick(i.title)) && !/line in/i.test(i.title)), ov = vm.overlay1;
@@ -2022,7 +2091,8 @@ function fullChecks() {
       ...(mics4().length ? [[!ministerOff(), 'The minister\u2019s mic is on', 'The minister\u2019s mic is off', 'minister', mics4().length === 1 ? 'Turn on' : 'Choose a mic', 1]] : [])] : []),
     ...(lineIn() && vm && !vmErr ? [[!lineIn().muted, 'The mixer is turned on in vMix', 'The sound from the mixer is muted in vMix', 'line', 'Turn on']] : []),
     ...(lineIn() && vm && !vmErr && camSound().length ? [[false, '', `${camSound().map(i => nick(i.title)).join(' and ')} is also sending its own sound, which can echo`, 'camsound', 'Turn it off', 1]] : []),
-    ...vmPart(),
+    ...vmPart(), ...outRows(),
+    ...(vm && !vmErr ? flat.filter(t => byTitle(t)).map(t => [false, '', `${nick(t)} has no picture. Turn on the lights, or check that the camera is on`, '', '', t === S().baptism ? 1 : 0]) : []),
     ...(!f ? [[null, '', 'Checking the internet and this PC\u2026']] : f.err ? [[false, '', f.err]] : [
       ...(plan.stream ? [[f.net === 'ok', 'YouTube can be reached', f.net === 'blocked' ? 'The internet works, but this network blocks streaming to YouTube' : 'No internet. Check the network cable and the router']] : []),
       [!low.length, 'There is room on the disk' + (f.disks?.length ? ` (${Math.min(...f.disks.map(d => d.free))} GB free)` : ''), low.map(d => `Drive ${d.name} is nearly full, with ${d.free} GB free. Clear some room`).join('. '), '', '', 1],
@@ -2034,7 +2104,7 @@ function fullChecks() {
 function drawCheck() {
   $('b-check').hidden = !soon() || !!sy || !!wz; let c = null; try { c = JSON.parse(store.get('checked')); } catch {}
   const mine = c?.d === today() && c.s === plan.current, n = checks().filter(x => !x[0]).length;
-  put('b-check', mine ? `<b>\u2713 Checked at ${esc(c.t)}</b><span>${n ? `${n} ${n === 1 ? 'thing has' : 'things have'} changed since` : 'Tap to check again'}</span>` : `<b>Check everything</b><span>${n ? `${n} ${n === 1 ? 'thing needs' : 'things need'} attention` : 'About 20 minutes before the service'}</span>`); $('b-check').className = mine ? '' : 'pale';
+  put('b-check', mine ? `<b>\u2713 Checked at ${esc(c.t)}</b><span>${n ? `${n} ${n === 1 ? 'thing has' : 'things have'} changed since` : 'Tap to check again'}</span>` : autoSay && autoAt === today() + plan.current ? (k => `<b>${k ? `${k} ${k === 1 ? 'thing needs' : 'things need'} attention` : 'Check everything'}</b><span>Checked by itself at ${esc(autoSay)}. ${k ? 'Tap to see' : 'Tap for the mics and screens'}</span>`)(autoBad().length) : `<b>Check everything</b><span>${n ? `${n} ${n === 1 ? 'thing needs' : 'things need'} attention` : 'About 20 minutes before the service'}</span>`); $('b-check').className = mine ? '' : 'pale';
   if (!$('ckdlg').open) return;
   const l = fullChecks(), wait = l.some(x => x[0] === null), bad = l.filter(x => x[0] === false && !x[5]), note = l.filter(x => x[0] === false && x[5]), all = !wait && !bad.length;
   if (all && !mine && DASHBOARD_LIVE && !testOn) call('POST', '/api/safe', { auto: true }).catch(() => {}); // at most once a week
@@ -2046,14 +2116,14 @@ function drawCheck() {
   const cams = vm && !vmErr ? vm.inputs.filter(i => isCam(i) && shots[i.key]) : []; put2($('ck-cams'), cams.length ? '<p>Are the cameras pointed right?</p><div>' + cams.map(i => `<figure><img alt="" src="${esc(shots[i.key])}"><figcaption>${esc(nick(i.title))}</figcaption></figure>`).join('') + '</div>' : '');
 }
 async function runCheck() {
-  if (checking) return; checking = true; facts = null; seenScreens = seenBats = seenClick = false; heard = false; lastSound = Date.now(); if (!$('ckdlg').open) $('ckdlg').showModal(); $('ckdlg').scrollTop = 0; drawCheck();
+  if (checking) return; checking = true; facts = null; flat = []; seenScreens = seenBats = seenClick = false; heard = false; lastSound = Date.now(); if (!$('ckdlg').open) $('ckdlg').showModal(); $('ckdlg').scrollTop = 0; drawCheck();
   await Promise.all([pollV(), pollP(), pollM(), pollYt(), loadSongs()]);
   try { facts = await call('GET', '/api/precheck'); if (facts.screens > (S().screens || 0) && S().sys === 'done') { plan.settings.screens = facts.screens; savePlan(); } } catch (e) { facts = { err: e.message }; }
   checking = false; drawCheck(); lookVmix();
-  if (DASHBOARD_LIVE && vm && !vmErr && vm.inputs.some(isCam)) { try { await call('POST', '/api/shots', { keys: vm.inputs.filter(isCam).map(i => i.key) }); await loadShots(true); drawCheck(); } catch {} }
+  await camLook(); await loadCrew(true); drawCheck();
 }
 $('ck-fix').onclick = fixAll; $('b-check').onclick = runCheck; $('ck-again').onclick = runCheck; $('ck-done').onclick = () => $('ckdlg').close(); $('ckdlg').onclose = drawCheck;
-$('ck-l').onclick = e => { const f = e.target.dataset.ck; if (!f) return; if (f === 'seen') { seenScreens = true; return drawCheck(); } if (f === 'bats') { seenBats = true; return drawCheck(); } if (f === 'clicker') { seenClick = true; return drawCheck(); } if (f === 'hallscreen') return lookVmix(); if (!/^(unmute|camsound|line|aud-|hall-|addtech|minister|noisy|mastervol|linevol|ftb|ovoff|recoff|tvon)/.test(f) || (f === 'minister' && mics4().length > 1)) $('ckdlg').close(); fix(f); };
+$('ck-l').onclick = e => { const f = e.target.dataset.ck; if (!f) return; if (f === 'seen') { seenScreens = true; return drawCheck(); } if (f === 'bats') { seenBats = true; return drawCheck(); } if (f === 'clicker') { seenClick = true; return drawCheck(); } if (f === 'hallscreen') return lookVmix(); if (f === 'names') { $('ckdlg').close(); return $('b-who').click(); } if (!/^(unmute|camsound|line|aud-|hall-|addtech|minister|noisy|mastervol|linevol|ftb|ovoff|recoff|tvon)/.test(f) || (f === 'minister' && mics4().length > 1)) $('ckdlg').close(); fix(f); };
 
 /* ---------- set up, one question at a time ---------- */
 let wz = null;
@@ -2163,7 +2233,7 @@ function drawWiz() {
     songs: () => `<h2>Which songs?</h2>${splitPart() ? `<div class="kinds two2">${[['before', 'Before the ' + word], ['after', 'After the ' + word]].map(([k, t]) => `<button data-where="${k}" aria-pressed="${k === wz.where}">${t}</button>`).join('')}</div>` : ''}<div id="wz-find"><input id="wz-q" type="search" placeholder="Type a song number or title" aria-label="Find a song" autocomplete="off"><p class="small soft" id="wz-n"></p><ul id="wz-hits"></ul></div><div id="wz-list"></div><button class="drop slim" data-pick="song"><b>Add a song PowerPoint from somewhere else</b><span>Pick several at once, or drop them here</span></button><input type="file" id="wz-file" data-kind2="song" accept=".pptx,.ppsx,.ppt" multiple hidden>`,
     slides: () => `<h2>${wz.need !== undefined ? `Choose the ${word} PowerPoint` : isWed() ? 'Is there a PowerPoint?' : `Open the ${word} PowerPoint`}</h2>${isWed() && wz.need === undefined ? `<p class="soft">Only if the teacher has one. Without it, the projector shows the Bible Study slide.</p>${plan.sermon ? '<p><button data-wedno="1">Do not use a PowerPoint</button></p>' : ''}` : ''}${wz.need !== undefined ? `<p class="soft">It is not open${plan.sermon ? `, and ${esc(sermonName())} was not found` : ''}. Choose it here, press Done, then press the big button again.</p>` : ''}<div id="wz-msg"></div><button class="drop" data-pick="sermon"><b>Choose the ${word} PowerPoint</b><span>Or drop it here. You can also open it in PowerPoint yourself</span></button><input type="file" id="wz-file" data-kind2="sermon" accept=".pptx,.ppsx,.ppt"  hidden>${files.slides.length ? `<p>Or choose one from the Slides folder:</p><ul class="flist">${files.slides.slice(0, 6).map(f => `<li><span class="grow cut">${esc(f.name)}</span><button data-open="${esc(f.name)}">Open</button></li>`).join('')}</ul>` : ''}<button class="quiet" data-folder="slides">Open the Slides folder</button>${wz.need !== undefined ? '' : `<p>${plan.dvd ? '<b>\u2713 A DVD is planned.</b> Put it in the drive before the service. <button data-dvd="0">No DVD</button>' : '<button data-dvd="1">We are watching a DVD instead</button>'}</p>`}${isWed() ? '' : '<p class="soft">Not here yet? Press Finish. You will be reminded before the service.</p>'}`
   }[wz.step];
-  $('wz-body').innerHTML = body(); $('wiz').scrollTop = 0; wzFoot();
+  $('wz-body').innerHTML = body(); if (wz.step === 'serve') drawOuts($('wz-body')); $('wiz').scrollTop = 0; wzFoot();
   if (wz.step === 'slides' && DASHBOARD_LIVE) { $('wz-body').insertAdjacentHTML('beforeend', scriptBox()); if ($('wz-scr')) $('wz-scr').onchange = e => { const f = e.target.files[0]; e.target.value = ''; e.stopPropagation(); if (f) scriptFile(f); }; }
   if (wz.step === 'speak') paintWelcome(); if (wz.step === 'songs') { wzHits(); wzChosen(); $('wz-q').focus({ preventScroll: true }); } if (wz.step === 'slides') drawSlides();
 }
@@ -2204,7 +2274,7 @@ $('wz-body').onkeydown = e => { if (bareKey(e)) return; if (e.key !== 'Enter' ||
 $('wz-body').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset, a = plan.items;
   if (d.pw) { plan.welcome.who = +d.pw; keepWelcome(); return drawWiz(); }
-  if (b.id === 'wz-pam') { fromPamphlet(true).then(y => { drawWiz(); toast(y ? 'Filled in' : 'Hand Outs has nothing new for this Sunday'); }); return; }
+  if (b.id === 'wz-pam') { fromPamphlet(true).then(y => { if (wz) drawWiz(); toast(y ? 'Filled in' : 'Hand Outs has nothing new for this Sunday'); }); return; }
   if (b.id === 'wz-photo') return $('w-file').click();
   if (d.where) { wz.where = d.where; return drawWiz(); }
   if (b.id === 'wz-ytc') { navigator.clipboard.writeText(ytName()).then(() => toast('Copied'), () => toast('Could not copy')); return; }
@@ -2379,8 +2449,8 @@ const TOUR = [
   { s: nextBtn, t: 'The sermon PowerPoint', x: 'The minister can add it from the home screen, so it is often here already. If not, press the big box or drop the file on it. On Wednesday this step is optional. Press <b>Finish</b>.', w: () => !wz },
   { s: '#ordersec', t: 'The service order', x: 'Every part of the service, from top to bottom. The red line shows what is live streamed. A finished part gets a check. Tap the check to mark it not done. <b>End service</b> stops everything and clears the checks. The songs and names stay.' },
   { s: '#hero', t: 'The projector', x: 'This is what the room sees right now. The welcome slide went up by itself when you finished set up.' },
-  { s: '#b-who', t: 'Someone switched places', x: 'Press <b>Names</b> any time, even while live, to change who is doing what. If their slide is up, it changes too.' },
-  { s: '#b-check', t: 'Check everything', x: 'About 20 minutes before a real service, press this. It tests vMix, sound, songs, mics and internet, and helps fix what it finds.' },
+  { s: '#b-who', t: 'Someone switched places', x: 'Press <b>Names</b> any time, even while live, to change who is doing what. If someone is not here, press <b>Out</b> beside the name and it shows who can fill in.' },
+  { s: '#b-check', t: 'Check everything', x: 'Half an hour before a service, this checks itself. Press it about 20 minutes before to finish: it also asks about the mics, the clicker and the screens.' },
   { s: '#next', t: 'The one big button', x: 'This moves to the next part. It changes the projector and the cameras together. Press it to start Bible Study.', w: () => cue >= 0 && !moving },
   { s: '#next', t: 'Bible study lets out', x: 'Press it again. The welcome slide comes back between Bible study and the service.', w: () => cue >= plan.items.findLastIndex(c => c.show === 'welcome') && !moving },
   { s: '#next', t: 'Going live', x: 'The live stream starts with the first song, so the button asks first. Press it and watch it change.', w: () => armPart !== null || vm?.live },

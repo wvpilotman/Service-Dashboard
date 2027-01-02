@@ -26,7 +26,7 @@ header{display:flex;align-items:center;gap:14px;padding:12px 24px;background:lin
 #form>.key{width:100%;min-height:56px;font-size:18px;margin-bottom:16px}#form h2{font:600 17px var(--num);margin:26px 0 4px;color:var(--soft)}
 .it{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;text-align:left;background:none;border-radius:12px;padding:11px 10px;margin:0 -10px;width:calc(100% + 20px)}.it:hover{background:var(--panel)}.it b{font:600 18px/1.25 var(--num)}.it small{grid-column:2/4;color:var(--soft);font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.it i{font-style:normal;font-size:14px;color:var(--warn)}.it u{width:22px;height:22px;border-radius:50%;border:2px solid var(--warn);text-decoration:none;display:grid;place-items:center}.it.ok u{border-color:#6fcf69;background:#6fcf69;color:#0f2a10}.it.ok u::after{content:"";width:9px;height:5px;border:solid currentColor;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translate(1px,-1px)}.it.keep{grid-template-columns:minmax(0,1fr) auto}.it.keep small{grid-column:1/3}
 .fs{display:grid;gap:14px}.two{display:grid;grid-template-columns:118px 1fr;gap:10px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.box{background:var(--raise);border-radius:14px;padding:14px;display:grid;gap:10px}.small{font-size:14px;color:var(--soft);margin:0}
-.srv{display:grid;grid-template-columns:minmax(118px,164px) 1fr;gap:8px 12px;align-items:center}.srv span{color:var(--soft);font-size:16px}.srv h3{grid-column:1/3;font:600 17px var(--num);margin:8px 0 0}.srv h3:first-child{margin-top:0}
+.srv{display:grid;grid-template-columns:minmax(118px,164px) 1fr;gap:8px 12px;align-items:center}.srv>span{color:var(--soft);font-size:16px}.nr{display:flex;gap:8px;min-width:0}.nr input{flex:1;min-width:0}.nr button{min-height:46px;padding:6px 14px}.sub{grid-column:1/-1}.sub:empty{display:none}.sub p{margin:2px 0 8px}.sub>div{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:8px}.sub button{min-height:48px;padding:5px 14px;text-align:left}.sub button *{pointer-events:none}.sub button b{display:block}.sub button span{font-size:13px;color:var(--soft)}.srv h3{grid-column:1/3;font:600 17px var(--num);margin:8px 0 0}.srv h3:first-child{margin-top:0}
 .pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pick button[aria-pressed=true]{background:var(--brand);color:var(--on-blue);font-weight:600}
 .ev{display:flex;gap:10px;align-items:center;background:var(--raise);border-radius:12px;padding:10px 8px 10px 14px}.ev p{margin:0;font-size:15px;color:var(--soft)}.ev b{display:block;color:var(--ink);font-size:16px}.ev button{min-height:40px;background:#33404a;padding:6px 14px}.got{color:#8fd98a;margin:0;font-size:15px}.err{color:var(--bad);margin:0;font-size:15px}.err:empty{display:none}
 .miss{list-style:none;padding:0!important;display:grid;gap:8px}.miss button{width:100%;text-align:left;display:flex;gap:10px}.miss button span{color:var(--warn);margin-left:auto}
@@ -190,7 +190,29 @@ const BIBLES = { kjv: 'King James Version', asv: 'American Standard Version', we
 const svcName = s => s.name.replace(/:$/, '').replace(/ service$/i, '').replace(/\bAM\b/, 'morning').replace(/\bPM\b/, 'evening'), one = t => (t || '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim(), sermonMan = () => P.serve.find(s => /^sermon$/i.test(s.role));
 let evAt = -1;
 const evLine = e => e.name != null ? [e.date && day_(e.date), e.time, one(e.text)].filter(Boolean).join(', ') : (e.text || '').split('\n').filter(Boolean).join(', ');
-const nameRow = (path, label, val) => `<span>${esc(label)}</span>${inp(path, val, `list="names" aria-label="${esc(label)}"`)}`;
+const nameRow = (path, label, val) => `<span>${esc(label)}</span><div class="nr">${inp(path, val, `list="names" aria-label="${esc(label)}"`)}<button data-act="out" data-p="${path}" ${cut(val).length === 1 && jobAt(path) && !goneOn(cut(val)[0], jobAt(path).d) ? '' : 'hidden'} aria-label="${esc(val)} is out that day">Out</button></div><div class="sub" data-sub="${path}">${subHtml(path, val)}</div>`;
+/* ---------- someone is out that day ---------- */
+const jobAt = path => { const t = path.split('.'); if (t[0] === 'serve') { const k = jobOf(P?.serve?.[t[1]]?.role || ''); return k ? { d: P.date, a: 'am', k } : null; } return t[0] === 'days' && P?.days?.[t[1]] ? { d: P.days[t[1]].date, a: t[2], k: t[3] } : null; };
+function fillIns(j) { // whoever has waited longest comes first, and nobody gets two jobs unless there is no one else
+  const s = j.a + '.' + j.k, can = doers(), eve = plus(j.d, -1), h = history(eve < today() ? eve : today()), day = doc === 'sch' ? P.days.find(x => x.date === j.d) : null, lows = l => new Set(l.flatMap(cut)), here = lows(day ? Object.values(day[j.a]) : P.serve.map(x => x.who)), sc = day || (duty?.date === j.d ? duty : null), other = lows(Object.values(sc?.[j.a === 'am' ? 'pm' : 'am'] || {}));
+  return Object.keys(can).filter(n => can[n].has(s) && !serve.people[n]?.gone && !goneOn(n, j.d)).map(n => ({ n, last: h[n]?.[s]?.last || '', busy: here.has(n), also: other.has(n) })).sort((x, y) => x.busy - y.busy || x.also - y.also || !x.last - !y.last || x.last.localeCompare(y.last) || x.n.localeCompare(y.n)).slice(0, 3);
+}
+function subHtml(path, val) {
+  const j = jobAt(path), n = cut(val)[0]; if (!j || cut(val).length !== 1 || !goneOn(n, j.d)) return ''; const c = fillIns(j);
+  return `<p><b>${esc(n)} is out.</b> ${c.length ? 'Who can fill in?' : 'Nobody else is down for this job. Type a name.'}</p><div>${c.map(x => `<button data-act="fill" data-p="${path}" data-n="${esc(x.n)}"><b>${esc(x.n)}</b><span>${x.busy ? 'Already serving' : x.last ? 'Last did it ' + when(x.last) : 'Has not done it yet'}${x.also && !x.busy ? j.a === 'am' ? ', also serving that evening' : ', serving that morning' : ''}</span></button>`).join('')}<button class="quiet" data-act="notout" data-p="${path}">Not out</button></div>`;
+}
+const at_ = path => path.split('.').reduce((o, k) => o?.[k], P) ?? '', put_ = (path, v) => { const t = path.split('.'), k = t.pop(); t.reduce((o, x) => o[x], P)[k] = v; };
+function outAct(act, { p, n }) {
+  const j = jobAt(p), was = cut(at_(p))[0]; if (!j || !was) return;
+  if (act !== 'fill') { const k = Object.keys(serve.people).find(x => x.toLowerCase() === was.toLowerCase()) || was, a = new Set(mine(k).away || []); act === 'out' ? a.add(j.d) : a.delete(j.d); mine(k).away = [...a]; saveServe(); again(); return $('pp-b').querySelector(`[data-sub="${p}"] button, [data-act="out"][data-p="${p}"]`)?.focus(); }
+  put_(p, n); addNames([n]); again(); toast(`${n} is in for ${was}.${P.printed ? ' The ones already printed still say ' + was + '.' : ''}`); swapOther(j, was, n).catch(e => toast(e.message));
+}
+async function swapOther(j, was, now) { // the schedule and the pamphlet for that Sunday say the same thing
+  const sw = t => cut(t).includes(was) ? cut(t).map(x => x === was ? now : x).join(' / ') : t;
+  if (doc === 'pam') { const m = await call('GET', '/api/duties?month=' + j.d.slice(0, 7)), d = m?.days?.find(x => x.date === j.d); if (!d || sw(d[j.a][j.k]) === d[j.a][j.k]) return; d[j.a][j.k] = sw(d[j.a][j.k]); await call('POST', '/api/duties', m); if (duty?.date === j.d) duty = d; return; }
+  if (j.a !== 'am' || !list.includes(j.d)) return; const p = await call('GET', '/api/pamphlet?date=' + j.d); let n = 0; for (const x of p?.serve || []) if (jobOf(x.role) === j.k && sw(x.who) !== x.who) { x.who = sw(x.who); n++; } if (n) await call('POST', '/api/pamphlet', p);
+}
+function drawSubs() { for (const e of $('pp-b').querySelectorAll('[data-sub]')) { const p = e.dataset.sub, v = at_(p), o = $('pp-b').querySelector(`[data-act="out"][data-p="${p}"]`), h = subHtml(p, v); if (e.innerHTML !== h) e.innerHTML = h; if (o) o.hidden = cut(v).length !== 1 || !!h; } }
 const PAM = [
   { id: 'ser', go: 'cover', name: 'Sermons', ask: 'What are the sermons?', help: 'They go on the front cover.',
     body: () => { const m = sermonMan(); return P.services.map((s, i) => s.keep ? '' : `<label>${esc(svcName(s))} sermon${inp(`services.${i}.title`, s.title, 'placeholder="Sermon name"')}</label>`).join('') + (m ? `<div><p class="small" style="font-size:15px;margin-bottom:6px">Who is preaching Sunday morning?</p><div class="pick">${[...new Set([...MEN, m.who].filter(Boolean))].map(n => `<button data-man="${esc(n)}" aria-pressed="${n === m.who}">${esc(n)}</button>`).join('')}</div></div>` : '') + (P.from?.ser ? '<p class="got">Filled in from Add a sermon.</p>' : ''); },
@@ -231,11 +253,11 @@ async function loadServe() {
 }
 // The last and next time each person does each job. The pamphlet is what really happened, so for a
 // Sunday that has one, its names are used in place of the schedule's.
-function history() {
-  const out = {}, put = (n, s, d) => { const x = (out[n] ||= {})[s] ||= { last: '', next: '', times: 0 }; if (d <= today()) { x.times++; if (d > x.last) x.last = d; } else if (!x.next || d < x.next) x.next = d; }, real = {};
+function history(until = today()) {
+  const out = {}, put = (n, s, d) => { const x = (out[n] ||= {})[s] ||= { last: '', next: '', times: 0 }; if (d <= until) { x.times++; if (d > x.last) x.last = d; } else if (!x.next || d < x.next) x.next = d; }, real = {};
   for (const p of hands_) for (const s of p.serve) { const k = jobOf(s.role); if (k && s.who?.trim()) { (real[p.date] ||= {})[k] = 1; for (const n of cut(s.who)) put(n, 'am.' + k, p.date); } }
   for (const p of [...past, ...(doc === 'sch' && P ? [P] : [])]) for (const d of p.days) for (const [a, k] of SLOTS) if (!(a === 'am' && real[d.date]?.[k])) for (const n of cut(d[a]?.[k])) put(n, a + '.' + k, d.date);
-  for (const [n, x] of Object.entries(serve.people)) for (const [s, d] of Object.entries(x.last || {})) { const y = (out[n] ||= {})[s] ||= { last: '', next: '', times: 0 }; if (d > y.last && d <= today()) y.last = d; } // typed by hand
+  for (const [n, x] of Object.entries(serve.people)) for (const [s, d] of Object.entries(x.last || {})) { const y = (out[n] ||= {})[s] ||= { last: '', next: '', times: 0 }; if (d > y.last && d <= until) y.last = d; } // typed by hand
   return out;
 }
 const when = d => { const y = D(d); return `${mon(y)} ${y.getDate()}${d.slice(0, 4) === today().slice(0, 4) || gap(d, today()) < 300 && gap(d, today()) > -300 ? '' : ', ' + y.getFullYear()}`; };
@@ -340,9 +362,10 @@ $('zoom').onclick = e => { const t = e.target.closest('[data-go]'); if (!t) retu
 const touch = () => { draw(); label(); show_(); keep(); }, again = f => { draw(); drawPop(f); keep(); };
 $('pp-b').addEventListener('input', e => {
   const f = e.target.dataset.f; if (!f) return; const path = f.split('.'), last = path.pop(), v = e.target.value; let o = P; for (const k of path) o = o[k]; const was = o[last]; o[last] = v;
-  if (f === 'verse.ref') { if (P.devo.ref === was) P.devo.ref = v; soon(); } if (f === 'verse.text') { P.verse.src = ''; pickShown(); } touch();
+  if (f === 'verse.ref') { if (P.devo.ref === was) P.devo.ref = v; soon(); } if (f === 'verse.text') { P.verse.src = ''; pickShown(); } touch(); if (/^(serve|days)\./.test(f)) drawSubs();
 });
-$('pp-b').addEventListener('change', e => { if (e.target.dataset.j || e.target.dataset.aw || e.target.dataset.last) return whoTick(e.target); if (e.target.id === 'v-b' && e.target.value) { P.bible = e.target.value; look(true, true); } if (e.target.dataset.f === 'verse.ref') look(true); if (e.target.id === 's-file') fromFile(e.target); });
+let typedOver = ''; $('pp-b').addEventListener('focusin', e => { if (/^(serve|days)\./.test(e.target.dataset.f || '')) typedOver = e.target.value; });
+$('pp-b').addEventListener('change', e => { const was = cut(typedOver)[0], oj = was && /^(serve|days)\..*(who|[a-z]+)$/.test(e.target.dataset.f || '') && jobAt(e.target.dataset.f), to = cut(e.target.value)[0]; if (oj && to && to !== was && goneOn(was, oj.d)) { typedOver = to; swapOther(oj, was, to).catch(x => toast(x.message)); } if (e.target.dataset.j || e.target.dataset.aw || e.target.dataset.last) return whoTick(e.target); if (e.target.id === 'v-b' && e.target.value) { P.bible = e.target.value; look(true, true); } if (e.target.dataset.f === 'verse.ref') look(true); if (e.target.id === 's-file') fromFile(e.target); });
 $('pp-b').addEventListener('keydown', e => { // Enter goes to the next box, and from the last one to the next step
   if (e.key !== 'Enter' || e.target.tagName !== 'INPUT' || e.isComposing) return; e.preventDefault(); const l = [...$('pp-b').querySelectorAll('input:not([type=file]),textarea')].filter(x => x.offsetParent), n = l[l.indexOf(e.target) + 1]; if (n) n.focus(); else $('pp-next').focus();
 });
@@ -351,7 +374,7 @@ $('pp-b').addEventListener('click', e => {
   const man = e.target.closest('[data-man]')?.dataset.man; if (man) { sermonMan().who = man; for (const b of $('pp-b').querySelectorAll('[data-man]')) b.setAttribute('aria-pressed', b.dataset.man === man); return touch(); }
   const { act, i } = e.target.dataset; if (!act) return;
   if (act === 'bold') { const t = $('devo-t'), a = t.selectionStart, b = t.selectionEnd; if (a === b) return toast('Select some words first.'); const s = t.value.slice(a, b), was = /^\*\*[\s\S]+\*\*$/.test(s), out = was ? s.slice(2, -2) : `**${s}**`; t.setRangeText(out, a, b, 'select'); P.devo.text = t.value; t.focus(); return touch(); }
-  if (act.startsWith('w-')) return whoAct(act, e.target.dataset);
+  if (act.startsWith('w-')) return whoAct(act, e.target.dataset); if (act === 'out' || act === 'notout' || act === 'fill') return outAct(act, e.target.dataset);
   if (act === 'bring') return openStep('bring'); if (act === 'file') return $('s-file').click(); if (act === 'open') { evAt = +i; return again(`events.${i}.text`); } if (act === 'shut') { evAt = -1; return again(); }
   if (act === 'del') { const [x] = P.events.splice(+i, 1); evAt = -1; again(); toast('Event removed', () => { P.events.splice(+i, 0, x); draw(); if (at?.id === 'events') drawPop(); else drawForm(); keep(); }); return; }
   if (act === 'special' || act === 'weekly') { P.events.push(act === 'special' ? { date: '', name: '', time: '', text: '' } : { date: plus(P.date, 3), weekly: true, text: '' }); evAt = P.events.length - 1; return again(`events.${evAt}.${act === 'special' ? 'name' : 'text'}`); }
@@ -462,7 +485,7 @@ const open_ = turn(async (d, want) => {
       for (const [k, re] of [['am', /\bam service/i], ['pm', /\bpm service/i]]) { const s = P.services.find(x => re.test(x.name)), g = ser?.[k]; if (s && g?.date === d && g.title && !s.title.trim()) { s.title = g.title; P.from = { ...P.from, ser: true }; changed = true; if (k === 'am' && g.who && sermonMan()) sermonMan().who = g.who; } }
     }
   } catch (e) { return toast(e.message); }
-  await shown('pam', long(d)); if (changed) keep(); if (want) return openStep(want, fresh); if (!quietOpen && d >= today() && missing().length) openStep(fresh ? 'ser' : missing()[0][0].id, true);
+  await shown('pam', long(d)); if (d >= plus(today(), -7)) loadServe().then(() => { if (doc === 'pam' && P?.date === d) drawSubs(); }); if (changed) keep(); if (want) return openStep(want, fresh); if (!quietOpen && d >= today() && missing().length) openStep(fresh ? 'ser' : missing()[0][0].id, true);
 });
 const openPeople = turn(async () => { doc = 'who'; P = null; whoAt = ''; await loadServe(); await gather(); $('toast').textContent = ''; $('start').hidden = true; $('people').hidden = false; $('b-list').hidden = false; $('sub').textContent = 'Who can serve'; drawPeople(); $('people').scrollTop = 0; });
 const openMonth = turn(async (m, want) => {
